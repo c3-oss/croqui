@@ -61,3 +61,12 @@ Claude Code and Codex share three [local skills](.agents/skills/).
 | [`croqui-add`](.agents/skills/croqui-add/SKILL.md) | Start a work or add its recording to the catalog |
 | [`croqui-check`](.agents/skills/croqui-check/SKILL.md) | Test one piece in isolation |
 | [`croqui-perihelion`](.agents/skills/croqui-perihelion/SKILL.md) | Work on the score, Metal shaders and playback clock |
+
+
+## License
+
+[Caian Ertl](https://github.com/upsetbit) dedicates the code, music, artwork
+and documentation in this repository to the public domain under
+[CC0 1.0 Universal](LICENSE).
+
+[![CC0 1.0 Universal](https://img.shields.io/badge/license-CC0_1.0-lightgrey?style=flat-square)](https://creativecommons.org/publicdomain/zero/1.0/)
