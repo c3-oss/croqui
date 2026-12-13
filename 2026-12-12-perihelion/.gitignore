@@ -1,0 +1,4 @@
+.build/
+*.app/
+*.mp4
+.DS_Store
