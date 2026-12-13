@@ -1,0 +1,31 @@
+# Working in croqui
+
+The root README is the catalog. Each `YYYY-MM-DD-slug/` is a complete work.
+Read its README first and run its commands from that directory. Each work
+chooses its own tools, runtime and medium.
+
+Keep the source, essential assets, build instructions and checks together.
+A copy of one work should run independently of the checkout. Reusable
+tooling can live at the root. Keep shared runtime components available to
+each consumer through a local copy or a pinned, documented dependency.
+
+Use English for the catalog and technical notes. Keep names, lyrics and
+interface text in the language of the piece. Document what the work does
+today. Keep comments local to surprising behavior.
+
+## Skills
+
+| Task | Guide |
+| --- | --- |
+| Start a piece or add its recording to the catalog | [croqui-add](.agents/skills/croqui-add/SKILL.md) |
+| Verify a piece from a clean copy | [croqui-check](.agents/skills/croqui-check/SKILL.md) |
+| Change perihelion's synthesis, shaders or playback | [croqui-perihelion](.agents/skills/croqui-perihelion/SKILL.md) |
+
+Edit skill sources in `.agents/skills/`. Claude Code and Codex share these files.
+
+## Commits
+
+Stage only the requested paths and split commits by purpose. Use
+`type(scope): subject`, with the piece slug or collection area as the scope.
+Keep builds, full renders and local settings in ignored paths. Use the
+artist's recording link for published video.

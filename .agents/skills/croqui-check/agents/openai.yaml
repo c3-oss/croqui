@@ -1,0 +1,3 @@
+interface:
+  display_name: "Check a Croqui Work"
+  short_description: "Check that a piece runs on its own from a clean copy"
