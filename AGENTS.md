@@ -21,7 +21,8 @@ today. Keep comments local to surprising behavior.
 | Verify a piece from a clean copy | [croqui-check](.agents/skills/croqui-check/SKILL.md) |
 | Change perihelion's synthesis, shaders or playback | [croqui-perihelion](.agents/skills/croqui-perihelion/SKILL.md) |
 
-Edit skill sources in `.agents/skills/`. Claude Code and Codex share these files.
+Edit skills in `.agents/skills/`. Codex reads this directory directly.
+Claude Code follows the `.claude/skills` symlink to the same directory.
 
 ## Commits
 

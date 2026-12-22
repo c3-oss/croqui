@@ -1,6 +1,6 @@
 ---
 name: croqui-perihelion
-description: Work on perihelion in croqui. Use for its Metal scenes, C++ synthesis, interactive playback or audiovisual synchronization.
+description: Use when editing or debugging perihelion's Metal scenes, Breu score, C++ synthesis, interactive playback or audiovisual sync.
 ---
 
 # Develop perihelion
