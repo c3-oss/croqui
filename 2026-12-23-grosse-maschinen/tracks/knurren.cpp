@@ -88,11 +88,12 @@ void knurren(Song& s) {
 
     // Four strings comp for the drum. They keep off the downbeat and scratch
     // between chords. The top string climbs a semitone at the end of a phrase.
+    // After the break they come back muted, under the bass and the friction drum.
     Strum v;
     Stem comp = s.play(v,[](Step a) -> Note {
         if (!in(a.b,{{16,119.5},{124,180}})) return {};
         double chord = a.b<32 || in(a.b,{{124,128}}) ? 0 : a.hit(a.bar%2 ? "...8..8..8...87." : "...8..8....8..9.");
-        if (chord > 0) return {chord,55.+(a.bar%8==7 && a.i>8 ? 1 : 0),1,line(a.b,{{32,.3},{72,.6},{119,.85},{128,.6},{160,.95},{180,.3}})};
+        if (chord > 0) return {chord,55.+(a.bar%8==7 && a.i>8 ? 1 : 0),1,line(a.b,{{32,.3},{72,.6},{119,.85},{124,.3},{180,.3}})};
         return {a.i%4==0 ? 0 : .2+.2*a.luck(7),55,1,.05};
     },[](Strum& v, double b) {
         bool lean = int(b)%8 >= (b<128 ? 6 : 4);
@@ -100,8 +101,8 @@ void knurren(Song& s) {
         v.bright = .35+.4*wave(b,18);
     },.002);
     Song::drive(comp,2.6);
-    s.sweep(comp,[](double b) { return line(b,{{16,700},{56,1500},{112,3400},{119,5200},{124,900},{132,2600},{164,5000},{180,600}})*std::exp2(.4*std::sin(tau*b/5)); },1.1);
-    s.put(comp,{.name="comp",.level=-5,.gain=[](double b) { return db(line(b,{{16,-9},{32,-3},{56,0},{168,0},{180,-6}})); },
+    s.sweep(comp,[](double b) { return line(b,{{16,700},{56,1500},{112,3400},{119,5200},{124,900},{132,1400},{164,2200},{180,600}})*std::exp2(.4*std::sin(tau*b/5)); },1.1);
+    s.put(comp,{.name="comp",.level=-6.8,.gain=[](double b) { return db(line(b,{{16,-9},{32,-3},{56,0},{120,0},{124,-7},{132,-3},{168,-3},{180,-8}})); },
                 .pan=.24,.room=.2,.hall=.08,.echo=[](double b) { return int(b)%8==7 ? .35 : .07; },.duck=.3,.low=170,.wide=.45,
         .rest={{112,116},{140,144}}});
 

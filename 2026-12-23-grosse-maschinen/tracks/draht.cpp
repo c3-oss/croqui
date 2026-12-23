@@ -79,13 +79,9 @@ void draht(Song& s) {
     }),{.name="skin",.level=-6,.pan=.42,.room=.28,.duck=.2,.low=110,
         .rest={{40,48},{136,140}}});
 
-    Body tube(bodies::pipe);
-    s.put(s.play(tube,[](Step a) -> Note { return {in(a.b,{{72,96},{120,168}}) ? a.hit("7....4..6..")*.9 : 0,66+a.note("0....7..z.."),1,.5}; }),
-          {.name="pipe",.level=-13,.pan=-.55,.room=.2,.hall=.15,.echo=.3,.low=200});
-
-    Clap c; c.f = 980; c.tail = .07;
+    Clap c; c.f = 980; c.tail = .022; c.spread = .008;
     s.put(s.play(c,[](Step a) -> Note { return {in(a.b,{{64,95},{112,168}}) ? a.hit("....8.......8...") : 0}; }),
-          {.name="clap",.level=-10,.pan=-.05,.room=.3,.low=500,
+          {.name="clap",.level=-17,.pan=-.05,.room=.1,.low=500,
         .rest={{88,92},{144,152}}});
 
     Drone d; d.root = hz(root+12); d.notes = {0,7.02,12.04,.06};
