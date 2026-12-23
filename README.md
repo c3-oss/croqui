@@ -54,13 +54,15 @@ rendering process.
 ## Working with agents
 
 The [agent guide](AGENTS.md) describes the collection's conventions.
-Claude Code and Codex share three [local skills](.agents/skills/).
+Claude Code and Codex share five [local skills](.agents/skills/).
 
 | Skill | Use it to |
 | --- | --- |
 | [`croqui-add`](.agents/skills/croqui-add/SKILL.md) | Start a work or add its recording to the catalog |
 | [`croqui-check`](.agents/skills/croqui-check/SKILL.md) | Test one piece in isolation |
 | [`croqui-perihelion`](.agents/skills/croqui-perihelion/SKILL.md) | Work on the score, Metal shaders and playback clock |
+| [`croqui-techno`](.agents/skills/croqui-techno/SKILL.md) | Compose driving, hypnotic techno synthesized in code |
+| [`croqui-mix`](.agents/skills/croqui-mix/SKILL.md) | Balance and verify synthesized music by measurement |
 
 
 ## License

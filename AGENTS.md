@@ -20,6 +20,8 @@ today. Keep comments local to surprising behavior.
 | Start a piece or add its recording to the catalog | [croqui-add](.agents/skills/croqui-add/SKILL.md) |
 | Verify a piece from a clean copy | [croqui-check](.agents/skills/croqui-check/SKILL.md) |
 | Change perihelion's synthesis, shaders or playback | [croqui-perihelion](.agents/skills/croqui-perihelion/SKILL.md) |
+| Compose or revise driving, hypnotic techno | [croqui-techno](.agents/skills/croqui-techno/SKILL.md) |
+| Balance and verify synthesized music by measurement | [croqui-mix](.agents/skills/croqui-mix/SKILL.md) |
 
 Edit skills in `.agents/skills/`. Codex reads this directory directly.
 Claude Code follows the `.claude/skills` symlink to the same directory.
