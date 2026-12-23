@@ -1,0 +1,8 @@
+html, body { height: 100%; margin: 0; background: #0c0911; color: #d8c7ad; overflow: hidden; }
+body { display: grid; place-items: center; font: 16px/1.5 ui-monospace, Menlo, monospace; }
+canvas { display: none; image-rendering: pixelated; outline: 0; touch-action: none; }
+body.ready canvas { display: block; }
+body.ready #notice { display: none; }
+canvas:focus-visible { box-shadow: 0 0 0 1px #5a4f59; }
+#notice { max-width: 32em; padding: 2em; }
+#voice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
