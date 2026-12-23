@@ -230,16 +230,54 @@ for (i, picture) in portraits.enumerated() {
     expect(near > 8, String(format: "%@ differs from every other style by %.0f or more", Cartridge.all[i].name, near))
 }
 
+/// Middle of a view on the drawing plane and the size of one pixel there.
+func plane(_ camera: Camera) -> (P2, Float) {
+    var camera = camera
+    camera.pitch = Camera.dimetric
+    let center = P3(camera.x, 0, camera.z)
+    return (P2(simd_dot(center, camera.right), simd_dot(center, camera.up)), 2 * camera.half(Float(w) / Float(h)).y / Float(h))
+}
+
+/// Mean colour of the streets and of the pavements beside them. Buildings hide as much of one as of the other.
+func paving(_ style: Int, _ hour: Float) -> Float {
+    var camera = Camera(x: 14, z: -14, zoom: 84)
+    let picture = shoot(renderer, Scene(camera: camera, hour: hour, garoa: 0, tilt: 0), w, h, look: Look(style: style), captions: false)
+    camera.pitch = Camera.dimetric
+    let ((middle, unit), city) = (plane(camera), City(Cartridge.all[style].kit.init()))
+    func mean(_ places: [P2]) -> P3 {
+        var (sum, count) = (P3.zero, Float(0))
+        for p in places {
+            let at = (P2(simd_dot(P3(p.x, 0, p.y), camera.right), simd_dot(P3(p.x, 0, p.y), camera.up)) - middle) / unit
+            let (x, y) = (Int(at.x) + w / 2, h / 2 - Int(at.y))
+            guard x > 4 && y > 4 && x < w - 4 && y < h - 4 else { continue }
+            for j in -4...4 { for i in -4...4 { let k = ((y + j) * w + x + i) * 4; sum += P3(Float(picture[k]), Float(picture[k + 1]), Float(picture[k + 2])) } }
+            count += 81
+        }
+        return sum / count
+    }
+    var (streets, walks) = ([P2](), [P2]())
+    for road in city.roads {
+        for a in stride(from: road.from, to: road.to, by: 1.5) {
+            for side in [-1, 1] as [Float] {
+                for (offset, street) in [(road.half * 0.5, true), (road.half + 0.6, false)] {
+                    let p = road.alongX ? P2(a, road.center + side * offset) : P2(road.center + side * offset, a)
+                    let paved = city.blocks.contains { $0.contains(p.x, p.y) }
+                    if street && !paved { streets.append(p) } else if !street && paved { walks.append(p) }
+                }
+            }
+        }
+    }
+    return simd_distance(mean(streets), mean(walks))
+}
+for (style, hour, least) in [(4, 21, 9.5), (9, 9, 25), (9, 21, 25)] as [(Int, Float, Float)] {
+    let apart = paving(style, hour)
+    expect(apart > least, String(format: "%@ at %.0f h tells streets from pavements by %.0f levels", Cartridge.all[style].name, hour, apart))
+}
+
 /// Share of the picture that is redrawn, and not only moved, between two views.
 func redrawn(_ from: Camera, _ to: Camera, _ hour: Float, _ style: Int) -> Double {
     let (a, b) = (shoot(renderer, Scene(camera: from, hour: hour, garoa: 0, tilt: 0), w, h, look: Look(style: style), captions: false),
                   shoot(renderer, Scene(camera: to, hour: hour, garoa: 0, tilt: 0), w, h, look: Look(style: style), captions: false))
-    func plane(_ camera: Camera) -> (P2, Float) {
-        var camera = camera
-        camera.pitch = Camera.dimetric
-        let center = P3(camera.x, 0, camera.z)
-        return (P2(simd_dot(center, camera.right), simd_dot(center, camera.up)), 2 * camera.half(Float(w) / Float(h)).y / Float(h))
-    }
     let ((oa, ua), (ob, ub)) = (plane(from), plane(to))
     var (changed, total) = (0, 0)
     for y in stride(from: 80, to: h - 80, by: 2) {

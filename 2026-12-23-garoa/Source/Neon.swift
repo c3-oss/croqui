@@ -66,7 +66,9 @@ final class Neon: Kit {
                 }
             }
         }
-        let street = Tile(32, 0x14141C) { t in
+        // Wet streets glow a little, so they stand out from the black of roofs and walls.
+        let street = Tile(32) { t in
+            t.neon(0, 0, 32, 32, 0x102846)
             t.patches(0.4, 4)
             t.grain(0.2)
             t.box(0, 0, 32, 1, 0x0A0A10)

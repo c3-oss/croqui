@@ -46,6 +46,11 @@ final class Nanquim: Kit {
             t.shine = t.shine.indices.map { i in (4..<12).contains(i % 16) && (4..<13).contains(i / 16) && t.color[i].x < 0.1 ? P3(1, 0, 0.37) : .zero }
             return t
         }
+        // Sidewalks stay the colour of paper in the shade too, between the ink of the streets and of the walls.
+        let flags = Tile(32) { t in
+            t.neon(0, 0, 32, 32, 0xFFFFFF)
+            for (x, y) in [(4, 3), (22, 11), (10, 20), (27, 28)] { t.box(x, y, 3, 1, 0x0A0A0A) }
+        }
         let ink: [Character: Ink] = ["#": Ink(color: 0x060606), "o": Ink(color: 0xFFFFFF)]
         let man = Tile.figure(
             ["...####...", "...####...", "...####...", ".########.", "...#oo#...", "...#oo#...", "....##....", "..######..", ".########.", ".###oo###.", ".#.#oo#.##", ".#.####.##", ".o.####.o#", "...####..#"],
@@ -56,7 +61,7 @@ final class Nanquim: Kit {
             legs: [[]], ink)
         return [
             sparse(32, [(3, 4, 3, 1), (2, 5, 1, 2), (20, 9, 3, 1), (19, 10, 1, 2), (9, 20, 3, 1), (8, 21, 1, 2), (26, 27, 3, 1), (25, 28, 1, 2)]),
-            sparse(32, [(0, 0, 32, 1), (0, 0, 1, 16), (16, 16, 1, 16), (0, 16, 32, 1)]),
+            flags,
             sparse(32, [(4, 5, 1, 2), (6, 4, 1, 3), (8, 5, 1, 2), (20, 14, 1, 2), (22, 13, 1, 3), (11, 24, 1, 2), (13, 23, 1, 3), (27, 28, 1, 2)]),
             sparse(32, [(2, 3, 9, 1), (13, 4, 5, 1), (18, 10, 10, 1), (5, 15, 12, 1), (22, 20, 7, 1), (1, 26, 6, 1), (12, 27, 11, 1)]),
             Self.plate(["########", "...#....", "...#....", "...#....", "########", ".......#", ".......#", ".......#"]),
@@ -96,7 +101,7 @@ final class Nanquim: Kit {
     override func street(_ road: Road, _ crossings: [(Float, Float)]) {
         if road.major {
             for part in cutInterval(road.from, road.to, []) where part.1 - part.0 > 3 {
-                for z in [-2.1, -1.2, 1.2, 2.1] as [Float] { b.slab(road.alongX ? Rect(part.0, road.center + z - 0.08, part.1, road.center + z + 0.08) : Rect(road.center + z - 0.08, part.0, road.center + z + 0.08, part.1), 0.02, black) }
+                for z in [-2.1, -1.2, 1.2, 2.1] as [Float] { b.slab(road.alongX ? Rect(part.0, road.center + z - 0.08, part.1, road.center + z + 0.08) : Rect(road.center + z - 0.08, part.0, road.center + z + 0.08, part.1), 0.02, white) }
             }
             for side in [-1.65, 1.65] as [Float] { b.beam(road.alongX ? P3(road.from, 4.3, road.center + side) : P3(road.center + side, 4.3, road.from), road.alongX ? P3(road.to, 4.3, road.center + side) : P3(road.center + side, 4.3, road.to), 0.07, black) }
         }
@@ -404,8 +409,8 @@ final class Nanquim: Kit {
             }
         case .car: // carriage and pair
             for z in [-0.42, 0.42] as [Float] { wheel(-0.75, z, 0.42); wheel(0.15, z, 0.32) }
-            m.box(-0.35, 0.5, 0, 0.95, 0.75, 0.66, black)
-            for z in [-0.34, 0.34] as [Float] { m.box(-0.35, 0.85, z, 0.4, 0.3, 0.02, white) }
+            m.box(-0.35, 0.5, 0, 0.95, 0.75, 0.66, white)
+            for z in [-0.34, 0.34] as [Float] { m.box(-0.35, 0.85, z, 0.4, 0.3, 0.02, black) }
             m.box(0.3, 0.6, 0, 0.3, 0.25, 0.5, black)
             m.box(0.3, 0.85, 0, 0.18, 0.5, 0.22, black)
             m.box(0.3, 1.35, 0, 0.16, 0.26, 0.16, black)
@@ -467,7 +472,7 @@ final class Nanquim: Kit {
             i.tint = P4(1, 1, 1, 1)
             return (wrap(i.extra.y * 0.61, 1) < 0.42 ? Self.lady : .person, i)
         case .car, .van:
-            if !chosen(i, 0.5) { return nil }
+            if !chosen(i, 0.35) { return nil }
             i.tint.w *= 1.15
         case .moto: if !chosen(i, 0.6) { return nil }
         case .bus: i.tint.w *= 1.2

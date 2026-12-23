@@ -86,12 +86,12 @@ to free navigation and to videos.
 | 2 | *masmorra* | Gothic keeps, chapels, timber houses, graves, monks, knights, skeletons and a dragon | Stone in the dark, lit by torches |
 | 3 | *parque* | Roller coasters, Ferris wheels, castles, mazes, ponds, food stalls and a monorail over Paulista | Mown lawns, fresh paint and clear blue water |
 | 4 | *metrópole* | Square lots on bare earth, zones, power lines, factories, wind farms and arcologies | Hard outlines and coarse dither |
-| 5 | *neon* | Stacked megatowers, hives of modules, bridges, signs and lanes of flying cars | Endless night, wet asphalt, magenta and cyan |
+| 5 | *neon* | Stacked megatowers, hives of modules, bridges, signs and lanes of flying cars | Endless night, wet blue asphalt, magenta and cyan |
 | 6 | *ermo* | Gutted towers, shacks, wrecks, dunes, camps, wanderers and two-headed cattle | Dust, rust and holes in the landmarks |
 | 7 | *hotel* | Rooms without their near walls, with wallpaper, furniture, pools and guests who chat | Flat colours with black outlines |
 | 8 | *espectro* | Cubes: ziggurats, gates, mazes and castles, with the landmarks rebuilt in blocks and giant ants | One bright colour and black in every block of 8 × 8 |
 | 9 | *portátil* | A small town of houses, shops, gyms and pagodas between rows of trees and tall grass | Four greens on a small liquid-crystal screen |
-| 10 | *nanquim* | São Paulo in 1900: townhouses, trams, carriages, gas lamps, a gasworks and coffee fields | One bit, with shadows in engraved lines |
+| 10 | *nanquim* | São Paulo in 1900: townhouses, trams, carriages, gas lamps, a gasworks and coffee fields | One bit, with dotted streets, paper pavements and shadows in engraved lines |
 
 The sound changes with them. Street sounds have a day and a night, grow as
 you come closer, and take in the rain when the garoa falls.

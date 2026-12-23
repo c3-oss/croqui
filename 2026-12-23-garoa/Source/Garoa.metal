@@ -410,6 +410,12 @@ fragment Surface surfaceFS(Solid in [[stage_in]], bool front [[front_facing]], c
         }
         if (st == S_water || st == S_pool) base = mix(base, guise.water.rgb * clamp(luma(base) / max(luma(in.color), .01), .35, 1.9), guise.water.a);
     }
+    if (art && guise.pattern.w > 0 && st == S_asphalt) {
+        // Engraved streets are ink with a dot of paper on every other line.
+        int2 c = int2(floor(in.position.xy) + f.drift.zw);
+        base = (c.y & 1) == 0 && ((c.x + (c.y & 2)) & 3) == 0 ? .9 : .01;
+        glow = base * night * .6;
+    }
     if (art && (st == S_asphalt || st == S_paving || st == S_paulista)) mirror = max(mirror, guise.pattern.z);
 
     if (paneAverage > 0) {
