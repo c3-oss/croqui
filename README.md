@@ -12,6 +12,7 @@ The catalog lists them, newest first.
 
 [commit-shield]: https://img.shields.io/github/last-commit/c3-oss/croqui?logo=github&style=flat-square
 [history]: https://github.com/c3-oss/croqui/commits/master/
+[garoa]: 2026-12-23-garoa/
 [grosse-maschinen]: 2026-12-23-grosse-maschinen/
 [grosse-maschinen-live]: https://c3-oss.github.io/croqui/2026-12-23-grosse-maschinen/viewer/
 [grosse-maschinen-video]: https://youtu.be/6wH2G4AnM3M
@@ -24,6 +25,7 @@ The catalog lists them, newest first.
 | Date | Piece | Medium | Recording |
 | --- | --- | --- | --- |
 | 2026-12-23 | [`große-maschinen`][grosse-maschinen] | Driving, hypnotic techno EP with a control room that reads the score and the sound | [YouTube · 21 min][grosse-maschinen-video] · [Play in the browser][grosse-maschinen-live] |
+| 2026-12-23 | [`garoa`][garoa] | Isometric São Paulo to explore in ten pixel-art styles, each with its own music | [Run or render locally · 4 min][garoa] |
 | 2026-12-12 | [`perihelion`][perihelion] | Real-time 3D animation and 144 BPM techno | [YouTube · 2 min][perihelion-video] |
 
 
