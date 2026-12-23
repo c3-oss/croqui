@@ -87,20 +87,40 @@ final class Movie {
 
     /// Writes the sound of a whole render beside its picture. `scene` gives what each frame shows and its level.
     func dub(_ sound: Sound, frames: Int, fps: Int, _ scene: @escaping (Float) -> (Scene, Float)) {
-        nonisolated(unsafe) let (sound, scene) = (sound, scene)
+        dub(frames: frames, fps: fps) { k, count in
+            let (view, level) = scene(Float(k) / Float(fps))
+            sound.follow(view, 1 / Float(fps))
+            sound.fade = level
+            return try sound.render(count)
+        }
+    }
+
+    /// Writes a sound that is ready, one piece for each frame.
+    func dub(_ tape: Tape, frames: Int, fps: Int) {
+        let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 2)!
+        var played = 0
+        dub(frames: frames, fps: fps) { _, count in
+            let piece = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count))!
+            piece.frameLength = piece.frameCapacity
+            for (side, wave) in [tape.left, tape.right].enumerated() { for i in 0..<count { piece.floatChannelData![side][i] = played + i < wave.count ? wave[played + i] : 0 } }
+            played += count
+            return piece
+        }
+    }
+
+    /// `piece` receives the number of a frame and how much sound it takes.
+    private func dub(frames: Int, fps: Int, _ piece: @escaping (Int, Int) throws -> AVAudioPCMBuffer) {
+        nonisolated(unsafe) let piece = piece
         DispatchQueue.global(qos: .userInitiated).async(group: dubbing) { [self] in
             do {
                 var played = 0
                 for k in 0..<frames {
-                    let (view, level) = scene(Float(k) / Float(fps))
-                    sound.follow(view, 1 / Float(fps))
-                    sound.fade = level
                     let end = Int(rate * Double(k + 1) / Double(fps))
-                    try append(sound.render(end - played), from: 0, wait: true)
+                    try append(piece(k, end - played), from: 0, wait: true)
                     played = end
                 }
             } catch { failure = error }
-            voice.sync { self.sound?.markAsFinished() }
+            voice.sync { sound?.markAsFinished() }
         }
     }
 

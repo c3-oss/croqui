@@ -248,6 +248,11 @@ final class Sheet {
         return line.width
     }
 
+    /// Copies another sheet, each of its pixels `n` wide.
+    func paste(_ other: Sheet, _ x: Int, _ y: Int, by n: Int) {
+        for j in 0..<other.height { for i in 0..<other.width where other.pixels[j * other.width + i] >> 24 > 0 { fill(x + i * n, y + j * n, n, n, Int(other.pixels[j * other.width + i] & 0xFFFFFF)) } }
+    }
+
     func sprite(_ rows: [String], _ x: Int, _ y: Int, _ color: (Character) -> Int?) {
         for (j, row) in rows.enumerated() { for (i, mark) in row.enumerated() { if let c = color(mark) { dot(x + i, y + j, c) } } }
     }

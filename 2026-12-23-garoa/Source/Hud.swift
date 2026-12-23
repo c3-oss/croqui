@@ -275,9 +275,7 @@ enum Hud {
     }
 
     private static func title(_ face: Face, _ place: Opening) -> Panel {
-        let c = Sheet(place.title.w, place.title.h)
-        face.logo(c, Logo.shared)
-        return Panel(name: "title", image: c.image, x: place.title.x, y: place.title.y, areas: [])
+        return Panel(name: "title", image: title(face), x: place.title.x, y: place.title.y, areas: [])
     }
 
     private static func opening(_ face: Face, _ menu: Menu, _ place: Opening) -> Panel {
@@ -334,6 +332,28 @@ enum Hud {
         face.panel(c, c.box)
         face.word(c, name, pad, pad - 1, face.strong, bold: true)
         face.word(c, note, pad, pad + 12)
+        return c.image
+    }
+
+    /// The name of the piece in the manner of a style.
+    static func title(_ face: Face) -> CGImage {
+        let c = Sheet(Logo.shared.width, Logo.shared.height)
+        face.logo(c, Logo.shared)
+        return c.image
+    }
+
+    /// Plate that opens a style in the teaser: its slot, its name and its note.
+    static func chapter(_ style: Int) -> CGImage {
+        let (face, cartridge) = (Face.all[style], Cartridge.all[style])
+        let (pad, x) = (face.edge + 5, face.edge + 5 + slot.w * 2 + 9)
+        let icon = Sheet(slot.w, slot.h)
+        face.slot(icon, icon.box, style, on: true, near: false)
+        let name = face.loud.set(cartridge.name)
+        let c = Sheet(x + max(name.width * 2, face.letters.width(cartridge.note)) + pad + 3, slot.h * 2 + pad * 2)
+        face.panel(c, c.box)
+        c.paste(icon, pad, pad, by: 2)
+        for p in name.points { c.fill(x + p.x * 2, pad + 8 + p.y * 2, 2, 2, face.strong) }
+        face.word(c, cartridge.note, x, pad + 29)
         return c.image
     }
 

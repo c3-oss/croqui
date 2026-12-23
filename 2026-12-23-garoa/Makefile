@@ -13,7 +13,7 @@ FPS ?= 60
 OUT ?= garoa.mp4
 CLIP = $(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO)) $(if $(CLEAN),--clean) $(if $(STYLE),--style $(STYLE)) $(if $(filter 0,$(TUBE)),--no-tube) $(if $(MUTE),--mute)
 
-.PHONY: app run check movie cues
+.PHONY: app run check movie teaser cues
 app: $(CONTENTS)/_CodeSignature/CodeResources
 
 .build/garoa: $(SWIFT)
@@ -73,6 +73,10 @@ check: app .build/checks
 
 movie: app
 	$(BIN) --movie $(OUT) --size $(SIZE) --fps $(FPS) $(CLIP)
+
+teaser: OUT = garoa-teaser.mp4
+teaser: app
+	$(BIN) --teaser $(OUT) --size $(SIZE) --fps $(FPS) $(CLIP)
 
 cues: app
 	$(BIN) --cues

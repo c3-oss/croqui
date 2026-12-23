@@ -164,7 +164,7 @@ extension Hud {
     }
 }
 
-/// Still from the tour (--at) or from a chosen view (--place, --view, --hour, --garoa).
+/// Still from the tour or the teaser (--at) or from a chosen view (--place, --view, --hour, --garoa).
 func still(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     let (w, h) = o.size((1920, 1080))
     let renderer = try Renderer(gpu, resources)
@@ -185,6 +185,11 @@ func still(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
         clock = Double(o.number("--clock") ?? 60)
     }
     renderer.traffic.warm(50, before: clock)
+    if o.has("--teaser") {
+        let t = Double(o.number("--at") ?? 0)
+        for command in try Projector(renderer).draw(Teaser().picture(at: t, width: w, height: h), time: clock, tube: o.look.tube, into: target) { command.waitUntilCompleted() }
+        return try write(target.image, to: URL(fileURLWithPath: o.text("--still")!))
+    }
     let command = renderer.draw(scene, time: clock, captions: !o.has("--clean"), look: o.look, into: [target])
     command.commit()
     command.waitUntilCompleted()
@@ -222,31 +227,67 @@ func render(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
             (tour.scene(at: from + t, steady: o.look.style != nil), smooth(0, whole ? 1.5 : 0.5, t) * smooth(0, whole ? 3 : 0.5, seconds - t))
         }
     }
+    try roll(movie, count, fps) { t, texture in
+        renderer.traffic.advance(to: origin + t)
+        let left = Float(Double(count) / Double(fps) - t)
+        let fade = whole ? 1 : smooth(0, 0.5, Float(t)) * smooth(0, 0.5, left)
+        let scene = tour.scene(at: from + Float(t), steady: o.look.style != nil)
+        let command = renderer.draw(scene, time: origin + t, captions: !o.has("--clean"), look: o.look, fade: fade, into: [texture])
+        command.commit()
+        return [command]
+    }
+    fputs("\n\(url.path)\n", stderr)
+}
+
+/// Draws and writes every frame of a movie, two at a time.
+func roll(_ movie: Movie, _ count: Int, _ fps: Int, _ draw: (Double, MTLTexture) -> [MTLCommandBuffer]) throws {
     let began = Date()
-    var pending: [(MTLCommandBuffer, CVPixelBuffer, CVMetalTexture, Int)] = []
+    var pending: [([MTLCommandBuffer], CVPixelBuffer, CVMetalTexture, Int)] = []
     func settle() throws {
-        let (command, buffer, keep, k) = pending.removeFirst()
-        command.waitUntilCompleted()
-        if let error = command.error { throw error }
+        let (work, buffer, keep, k) = pending.removeFirst()
+        for command in work {
+            command.waitUntilCompleted()
+            if let error = command.error { throw error }
+        }
         try withExtendedLifetime(keep) { try movie.append(buffer, at: CMTime(value: CMTimeValue(k), timescale: CMTimeScale(fps)), wait: true) }
     }
     for k in 0..<count {
         try autoreleasepool {
-            let t = Double(k) / Double(fps)
-            renderer.traffic.advance(to: origin + t)
             guard let (buffer, keep, texture) = movie.frame() else { throw CocoaError(.fileWriteUnknown) }
-            let left = Float(Double(count) / Double(fps) - t)
-            let fade = whole ? 1 : smooth(0, 0.5, Float(t)) * smooth(0, 0.5, left)
-            let scene = tour.scene(at: from + Float(t), steady: o.look.style != nil)
-            let command = renderer.draw(scene, time: origin + t, captions: !o.has("--clean"), look: o.look, fade: fade, into: [texture])
-            command.commit()
-            pending.append((command, buffer, keep, k))
+            pending.append((draw(Double(k) / Double(fps), texture), buffer, keep, k))
             if pending.count == 2 { try settle() }
         }
         if k % fps == 0 { fputs(String(format: "\r%5.1f / %.1f s · %.1f quadros/s ", Double(k) / Double(fps), Double(count) / Double(fps), Double(k + 1) / max(0.01, -began.timeIntervalSinceNow)), stderr) }
     }
     while !pending.isEmpty { try settle() }
     try movie.finish()
+}
+
+/// Renders the teaser with its soundtrack, whole or in part (--from, --to).
+func trailer(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
+    let (w, h) = o.size((3840, 2160))
+    let fps = Int(o.number("--fps") ?? 60)
+    let teaser = Teaser()
+    let from = Double(o.number("--from") ?? 0), to = min(Teaser.duration, Double(o.number("--to") ?? Float(Teaser.duration)))
+    let count = Int(((to - from) * Double(fps)).rounded())
+    // Ten pictures at once in the longest frames, and two frames on their way.
+    let renderer = try Renderer(gpu, resources, slots: 24)
+    let projector = try Projector(renderer)
+    let url = URL(fileURLWithPath: o.text("--teaser")!)
+    let movie = try Movie(url, gpu, width: w, height: h, fps: fps, live: false, sound: !o.has("--mute"))
+    if !o.has("--mute") {
+        var tape = try teaser.soundtrack(resources.appendingPathComponent("Sound"))
+        let range = Int(from * rate)..<Int(to * rate)
+        (tape.left, tape.right) = (Array(tape.left[range]), Array(tape.right[range]))
+        movie.dub(tape, frames: count, fps: fps)
+    }
+    renderer.prepare()
+    let origin = 60 + from
+    renderer.traffic.warm(50, before: origin)
+    try roll(movie, count, fps) { t, texture in
+        renderer.traffic.advance(to: origin + t)
+        return projector.draw(teaser.picture(at: from + t, width: w, height: h), time: origin + t, tube: o.look.tube, into: texture)
+    }
     fputs("\n\(url.path)\n", stderr)
 }
 
@@ -261,6 +302,8 @@ do {
         print(String(format: "%6.1f  fim", tour.duration))
     } else if options.text("--still") != nil {
         try still(gpu, resources, options)
+    } else if options.text("--teaser") != nil {
+        try trailer(gpu, resources, options)
     } else if options.text("--movie") != nil {
         try render(gpu, resources, options)
     } else {

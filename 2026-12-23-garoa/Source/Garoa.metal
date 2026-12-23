@@ -858,3 +858,26 @@ fragment float4 screenFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]]
     o *= 1 - dot(v * v, v * v) * mix(guises[0].display.z, max(.2, guises[0].display.z), tube);
     return float4(pow(saturate(o), 1 / 2.2) * f.post.y, 1);
 }
+
+// MARK: Montage
+
+/// Part of the screen a picture takes, between two diagonals. From, to, feather and share of pixels, then side of a block, slant and rim.
+struct Slice { float4 span, shape; };
+
+/// Lays a finished picture over the others. Its edges crumble into blocks.
+fragment float4 sliceFS(Screen in [[stage_in]], constant Slice &s [[buffer(1)]], texture2d<float> picture [[texture(0)]]) {
+    float2 size = float2(picture.get_width(), picture.get_height()), block = floor(in.position.xy / s.shape.x);
+    float order = bayer(int2(block)), whole = size.x + size.y * s.shape.y;
+    float2 p = s.span.z > 0 ? (block + .5) * s.shape.x : in.position.xy;
+    float d = (p.x + p.y * s.shape.y) / whole + (order - .5) * s.span.z;
+    if (d < s.span.x || d >= s.span.y || order > s.span.w) discard_fragment();
+    if (s.span.y < 1 && (s.span.y - d) * whole < s.shape.z) return float4(.97, .96, .93, 1);
+    return picture.read(uint2(in.position.xy));
+}
+
+/// Enlarges a drawing of the controls by whole pixels. It comes and goes in a dither.
+fragment float4 stampFS(Screen in [[stage_in]], constant float4 &place [[buffer(1)]], texture2d<float> drawing [[texture(0)]]) {
+    uint2 p = uint2((in.position.xy - place.xy) / place.z);
+    if (any(p >= uint2(drawing.get_width(), drawing.get_height()))) discard_fragment();
+    return drawing.read(p) * step(bayer(int2(p)), place.w);
+}
