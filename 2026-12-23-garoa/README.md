@@ -88,8 +88,8 @@ to free navigation and to videos.
 | 4 | *metrópole* | Square lots on bare earth, zones, power lines, factories, wind farms and arcologies | Hard outlines and coarse dither |
 | 5 | *neon* | Stacked megatowers, hives of modules, bridges, signs and lanes of flying cars | Endless night, wet blue asphalt, magenta and cyan |
 | 6 | *ermo* | Gutted towers, shacks, wrecks, dunes, camps, wanderers and two-headed cattle | Dust, rust and holes in the landmarks |
-| 7 | *hotel* | Rooms without their near walls, with wallpaper, furniture, pools and guests who chat | Flat colours with black outlines |
-| 8 | *espectro* | Cubes: ziggurats, gates, mazes and castles, with the landmarks rebuilt in blocks and giant ants | One bright colour and black in every block of 8 × 8 |
+| 7 | *hotel* | Rooms without their near walls, with pools and guests who chat. Each building keeps one wallpaper, floor and set of colours | Flat colours with black outlines |
+| 8 | *espectro* | Cubes: ziggurats, gates, mazes and castles, each in one colour, with the landmarks rebuilt in blocks and giant ants | One bright colour and black in every block of 8 × 8 |
 | 9 | *portátil* | A small town of houses, shops, gyms and pagodas between rows of trees and tall grass | Four greens on a small liquid-crystal screen |
 | 10 | *nanquim* | São Paulo in 1900: townhouses, trams, carriages, gas lamps, a gasworks and coffee fields | One bit, with dotted streets, paper pavements and shadows in engraved lines |
 

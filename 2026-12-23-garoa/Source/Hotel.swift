@@ -34,7 +34,6 @@ final class Hotel: Kit {
 
     private var talkers: [P3] = []
     private let bright = [0xF04848, 0x3890F0, 0xF8C828, 0x48C068, 0xF078B8, 0x9058D8, 0xF88830, 0x38C8C8, 0xF4F4F4]
-    private let pastel = [0xF4E4C0, 0xC8E0F0, 0xF4C8D0, 0xD0ECC8, 0xE0D0F0, 0xF8F0E0]
     private let tall: Float = 3.2
 
     // MARK: Pictures
@@ -49,8 +48,7 @@ final class Hotel: Kit {
 
     private static func sign(_ word: String, _ back: Int, _ ink: Int, upright: Bool = false) -> Tile {
         Tile(64, back) { t in
-            t.frame(0, 0, 64, 64, ink)
-            upright ? t.write(word, 8, 3, 16, 2, ink, upright: true) : t.write(word, word.count > 4 ? 3 : 2, 10, word.count > 4 ? 3 : 4, 9, ink)
+            upright ? t.write(word, 8, 3, 16, 2, ink, upright: true) : t.write(word, word.count > 4 ? 3 : 10, 10, 3, 9, ink)
         }
     }
 
@@ -69,43 +67,39 @@ final class Hotel: Kit {
             Tile(32, back) { t in
                 paint(&t)
                 t.box(0, 0, 32, 1, skirting)
-                t.box(0, 27, 32, 5, skirting)
-                t.box(0, 27, 32, 1, 0x282430)
+                t.box(0, 28, 32, 4, skirting)
+                t.light(0.3)
             }
         }
-        func front(_ wall: Int, _ trim: Int, _ awning: Int?) -> Tile {
+        func front(_ wall: Int, _ trim: Int, _ frame: Int, _ awning: Int?) -> Tile {
             Tile(32, wall) { t in
-                t.box(0, 0, 32, 3, trim)
-                t.box(0, 3, 32, 1, 0x282430)
+                t.box(0, 0, 32, 2, trim)
                 for x in [3, 19] {
-                    t.box(x - 1, 8, 12, 18, 0x282430)
+                    t.box(x - 1, 8, 12, 18, frame)
                     t.pane(x, 9, 10, 16, 0x58A8E0)
-                    t.box(x + 1, 11, 2, 5, 0xC8ECFF)
-                    t.box(x + 4, 9, 1, 16, 0xF8F8F8)
-                    t.box(x - 1, 26, 12, 2, trim)
-                    if let awning { for k in 0..<12 { t.box(x - 1 + k, 7, 1, 5, k / 2 % 2 == 0 ? awning : 0xF8F8F8) } }
+                    t.box(x + 1, 11, 2, 5, 0xA8DCF8)
+                    if let awning { t.box(x - 1, 6, 12, 5, awning) }
                 }
             }
         }
-        let wood = Tile(32, 0xD09858) { t in
-            for y in stride(from: 0, to: 32, by: 8) { t.box(0, y, 32, 1, 0x9A6430); t.box((y * 5) % 32, y, 1, 8, 0x9A6430); t.box((y * 5 + 16) % 32, y + 3, 7, 1, 0xBE8648) }
+        let wood = Tile(32, 0xE0B078) { t in
+            for y in stride(from: 0, to: 32, by: 8) { t.box(0, y, 32, 1, 0xCC9860); t.box((y * 5) % 32, y, 1, 8, 0xCC9860) }
         }
         let turf = Tile(32, 0x68C050) { t in for y in stride(from: 0, to: 32, by: 8) { for x in stride(from: 0, to: 32, by: 8) { t.box(x + (y / 8 % 2) * 4, y + 2, 1, 2, 0x48A038); t.box(x + 2 + (y / 8 % 2) * 4, y + 3, 1, 2, 0x90DC70) } } }
         let basin = Tile(32, 0x48B8F0) { t in
             for k in stride(from: 0, to: 32, by: 8) { t.box(k, 0, 1, 32, 0x3098D8); t.box(0, k, 32, 1, 0x3098D8) }
             for (x, y) in [(3, 3), (18, 11), (10, 21), (26, 27)] { t.box(x, y, 4, 1, 0xD8F4FF) }
         }
-        let stripes = paper(0xF8D8DC, 0xFFFFFF) { t in for x in stride(from: 0, to: 32, by: 8) { t.box(x, 0, 4, 32, 0xF0A8B8) } }
-        let dots = paper(0x78B0E8, 0xF8F8F8) { t in for y in stride(from: 3, to: 28, by: 8) { for x in stride(from: 2, to: 32, by: 8) { t.box(x + (y / 8 % 2) * 4, y, 2, 2, 0xF8F8F8) } } }
-        let brick = paper(0xD87850, 0x8A4830) { t in for y in stride(from: 0, to: 32, by: 4) { t.box(0, y, 32, 1, 0xF0C8A8); for x in stride(from: 0, to: 32, by: 8) { t.box(x + (y / 4 % 2) * 4, y, 1, 4, 0xF0C8A8) } } }
-        let damask = paper(0x58A878, 0xE8D090) { t in for y in stride(from: 2, to: 28, by: 8) { for x in stride(from: 1, to: 32, by: 8) { let o = x + (y / 8 % 2) * 4; t.box(o + 1, y, 1, 5, 0x98D8A0); t.box(o, y + 1, 3, 2, 0x98D8A0) } } }
-        let stars = paper(0x383078, 0x7858C8) { t in for (x, y) in [(3, 5), (13, 3), (24, 8), (8, 14), (19, 17), (29, 21), (4, 23), (14, 24)] { t.neon(x, y, 2, 2, 0xFFE878) } }
-        let panel = paper(0xA86838, 0x6E3E20) { t in for x in stride(from: 0, to: 32, by: 8) { t.box(x, 0, 1, 32, 0x7A4824); t.frame(x + 2, 4, 5, 9, 0xC88850); t.frame(x + 2, 16, 5, 9, 0xC88850) } }
-        let tiled = paper(0xF4F8F8, 0x48B8C8) { t in for k in stride(from: 0, to: 32, by: 4) { t.box(k, 0, 1, 32, 0xC0D8E0); t.box(0, k, 32, 1, 0xC0D8E0) }; t.box(0, 12, 32, 2, 0x48B8C8) }
-        let sunny = paper(0xF8E088, 0xE88838) { t in for x in stride(from: 0, to: 32, by: 16) { t.box(x, 0, 2, 32, 0xF8F0C0); t.box(x + 7, 0, 1, 32, 0xE8C050) } }
+        let stripes = paper(0xE87C98, 0xFFFFFF) { t in for x in stride(from: 0, to: 32, by: 8) { t.box(x, 0, 4, 32, 0xF090A8) } }
+        let dots = paper(0x5898E0, 0xF8F8F8) { t in for y in stride(from: 3, to: 28, by: 8) { for x in stride(from: 2, to: 32, by: 8) { t.box(x + (y / 8 % 2) * 4, y, 2, 2, 0x80B4F0) } } }
+        let brick = paper(0xC86848, 0x8A4830) { t in for y in stride(from: 0, to: 32, by: 4) { t.box(0, y, 32, 1, 0xDC8460); for x in stride(from: 0, to: 32, by: 8) { t.box(x + (y / 4 % 2) * 4, y, 1, 4, 0xDC8460) } } }
+        let damask = paper(0x409868, 0xE8D090) { t in for y in stride(from: 2, to: 28, by: 8) { for x in stride(from: 1, to: 32, by: 8) { let o = x + (y / 8 % 2) * 4; t.box(o + 1, y, 1, 5, 0x58B080); t.box(o, y + 1, 3, 2, 0x58B080) } } }
+        let stars = paper(0x483C98, 0x7858C8) { t in for (x, y) in [(3, 5), (13, 3), (24, 8), (8, 14), (19, 17), (29, 21), (4, 23), (14, 24)] { t.neon(x, y, 2, 2, 0xFFE878) } }
+        let panel = paper(0xA86838, 0x6E3E20) { t in for x in stride(from: 0, to: 32, by: 8) { t.box(x, 0, 1, 32, 0x8E5630); t.frame(x + 2, 4, 5, 20, 0xB87848) } }
+        let tiled = paper(0x58C0C8, 0xF8F8F8) { t in for k in stride(from: 0, to: 32, by: 8) { t.box(k, 0, 1, 32, 0x78D0D4); t.box(0, k, 32, 1, 0x78D0D4) } }
+        let sunny = paper(0xF0B838, 0xFFF4D0) { t in for x in stride(from: 0, to: 32, by: 16) { t.box(x, 0, 2, 32, 0xF8CC58) } }
         let dance = Tile(32, 0x202028) { t in
-            let glow = [0xFF50A0, 0x40E0F0, 0xFFE048, 0x70F060, 0xA060FF]
-            for y in 0..<4 { for x in 0..<4 { t.neon(x * 8 + 1, y * 8 + 1, 7, 7, glow[(x * 3 + y * 7) % 5]) } }
+            for y in 0..<4 { for x in 0..<4 { t.neon(x * 8, y * 8, 8, 8, (x + y) % 2 == 0 ? 0xE858B0 : 0x7848C8) } }
         }
         let screen = Tile(32, 0x181820) { t in
             t.neon(1, 1, 30, 30, 0x58B0F0)
@@ -139,9 +133,9 @@ final class Hotel: Kit {
             }
         }
         return [
-            squares(0xD4D8EC, 0xC0C4DE, 0xA4A8C8), wood, squares(0xF8F8F8, 0x383840, 0x202028, 8), squares(0xF8C8D8, 0xF0A0C0, 0xD880A0, 8), squares(0x78D0C8, 0x58B8B0, 0x3A9890, 8), squares(0xB898E0, 0xA888D4, 0x9070C0), turf, basin,
+            squares(0xD4D8EC, 0xCCD0E6, 0xBCC0DA), wood, squares(0xF8F4EC, 0xD0CCE0, 0xD0CCE0, 8), squares(0xF8D8E0, 0xF4CCD8, 0xECBCCC, 16), squares(0xA8E4DC, 0x9CDCD4, 0x88CEC6, 16), squares(0xD4C4F0, 0xCCBAEC, 0xBCA8E2), turf, basin,
             stripes, dots, brick, damask, stars, panel, tiled, sunny,
-            front(0xFFE498, 0xE04848, 0xE84848), front(0x80E0B0, 0xF8F8F8, 0x389868), front(0xA070E0, 0xF8D048, nil), front(0xFF8868, 0xF8F0E0, 0x3880C8), front(0x68B0F8, 0xF8F8F8, nil), dance,
+            front(0xFFE498, 0xF8F8F8, 0xC89848, 0xE86050), front(0x88E0B4, 0xF8F8F8, 0x409868, nil), front(0xA880E4, 0xE8DCFC, 0x5C3C98, nil), front(0xFF9478, 0xFFE8D8, 0xA84C3C, nil), front(0x78B8F8, 0xF8F8F8, 0x3464B0, 0xF8F8F8), dance,
             Self.sign("HOTEL", 0x482068, 0xFFE048, upright: true), Self.sign("HOTEL", 0xD83040, 0xFFF4D0), Self.sign("DISCO", 0x202038, 0xFF60C0), Self.sign("CAFE", 0x206848, 0xFFF4D0), screen,
             guestA, guestB, guestC, guestD, bubble,
         ]
@@ -173,8 +167,8 @@ final class Hotel: Kit {
             strip(-w, w, 0.02, road.major ? red : hex(0x7868B8))
             for side in [-1, 1] as [Float] { strip(side * (w - 0.35) - 0.12, side * (w - 0.35) + 0.12, 0.035, road.major ? gold : hex(0xC8B8F0)) }
         }
-        city.along(road, crossings, road.major ? 2.4 : 8) { p, q, yaw in
-            if road.major && city.random.chance(0.72) { return plant(Self.rope, p.x, p.y, y: 0.14, yaw: yaw) }
+        city.along(road, crossings, road.major ? 4.8 : 9) { p, q, yaw in
+            if road.major && city.random.chance(0.3) { return plant(Self.rope, p.x, p.y, y: 0.14, yaw: yaw) }
             switch city.random.unit() {
             case 0..<0.45:
                 plant(.lamp, p.x, p.y, yaw: yaw)
@@ -198,29 +192,33 @@ final class Hotel: Kit {
             if body.short < 3 { return plant(Self.pot, lot.cx, lot.cz, y: 0.14, tint: any(), scale: 1.4) }
             switch kind {
             case .crane, .parking: pool(body, 0.14)
-            case .house, .shop, .shed, .brick: height > 9 && city.random.chance(0.4) ? doll(body, height) : room(body, 0.14)
-            default: height < 6.5 ? room(body, 0.14) : city.random.chance(0.46) ? doll(body, height) : tower(body, height)
+            case .house, .shop, .shed, .brick: height > 9 && city.random.chance(0.3) ? doll(body, height) : room(body, 0.14)
+            default: height < 6.5 ? room(body, 0.14) : city.random.chance(0.36) ? doll(body, height) : tower(body, height)
             }
         }
     }
 
+    /// What the rooms of one building share.
     private struct Theme {
         var floor, paper: Art
+        var frame: Int
+        /// Colours of its furniture.
+        var dyes: [Int]
         var wall, middle: [Prop]
     }
 
     private static let themes: [Theme] = [
-        Theme(floor: .wood, paper: .stripes, wall: [sofa, tv, shelf, shade, pot], middle: [table, chair]),
-        Theme(floor: .lilac, paper: .dots, wall: [bed, bed, shade, shelf, tv], middle: [chair]),
-        Theme(floor: .checks, paper: .brick, wall: [bar, bar, fridge, jukebox], middle: [table, chair, chair]),
-        Theme(floor: .pink, paper: .sunny, wall: [fridge, bar, shelf, pot], middle: [table, chair]),
-        Theme(floor: .wood, paper: .panel, wall: [shelf, shelf, shelf, sofa, shade], middle: [piano, chair]),
-        Theme(floor: .teal, paper: .tiled, wall: [fridge, pot, lounger], middle: [lounger, duck]),
-        Theme(floor: .dance, paper: .stars, wall: [jukebox, bar, arcade], middle: [ball]),
-        Theme(floor: .checks, paper: .stars, wall: [arcade, arcade, arcade, jukebox], middle: [arcade]),
-        Theme(floor: .lilac, paper: .damask, wall: [sofa, piano, pot, shade], middle: [table, chair]),
-        Theme(floor: .wood, paper: .damask, wall: [bed, tv, sofa, shelf], middle: [table]),
+        Theme(floor: .wood, paper: .stripes, frame: 0xFFF0F0, dyes: [0x3890F0, 0xF4F4F4], wall: [sofa, tv, shade, pot], middle: [table, chair]),
+        Theme(floor: .lilac, paper: .dots, frame: 0xF4F4FF, dyes: [0xF8C828, 0xF4F4F4], wall: [bed, bed, shade, tv], middle: [chair]),
+        Theme(floor: .checks, paper: .brick, frame: 0xF8E8D8, dyes: [0xE84848, 0xF4F4F4], wall: [bar, bar, fridge, jukebox], middle: [table, chair, chair]),
+        Theme(floor: .pink, paper: .sunny, frame: 0xFFF4D0, dyes: [0x38B8B8, 0xF4F4F4], wall: [fridge, bar, pot], middle: [table, chair]),
+        Theme(floor: .wood, paper: .panel, frame: 0xF0DCC0, dyes: [0x409868, 0xD84848], wall: [shelf, shelf, sofa, shade], middle: [piano]),
+        Theme(floor: .teal, paper: .tiled, frame: 0xF4FFFF, dyes: [0xF88830, 0xF4F4F4], wall: [pot, lounger], middle: [lounger, duck]),
+        Theme(floor: .dance, paper: .stars, frame: 0xD8C8F8, dyes: [0xF078B8, 0x38C8C8], wall: [jukebox, bar, arcade], middle: [ball]),
+        Theme(floor: .lilac, paper: .damask, frame: 0xF4F0D8, dyes: [0xF078B8, 0xF4F4F4], wall: [sofa, piano, pot, shade], middle: [table, chair]),
     ]
+
+    private func dye(_ theme: Theme) -> P3 { hex(city.random.pick(theme.dyes)) }
 
     private func guest(_ x: Float, _ z: Float, _ y: Float) {
         plant(city.random.pick(Self.guests), x, z, y: y, yaw: city.random.range(0, tau), tint: any())
@@ -231,19 +229,19 @@ final class Hotel: Kit {
     private func room(_ r: Rect, _ y: Float, _ theme: Theme? = nil) {
         let theme = theme ?? city.random.pick(Self.themes)
         let floor = y + 0.45
-        b.box(r.cx, y, r.cz, r.w, 0.45, r.d, hex(city.random.pick(pastel)))
+        b.box(r.cx, y, r.cz, r.w, 0.45, r.d, hex(theme.frame))
         let g = r.grown(-0.16)
         b.slab(g, floor + 0.01, white, skin(theme.floor))
         inward(g, floor, floor + tall, theme.paper)
-        let step: Float = 2.5
-        for x in stride(from: g.x0 + 1.5, to: g.x1 - 1.1, by: step) where city.random.chance(0.78) { plant(city.random.pick(theme.wall), x, g.z0 + 0.75, y: floor, tint: any()) }
-        for z in stride(from: g.z0 + 3.4, to: g.z1 - 1.1, by: step) where city.random.chance(0.78) { plant(city.random.pick(theme.wall), g.x0 + 0.75, z, y: floor, yaw: .pi / 2, tint: any()) }
+        let step: Float = 3
+        for x in stride(from: g.x0 + 1.5, to: g.x1 - 1.1, by: step) where city.random.chance(0.65) { plant(city.random.pick(theme.wall), x, g.z0 + 0.75, y: floor, tint: dye(theme)) }
+        for z in stride(from: g.z0 + 3.4, to: g.z1 - 1.1, by: step) where city.random.chance(0.65) { plant(city.random.pick(theme.wall), g.x0 + 0.75, z, y: floor, yaw: .pi / 2, tint: dye(theme)) }
         if g.short > 4.6 {
             let c = P2(g.cx + 0.5, g.cz + 0.5)
-            if theme.floor != .dance { b.cylinder(c.x, floor + 0.012, c.y, 1.7, 1.7, 0.03, any(), n: 14) }
-            for (k, thing) in theme.middle.enumerated() { let a = Float(k) * 2.2 + 0.4; plant(thing, c.x + (k == 0 ? 0 : cosf(a) * 1.7), c.y + (k == 0 ? 0 : sinf(a) * 1.7), y: floor + 0.03, yaw: k == 0 ? 0 : -a - .pi / 2, tint: any()) }
+            if theme.floor != .dance { b.cylinder(c.x, floor + 0.012, c.y, 1.7, 1.7, 0.03, hex(theme.frame), n: 14) }
+            for (k, thing) in theme.middle.enumerated() { let a = Float(k) * 2.2 + 0.4; plant(thing, c.x + (k == 0 ? 0 : cosf(a) * 1.7), c.y + (k == 0 ? 0 : sinf(a) * 1.7), y: floor + 0.03, yaw: k == 0 ? 0 : -a - .pi / 2, tint: dye(theme)) }
         }
-        for _ in 0..<Int(1 + g.w * g.d * (theme.floor == .dance ? 0.09 : 0.03)) { guest(city.random.range(g.x0 + 1.6, g.x1 - 0.5), city.random.range(g.z0 + 1.6, g.z1 - 0.5), floor + 0.03) }
+        for _ in 0..<Int(1 + g.w * g.d * (theme.floor == .dance ? 0.05 : 0.012)) { guest(city.random.range(g.x0 + 1.6, g.x1 - 0.5), city.random.range(g.z0 + 1.6, g.z1 - 0.5), floor + 0.03) }
         city.mass(r, 1)
         city.light(r.cx, r.cz, r.short * 0.7, P3(1, 0.85, 0.6) * 0.7)
     }
@@ -258,32 +256,32 @@ final class Hotel: Kit {
 
     /// Floors open on every side around a papered core, with a room on the roof.
     private func doll(_ r: Rect, _ h: Float) {
-        let edge = hex(city.random.pick(pastel))
+        let theme = city.random.pick(Self.themes)
+        let edge = hex(theme.frame)
         let pitch = tall + 0.35
         let floors = max(2, Int((h / pitch).rounded()))
         let deep = min(2.1, r.short * 0.36)
         let core = r.grown(-deep)
         for k in 0..<floors {
             let y = 0.14 + Float(k) * pitch
-            let (one, two) = (city.random.pick(Self.themes), city.random.pick(Self.themes))
-            b.box(r.cx, y, r.cz, r.w, 0.35, r.d, edge, top: white, roof: skin(one.floor), under: k > 0)
-            b.box(core.cx, y + 0.35, core.cz, core.w, tall, core.d, white, skin(two.paper, 3.2, tall), front: skin(one.paper, 3.2, tall), open: true)
+            b.box(r.cx, y, r.cz, r.w, 0.35, r.d, edge, top: white, roof: skin(theme.floor), under: k > 0)
+            b.box(core.cx, y + 0.35, core.cz, core.w, tall, core.d, white, skin(theme.paper, 3.2, tall), open: true)
             let base = y + 0.35
             for (z, yaw) in [(core.z1, 0), (core.z0, .pi)] as [(Float, Float)] {
                 let out: Float = yaw == 0 ? 1 : -1
-                for x in stride(from: r.x0 + 1.3, to: r.x1 - 0.8, by: 2.5) where city.random.chance(0.7) { plant(city.random.pick(one.wall), x, z + out * 0.6, y: base, yaw: yaw, tint: any()) }
-                if city.random.chance(0.6) { guest(city.random.range(r.x0 + 0.6, r.x1 - 0.6), z + out * deep * 0.75, base) }
+                for x in stride(from: r.x0 + 1.3, to: r.x1 - 0.8, by: 3) where city.random.chance(0.45) { plant(city.random.pick(theme.wall), x, z + out * 0.6, y: base, yaw: yaw, tint: dye(theme)) }
+                if city.random.chance(0.2) { guest(city.random.range(r.x0 + 0.6, r.x1 - 0.6), z + out * deep * 0.75, base) }
                 if r.w > 6 { b.box(r.cx, base, z + out * deep / 2, 0.16, tall, deep, edge) }
             }
             for (x, yaw) in [(core.x1, .pi / 2), (core.x0, -.pi / 2)] as [(Float, Float)] {
                 let out: Float = yaw > 0 ? 1 : -1
-                for z in stride(from: core.z0 + 1, to: core.z1 - 0.4, by: 2.5) where city.random.chance(0.7) { plant(city.random.pick(two.wall), x + out * 0.6, z, y: base, yaw: yaw, tint: any()) }
-                if city.random.chance(0.5) { guest(x + out * deep * 0.75, city.random.range(r.z0 + 0.6, r.z1 - 0.6), base) }
+                for z in stride(from: core.z0 + 1, to: core.z1 - 0.4, by: 3) where city.random.chance(0.45) { plant(city.random.pick(theme.wall), x + out * 0.6, z, y: base, yaw: yaw, tint: dye(theme)) }
+                if city.random.chance(0.16) { guest(x + out * deep * 0.75, city.random.range(r.z0 + 0.6, r.z1 - 0.6), base) }
                 b.box(x + out * deep / 2, base, core.z1 + 0.1, deep, tall, 0.16, edge)
             }
         }
         city.mass(r, h * 0.8)
-        top(r, 0.14 + Float(floors) * pitch)
+        top(r, 0.14 + Float(floors) * pitch, theme)
     }
 
     /// Solid block with large windows, an awning over the door and a room on the roof.
@@ -301,7 +299,7 @@ final class Hotel: Kit {
         top(r, y)
     }
 
-    private func top(_ r: Rect, _ y: Float) {
+    private func top(_ r: Rect, _ y: Float, _ theme: Theme? = nil) {
         switch city.random.unit() {
         case 0..<0.2: pool(r, y)
         case 0.2..<0.36:
@@ -311,7 +309,7 @@ final class Hotel: Kit {
             b.box(r.cx, y + 1.3, r.cz, w, 2.2, 0.35, white, Skin(), front: skin(city.random.pick([.hotel, .hotel, .disco, .cafe]), w, 2.2), under: true)
             for x in [r.x0 + 0.8, r.x1 - 0.8] { plant(Self.pot, x, r.z1 - 0.8, y: y + 0.45, tint: any()) }
         case 0.36..<0.5: garden(r, y)
-        default: room(r, y)
+        default: room(r, y, theme)
         }
     }
 
@@ -408,7 +406,7 @@ final class Hotel: Kit {
             m.box(0, 0, 0, 1.7, 2.3, 0.6, wood)
             for (k, y) in ([0.15, 0.85, 1.55] as [Float]).enumerated() {
                 m.box(0, y, 0.31, 1.5, 0.55, 0.02, dark)
-                for i in 0..<5 { m.box(-0.58 + Float(i) * 0.28, y, 0.36, 0.2, 0.36 + 0.06 * Float((i + k) % 3), 0.1, hex(bright[(i * 2 + k * 3) % 8])) }
+                for i in 0..<5 { m.box(-0.58 + Float(i) * 0.28, y, 0.36, 0.2, 0.36 + 0.06 * Float((i + k) % 3), 0.1, hex([0xE84848, 0xF8D048, 0x58A8E0][(i + k) % 3])) }
             }
         case Self.bar:
             m.box(0, 0, 0.1, 2.3, 1.1, 0.7, white, dye, top: cream)
@@ -519,11 +517,12 @@ final class Hotel: Kit {
         let color = hex(bright[Int(wrap(i.extra.y * 1.7, 1) * 9) % 9])
         switch prop {
         case .person:
+            if !chosen(i, 0.5) { return nil }
             i.tint = P4(color, 1)
             return (Self.guests[Int(wrap(i.extra.y * 0.61, 1) * 4) % 4], i)
         case .umbrella: i.tint = P4(color, i.tint.w)
         case .car, .van:
-            if !chosen(i, 0.7) { return nil }
+            if !chosen(i, 0.5) { return nil }
             i.tint = P4(color, i.tint.w * 1.3)
         case .bus: i.tint.w *= 1.15
         case .moto: i.tint.w *= 1.6

@@ -51,10 +51,10 @@ final class Espectro: Kit {
             Self.pattern(["........", "...#...#", "...#...#", "...#...#", "...#...#", "...#...#", "...#...#", "........"]),
             Self.pattern(["########", "#......#", "#.####.#", "#.####.#", "#......#", "#.####.#", "#......#", "########"]),
             Self.pattern(["........", "###.####", "###.####", "###.####", "........", "#######.", "#######.", "#######."]),
-            Self.pattern(["#.##..#.", ".#..##.#", "##.#..#.", "..#.##.#", "#.#.#.#.", ".#.##..#", "#..#.##.", ".##..#.#"]),
+            Self.pattern(["####.###", "########", "#.######", "######.#", "########", "###.####", "########", ".#####.#"]),
             Self.pattern(["................", "................", "................", "...#............", "................", "................", "................", "................", "................", "................", "................", "...........#....", "................", "................", "................", "................"], 0x5878FF, 0x000008),
             Self.pattern(["########", "#.......", "#.......", "#.......", "#...#...", "#.......", "#.......", "#......."], 0xC838FF, 0x000008),
-            Self.pattern(["........", "..#.....", ".#.#....", "........", "......#.", ".....#.#", "........", "........"], 0x10D010, 0x001800),
+            Self.pattern(["........", "........", ".#.#....", "..#.....", "........", "........", "........", "........"], 0x10D010, 0x000800),
             Self.pattern(["..##....", ".#..#..#", "#....##.", "........", "....##..", "#..#..#.", ".##....#", "........"], 0x20D8FF, 0x000890),
             Self.pattern(["########", "########", "##....##", "#......#", "#......#", "#......#", "#......#", "#......#"]),
             hat, wizard,
@@ -62,7 +62,7 @@ final class Espectro: Kit {
     }
 
     override var covers: [Style: Cover] {
-        [.asphalt: Cover(Art.road.rawValue, 4), .paving: Cover(Art.floor.rawValue, 2), .paulista: Cover(Art.floor.rawValue, 2), .grass: Cover(Art.grass.rawValue, 2), .pitch: Cover(Art.grass.rawValue, 2), .water: Cover(Art.sea.rawValue, 3), .pool: Cover(Art.sea.rawValue, 3)]
+        [.asphalt: Cover(Art.road.rawValue, 4), .paving: Cover(Art.floor.rawValue, 4), .paulista: Cover(Art.floor.rawValue, 4), .grass: Cover(Art.grass.rawValue, 4), .pitch: Cover(Art.grass.rawValue, 4), .water: Cover(Art.sea.rawValue, 3), .pool: Cover(Art.sea.rawValue, 3)]
     }
 
     private func skin(_ art: Art, _ size: Float = 2) -> Skin { .tile(art.rawValue, size) }
@@ -70,7 +70,7 @@ final class Espectro: Kit {
 
     /// Block of cubes with a pattern for each direction it faces.
     private func cubes(_ x: Float, _ y: Float, _ z: Float, _ w: Float, _ h: Float, _ d: Float, _ c: P3, _ art: Art? = nil, under: Bool = false) {
-        b.box(x, y, z, w, h, d, c, skin(art ?? .lines), front: skin(art ?? .dots), top: c, roof: skin(.top), under: under)
+        b.box(x, y, z, w, h, d, c, art == .window || art == .arch ? skin(art!) : skin(.lines, 4), front: art.map { skin($0) } ?? skin(.dots, 4), top: c, roof: skin(.top), under: under)
     }
 
     // MARK: Landmarks
@@ -130,10 +130,10 @@ final class Espectro: Kit {
                     b.slab(Rect(lo.x, lo.z, hi.x, hi.z), hi.y, color, skin(.top, size))
                 } else if way.z != 0 {
                     let z = way.z > 0 ? hi.z : lo.z
-                    b.wall(P2(way.z > 0 ? lo.x : hi.x, z), P2(way.z > 0 ? hi.x : lo.x, z), lo.y, hi.y, color, skin(glass ? .window : .dots, size))
+                    b.wall(P2(way.z > 0 ? lo.x : hi.x, z), P2(way.z > 0 ? hi.x : lo.x, z), lo.y, hi.y, color, glass ? skin(.window, size * 2) : skin(.dots, size * 3))
                 } else {
                     let x = way.x > 0 ? hi.x : lo.x
-                    b.wall(P2(x, way.x > 0 ? hi.z : lo.z), P2(x, way.x > 0 ? lo.z : hi.z), lo.y, hi.y, color, skin(glass ? .window : .lines, size))
+                    b.wall(P2(x, way.x > 0 ? hi.z : lo.z), P2(x, way.x > 0 ? lo.z : hi.z), lo.y, hi.y, color, glass ? skin(.window, size * 2) : skin(.lines, size * 3))
                 }
             }
         }
@@ -155,7 +155,7 @@ final class Espectro: Kit {
     // MARK: Blocks
 
     override func block(_ r: Rect, _ zone: District, _ far: Bool) {
-        b.box(r.cx, 0, r.cz, r.w, 0.14, r.d, hex(0x9020C0), top: white, roof: skin(.floor))
+        b.box(r.cx, 0, r.cz, r.w, 0.14, r.d, hex(0x9020C0), top: white, roof: skin(.floor, 4))
         if r.short < 5.5 { return scatter(r.grown(-1), Int(r.w * r.d * 0.03)) { x, z in tree(x, z) } }
         if zone == .butanta || city.random.chance(0.06) { return wood(r.grown(-0.8)) }
         if r.short > 13 && City.clearance(r) > 14 && city.random.chance(0.1) { return city.random.chance(0.5) ? maze(r.grown(-1.2)) : castle(r.grown(-1.2)) }
@@ -181,7 +181,7 @@ final class Espectro: Kit {
             case 1: gate(body, h, c)
             case 2: stilts(body, h, c)
             case 3: stairs(body, c, h)
-            case 4: stack(body, h)
+            case 4: stack(body, h, c)
             default: keep(body, h, c)
             }
         }
@@ -189,7 +189,7 @@ final class Espectro: Kit {
 
     private func hut(_ r: Rect, _ h: Float, _ c: P3) {
         cubes(r.cx, 0.14, r.cz, r.w, h, r.d, c, .arch)
-        if r.short >= 4 { cubes(r.cx, 0.14 + h, r.cz, r.w - 2, 2, r.d - 2, ink()) }
+        if r.short >= 4 { cubes(r.cx, 0.14 + h, r.cz, r.w - 2, 2, r.d - 2, c) }
     }
 
     /// Tower of cubes with a band of windows every other floor and something on the roof.
@@ -202,20 +202,19 @@ final class Espectro: Kit {
             for i in stride(from: r.x0 + 1, to: r.x1, by: 4) { for z in [r.z0 + 1, r.z1 - 1] { cubes(i, y, z, 2, 2, 2, c) } }
         case 1:
             let over = r.grown(-min(2, r.short / 2 - 1))
-            cubes(over.cx, y, over.cz, over.w, 2, over.d, ink())
-            cubes(over.cx, y + 2, over.cz, 2, 4, 2, ink())
-        case 2: lifts.append((P3(r.cx, y + 1, r.cz), ink()))
+            cubes(over.cx, y, over.cz, over.w, 2, over.d, c)
+            cubes(over.cx, y + 2, over.cz, 2, 4, 2, c)
+        case 2: lifts.append((P3(r.cx, y + 1, r.cz), c))
         case 3: balls.append(P3(r.cx, y, r.cz))
-        default: for (x, z) in [(r.x0 + 1, r.z0 + 1), (r.x1 - 1, r.z0 + 1), (r.x0 + 1, r.z1 - 1), (r.x1 - 1, r.z1 - 1)] { cubes(x, y, z, 2, 2, 2, ink()) }
+        default: for (x, z) in [(r.x0 + 1, r.z0 + 1), (r.x1 - 1, r.z0 + 1), (r.x0 + 1, r.z1 - 1), (r.x1 - 1, r.z1 - 1)] { cubes(x, y, z, 2, 2, 2, c) }
         }
     }
 
     private func ziggurat(_ r: Rect, _ h: Float, _ c: P3) {
         var (y, step): (Float, Rect) = (0.14, r)
-        let other = ink()
         while step.short > 1 && y < h {
             let tall = max(2, ((h / max(1, r.short / 4)) / unit).rounded() * unit)
-            cubes(step.cx, y, step.cz, step.w, tall, step.d, Int(y / unit) % 2 == 0 ? c : other)
+            cubes(step.cx, y, step.cz, step.w, tall, step.d, c)
             y += tall
             step = step.grown(-1)
         }
@@ -226,7 +225,7 @@ final class Espectro: Kit {
         for s in [-1, 1] as [Float] {
             wide ? cubes(r.cx + s * (r.w / 2 - 1), 0.14, r.cz, 2, h - 2, r.d, c, .brick) : cubes(r.cx, 0.14, r.cz + s * (r.d / 2 - 1), r.w, h - 2, 2, c, .brick)
         }
-        cubes(r.cx, h - 1.86, r.cz, r.w, 2, r.d, ink(), under: true)
+        cubes(r.cx, h - 1.86, r.cz, r.w, 2, r.d, c, under: true)
         if r.short >= 4 { cubes(r.cx, h + 0.14, r.cz, 2, 2, 2, c) }
     }
 
@@ -245,14 +244,14 @@ final class Espectro: Kit {
         }
     }
 
-    /// Blocks of several sizes piled up, each turned to its own ink.
-    private func stack(_ r: Rect, _ h: Float) {
+    /// Blocks of several sizes piled up.
+    private func stack(_ r: Rect, _ h: Float, _ c: P3) {
         var y: Float = 0.14
         while y < h {
             let tall = city.random.pick([2, 2, 4] as [Float])
             let k = city.random.pick([0, 0, -1] as [Float])
             let g = r.short > 3 ? r.grown(k) : r
-            cubes(g.cx, y, g.cz, g.w, tall, g.d, ink(), city.random.pick([Art.window, .brick, nil]), under: true)
+            cubes(g.cx, y, g.cz, g.w, tall, g.d, c, city.random.pick([Art.window, .brick, nil]), under: true)
             y += tall
         }
     }
@@ -292,7 +291,7 @@ final class Espectro: Kit {
     private func tree(_ x: Float, _ z: Float) { plant(city.random.pick([Prop.roundTree, .wideTree, .tallTree]), x, z, y: 0.14) }
 
     private func wood(_ r: Rect) {
-        b.slab(r, 0.16, white, skin(.grass))
+        b.slab(r, 0.16, white, skin(.grass, 4))
         for x in stride(from: r.x0 + 1.4, to: r.x1 - 1, by: 3) { for z in stride(from: r.z0 + 1.4, to: r.z1 - 1, by: 3) where city.random.chance(0.6) { tree(x, z) } }
     }
 

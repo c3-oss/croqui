@@ -97,6 +97,11 @@ struct Tile {
         for j in y..<(y + h) { for i in x..<(x + w) { shine[at(i, j)] = P3(0, 1, 0) } }
     }
 
+    /// Gives the paint that has no light of its own a share of glow.
+    mutating func light(_ amount: Float) {
+        for i in shine.indices where shine[i] == .zero { shine[i].y = amount }
+    }
+
     /// Multiplies the brightness of every pixel by a random amount.
     mutating func grain(_ amount: Float, _ seed: UInt64 = 7) {
         var random = Random(seed)
