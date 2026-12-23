@@ -510,6 +510,10 @@ struct Pace {
     private var scale: Float = 1
     private var start = 0.0
     private var samples = 0
+    /// Pictures a second at the full size.
+    private var full = 0.0
+    /// Whether the smallest size was no faster, as on a screen that is slow by itself.
+    private var vain = false
 
     /// Counts a picture and tells whether the size may have changed.
     mutating func count(_ now: Double) -> Bool {
@@ -517,12 +521,15 @@ struct Pace {
         samples += 1
         guard now - start > 1.5 else { return false }
         let fps = Double(samples) / (now - start)
-        if fps < 52 { scale = max(0.55, scale - 0.09) } else if fps > 58.5 && scale < 1 { scale = min(1, scale + 0.03) }
+        if fps < 52 && !vain {
+            if scale == 1 { full = fps }
+            if scale > 0.55 { scale = max(0.55, scale - 0.09) } else if fps < full * 1.15 { (scale, vain) = (1, true) }
+        } else if fps > 58.5 && scale < 1 { scale = min(1, scale + 0.03) }
         (samples, start) = (0, now)
         return true
     }
 
-    mutating func reset() { scale = 1 }
+    mutating func reset() { (scale, vain) = (1, false) }
 
     /// Pixels to draw for a view of this many. Pixel art is drawn small, so it always has some to spare.
     func size(_ width: Float, _ height: Float, smooth: Bool) -> (width: Int, height: Int) {

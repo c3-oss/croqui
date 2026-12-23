@@ -353,6 +353,20 @@ func drifted(_ k: Int) -> Double {
 let (half, full) = (drifted(1), drifted(2))
 expect(full < half * 0.35, String(format: "the LED façade, windows and mist close with the tour, %.2f after a lap and %.2f after half", full, half))
 
+// MARK: Pace
+
+/// Width of a view of a thousand pixels after a minute of pictures, each as long as its width asks for.
+func paced(_ seconds: (Float) -> Double) -> Int {
+    var (pace, now, width) = (Pace(), 0.0, 1000)
+    while now < 60 {
+        now += seconds(Float(width) / 1000)
+        if pace.count(now) { width = pace.size(1000, 1000, smooth: true).width }
+    }
+    return width
+}
+let paces = [paced { _ in 1 / 60 }, paced { _ in 1 / 30 }, paced { max(1 / 60, Double($0 * $0) / 40) }]
+expect(paces[0] == 1000 && paces[1] == 1000 && paces[2] < 900, "the miniature shrinks when that makes it faster and keeps its size on a slow screen, \(paces)")
+
 // MARK: Controls
 
 let windows = [(840, 1280), (1400, 840), (2580, 1452), (3024, 1964), (1440, 2560)]
