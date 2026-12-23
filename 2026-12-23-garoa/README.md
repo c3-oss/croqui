@@ -1,0 +1,232 @@
+# `garoa`
+
+> 23 December 2026 · São Paulo in isometric pixel art · 24 hours in a four-minute loop
+
+Interactive edition and video renderer for Apple Silicon
+
+![Pixel art of Avenida Paulista at dusk: MASP glows red beside the Fiesp tower and its LED façade.](art/cover.jpg)
+
+*Garoa* is the fine drizzle that gave São Paulo its nickname. Here the city
+is a miniature you can wander through. MASP, Copan, the Sé cathedral,
+Ibirapuera and Paraisópolis share one map with rush-hour traffic, street
+markets, helicopters and the capybaras of the Pinheiros river.
+
+It comes in ten styles, and each one builds a São Paulo of its own: a Gothic
+town, a theme park, a doll's house, an engraving from 1900. Each has its own
+music, street sounds, menu and controls. The avenues, rivers and landmarks
+stay where they are, so every place can be found in all of them.
+
+You can explore it by hand or let the **passeio** take over: one continuous
+shot that visits the landmarks from dawn to dawn, ready to be recorded.
+
+![Avenida Paulista in the ten styles, each with its own buildings, vehicles and people.](art/studies.jpg)
+
+
+## Run
+
+Use an Apple Silicon Mac running macOS 14 or later and Xcode with its
+command line tools. Run these commands inside this directory.
+
+```sh
+make check
+make run
+```
+
+The build produces `garoa.app` and signs it locally. The menus, place names
+and controls are in Portuguese.
+
+
+## Play
+
+The piece opens on a small menu over the living city. **Explorar** hands you
+the camera, **passeio** starts the tour, and the other lines choose the style
+and the volumes of music and street sounds. Use the arrow keys and Enter, or
+the mouse. Esc brings the menu back. The app remembers the style and volumes.
+
+![The opening menu in the ten styles.](art/menus.jpg)
+
+| Input | Effect |
+| --- | --- |
+| Space | Start the passeio, or stop it and stay where it is |
+| Drag · W A S D · arrows · two-finger scroll | Move across the city |
+| Pinch · mouse wheel · + − · double-click | Zoom |
+| Q · E | Turn a quarter circle |
+| Right-drag or Option-drag | Turn freely, then settle on the nearest quarter |
+| [ · ] | Fly to the previous or next landmark |
+| Click or drag on the small map | Go to that part of the city |
+| , · . | Move the clock back or forward |
+| 1–5 | Dawn, morning, midday, late afternoon, night |
+| G · L | Garoa · street signs |
+| Click a slot · ⌘1–⌘0 | Choose one of the ten styles |
+| P · Shift-P | Next or previous style |
+| M | Smooth miniature, and back |
+| T | Cathode-ray tube over pixel art, miniature focus over the smooth city |
+| N | Sound on or off |
+| R | Start or stop recording |
+| F · H · Esc | Full screen · hide or show the controls · menu |
+
+Any navigation input during the passeio hands you the camera on the spot.
+The **Lugares** menu lists all 26 landmarks. A thin bar at the bottom keeps
+every key on screen, with the ten styles in its middle. Keys that act once
+also take clicks. The small map in the corner shows the view, the time and
+the weather. Bar, map, menu, street signs and pointer are drawn anew for each
+style.
+
+
+## Styles
+
+Each style has its own buildings, ground, textures, vehicles and people, along
+with its resolution, colours, light and outlines. They apply to the passeio,
+to free navigation and to videos.
+
+| Number | Style | The city it builds | How it is drawn |
+| --- | --- | --- | --- |
+| 1 | *garoa* | The real one, with apartment slabs, offices, houses and sheds by district | 64 colours of concrete, brick, trees and street lamps |
+| 2 | *masmorra* | Gothic keeps, chapels, timber houses, graves, monks, knights, skeletons and a dragon | Stone in the dark, lit by torches |
+| 3 | *parque* | Roller coasters, Ferris wheels, castles, mazes, ponds, food stalls and a monorail over Paulista | Mown lawns, fresh paint and clear blue water |
+| 4 | *metrópole* | Square lots on bare earth, zones, power lines, factories, wind farms and arcologies | Hard outlines and coarse dither |
+| 5 | *neon* | Stacked megatowers, hives of modules, bridges, signs and lanes of flying cars | Endless night, wet asphalt, magenta and cyan |
+| 6 | *ermo* | Gutted towers, shacks, wrecks, dunes, camps, wanderers and two-headed cattle | Dust, rust and holes in the landmarks |
+| 7 | *hotel* | Rooms without their near walls, with wallpaper, furniture, pools and guests who chat | Flat colours with black outlines |
+| 8 | *espectro* | Cubes: ziggurats, gates, mazes and castles, with the landmarks rebuilt in blocks and giant ants | One bright colour and black in every block of 8 × 8 |
+| 9 | *portátil* | A small town of houses, shops, gyms and pagodas between rows of trees and tall grass | Four greens on a small liquid-crystal screen |
+| 10 | *nanquim* | São Paulo in 1900: townhouses, trams, carriages, gas lamps, a gasworks and coffee fields | One bit, with shadows in engraved lines |
+
+The sound changes with them. Street sounds have a day and a night, grow as
+you come closer, and take in the rain when the garoa falls.
+
+| Style | Music | Street sounds |
+| --- | --- | --- |
+| *garoa* | Bossa nova for guitar, flute and vibraphone | Traffic, buses, short horns and bem-te-vis, crickets at night |
+| *masmorra* | Steel strings and a distant choir over a drone | Wind, torches, chains, crows and wolves |
+| *parque* | Waltz for a fairground organ | Crowd, chain lift, screams on the drop, fireworks at night |
+| *metrópole* | Light fusion with electric piano and slapped bass | Hammers, reversing trucks, factories and a far train |
+| *neon* | Slow synthesizers with a gated snare | Rain on metal, humming signs, hovering cars, announcements |
+| *ermo* | Slide guitar, bowed metal and silence | Desert wind, creaking iron, a Geiger counter, radio static |
+| *hotel* | Cha-cha for organ, marimba and wordless voices | Chatter, splashes, glasses and door chimes |
+| *espectro* | Two voices, a bass and clicks on a single bit | Marching ants and a tape loader |
+| *portátil* | Four voices of a handheld console | Wind, birds and water made of chip noise |
+| *nanquim* | Tango for an upright piano, heard through a horn | Hooves, tram bell, pan flute, church bell, steam train |
+
+**M** shows the *maquete*, a smooth miniature at full resolution. In the
+commands below it is style 0.
+
+
+## Make videos
+
+**Live.** Press **R** to record what you see, by hand or during the passeio.
+The file goes to your Movies folder as `garoa <date>.mp4`, at the resolution
+of the window. The video has the sound you hear. The controls, their ticks
+and the recording label stay out of it.
+
+**Rendered.** `make movie` renders the passeio frame by frame, with even
+motion at any size.
+
+```sh
+make movie                                      # whole loop, 3840 × 2160, 60 fps
+make movie SIZE=2160x3840 OUT=vertical.mp4      # vertical
+make cues                                       # start time of each stop
+make movie FROM=162 TO=180 OUT=trecho.mp4       # one passage
+make movie CLEAN=1                              # without title and street signs
+make movie STYLE=masmorra                       # another style, by name or number
+make movie STYLE=3 TUBE=1                       # on a cathode-ray tube
+make movie STYLE=0                              # smooth miniature
+make movie MUTE=1                               # without sound
+```
+
+On an M1 Pro the 4K render runs at about 53 frames per second, so the whole
+loop takes close to five minutes and about 2 GB. Videos are HEVC with AAC
+sound. The picture of the whole loop joins its start, and the sound fades in
+and out.
+
+For a still, call the app with a landmark or a point on the map:
+
+```sh
+garoa.app/Contents/MacOS/garoa --still masp.png --place MASP --hour 19.3 --garoa 0.5 --size 3840x2160
+garoa.app/Contents/MacOS/garoa --still centro.jpg --view 26,-122,84 --hour 9 --style parque
+```
+
+`--view` takes x, z, visible height and optional quarter turns. `--caption`
+adds the street sign and `--tube` the cathode-ray tube. `--tilt` sets the
+focus of the smooth miniature from 0 to 1. `--controls` draws the bar and the
+small map over the picture, and `--menu` the opening menu.
+
+
+## How it works
+
+[City.swift](Source/City.swift) lays out avenues, rivers, parcels and blocks,
+the plan that all styles share. It also gives each lot a use and a height
+according to its district. Buildings in front of a low landmark stay short
+enough to keep it visible. [Landmarks.swift](Source/Landmarks.swift) models
+the landmarks by hand. The arrangement follows the real city loosely:
+distances are compressed and the avenues run along a grid.
+
+[Traffic.swift](Source/Traffic.swift) advances vehicles at a fixed step, with
+signals, queues and motorcycles between lanes. Rendering the same passage
+twice gives the same frames.
+
+[Atmosphere.swift](Source/Atmosphere.swift) follows the Sun over São Paulo on
+23 December, when it stands almost directly overhead at noon.
+[Garoa.metal](Source/Garoa.metal) draws façades, windows, pavements and
+murals procedurally and adds shadows, ink outlines, wet-street reflections,
+mist and drizzle. [Tour.swift](Source/Tour.swift) holds the stops, hours and
+weather of the passeio. Edit it to compose another route.
+
+A style is a cartridge and a kit. The kit builds: it fills each block and
+street, models the vehicles, trees and furniture, paints tiles and sprites
+pixel by pixel in code, and turns the shared traffic into carts, trams or
+flying cars. [Kit.swift](Source/Kit.swift) holds the base class, which builds
+the real city, and the tools for painting. Each of the other nine has a file
+of its own, such as [Nanquim.swift](Source/Nanquim.swift). To add a style,
+write a kit and list its cartridge in
+[Cartridge.swift](Source/Cartridge.swift). [World.swift](Source/World.swift)
+sends a finished city to the GPU. The app builds all ten when it opens, in
+about a second. A video builds the real city and the one it shows.
+
+The cartridge describes the picture. A style draws the lit city on a canvas
+between 160 and 256 pixels across its short side. Lit windows, signs and
+sunlit walls throw their colour on the surfaces around them. An ordered
+dither then reduces each frame to the colours of the style, compared in OKLab
+by [Palette.swift](Source/Palette.swift).
+
+The pixels belong to the city. [Grid.swift](Source/Grid.swift) ties them to
+the map: moving the view slides the drawing and zooming enlarges it, so what
+stands still in the city keeps its pixels on screen. Past a certain
+enlargement, the drawing dissolves into a finer or coarser grid. Vehicles and
+people move by whole pixels. Seen from 30 degrees, every street is an even
+staircase, two pixels across for each one up. In these styles the passeio
+pans from stop to stop and keeps zoom, clock and weather still at each one.
+
+All sound is synthesized. [Voices.swift](Source/Voices.swift) makes the
+instruments one note at a time, [Songs.swift](Source/Songs.swift) holds the
+ten scores and [Airs.swift](Source/Airs.swift) the street sounds.
+[Song.swift](Source/Song.swift) reads notes and chords, gives each part its
+loudness and closes the loop, so a tail that passes the end returns at the
+start. The build writes the 32 loops as AAC with a small program in
+[Score](Score/main.swift). [Sound.swift](Source/Sound.swift) plays them,
+fades between styles and follows the clock, the rain and the distance. The
+same engine feeds the speakers and the movies.
+
+[Menu.swift](Source/Menu.swift) lists what keys, clicks and menu can ask for.
+[Hud.swift](Source/Hud.swift) lays the controls out on a coarse pixel grid,
+[Skins.swift](Source/Skins.swift) draws the frames, letters, icons and clocks
+of each style, and [Desk.swift](Source/Desk.swift) puts them over the city
+and turns clicks into commands. [Stage.swift](Source/Stage.swift) carries
+them out.
+
+The live view targets 60 frames per second. The smooth miniature adjusts its
+resolution to keep that pace.
+
+
+## Build and verify
+
+| Command | Result |
+| --- | --- |
+| `make app` | Build and sign `garoa.app` |
+| `make run` | Build and open the interactive piece |
+| `make check` | Test the plan, the ten cities, camera path, loop, traffic, menu, controls, clicks, sound, rendered frames and two short movies |
+| `make movie` | Render the passeio to `garoa.mp4` |
+| `make cues` | List the stops and their start times |
+
+The checks use Metal, open no window, play nothing aloud and leave no files
+outside this directory.
