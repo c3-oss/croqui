@@ -2,8 +2,8 @@
 
 What the artist said on 23 December 2026 on the way to
 `2026-12-23-grosse-maschinen/`. The first round covers ten tracks, of which
-four became the EP. The second and third cover drafts of that EP, and the
-fourth is the approved release. Tracks appear under their released names. Add
+four became the EP. The second and third cover drafts of that EP, the fourth is
+its approval, and the fifth came after more listening. Tracks appear under their released names. Add
 new verdicts here as they come.
 
 ## Kept
@@ -51,6 +51,20 @@ bars at each entry. The artist called it excellent and approved it as final.
 Gebet's breath comes in short gusts. The artist compared it with a version
 where the breath swells in held steps, and prefers the gusts.
 
+## Fifth round, after the release
+
+| Track | Verdict |
+| --- | --- |
+| Draht | A tuned pipe in twelve steps was out of context, and slightly late in a way that bothers. It is gone |
+| Draht | The clap was too loud and rang for too long. It now falls by 20 dB in about 50 ms, with little room |
+| Knurren | The four strings came back at 3:40 too loud and out of character. They return muted and darker, about 8 dB under the rest of the midrange |
+
+The strings had been named in the second round too. Until the bass came in at
+3:47 they carried as much energy between 300 Hz and 3 kHz as everything else
+together, with peaks above the kick's.
+
+The artist listened again and called both tracks excellent.
+
 ## Cut
 
 | Idea | Verdict |
@@ -80,5 +94,7 @@ These are an agent's readings of a small sample.
   inside the same arrangement, and offer larger ideas in words first.
 - Instruments that act out a scene draw attention to the joke. Keep them as
   parts of the groove.
+- A part that sits well in a full passage can stick out where the others rest.
+  Measure it again in every section, against what plays there.
 - A hook with drums still needs a partner: a second voice, a comping part or
   a bass that answers.
