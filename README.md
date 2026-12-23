@@ -1,4 +1,4 @@
-[![Latest work][watch-shield]][perihelion-video]
+[![Latest video][watch-shield]][perihelion-video]
 [![Last commit][commit-shield]][history]
 
 # `croqui`
@@ -20,6 +20,8 @@ the sculpture and bends the echoes.
 [watch-shield]: https://img.shields.io/badge/YouTube-perihelion-CC0000?logo=youtube&style=flat-square
 [commit-shield]: https://img.shields.io/github/last-commit/c3-oss/croqui?logo=github&style=flat-square
 [history]: https://github.com/c3-oss/croqui/commits/master/
+[grosse-maschinen]: 2026-12-23-grosse-maschinen/
+[grosse-maschinen-live]: https://c3-oss.github.io/croqui/2026-12-23-grosse-maschinen/viewer/
 [perihelion]: 2026-12-12-perihelion/
 [perihelion-video]: https://youtu.be/lnOJUyAzIps
 
@@ -28,6 +30,7 @@ the sculpture and bends the echoes.
 
 | Date | Piece | Medium | Recording |
 | --- | --- | --- | --- |
+| 2026-12-23 | [`große-maschinen`][grosse-maschinen] | Driving, hypnotic techno EP with a control room that reads the score and the sound | [Play in the browser · 22 min][grosse-maschinen-live] |
 | 2026-12-12 | [`perihelion`][perihelion] | Real-time 3D animation and 144 BPM techno | [YouTube · 2 min][perihelion-video] |
 
 
