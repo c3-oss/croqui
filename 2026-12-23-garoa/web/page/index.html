@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>garoa</title>
+<meta name="description" content="São Paulo em pixel art isométrica, para passear em dez estilos, cada um com a sua cidade e a sua música.">
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="garoa">
+<meta property="og:description" content="São Paulo em pixel art isométrica, para passear em dez estilos.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://c3-oss.github.io/croqui/2026-12-23-garoa/">
+<meta property="og:image" content="https://c3-oss.github.io/croqui/2026-12-23-garoa/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="page/garoa.css">
+<link rel="modulepreload" href="page/gl.js">
+<link rel="modulepreload" href="page/host.js">
+<link rel="modulepreload" href="page/sound.js">
+<link rel="modulepreload" href="page/lobby.js">
+<script type="module" src="page/garoa.js"></script>
+</head>
+<body>
+<main id="garoa" tabindex="0" role="application" aria-label="Garoa: miniatura de São Paulo para explorar com o mouse, o teclado ou os dedos">
+    <canvas id="city"></canvas>
+    <div id="controls" aria-hidden="true"></div>
+</main>
+<section id="lobby">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+        <h1 aria-label="garoa">
+            <svg viewBox="0 0 690 350" aria-hidden="true">
+                <path d="M120 75 80 25 33 80V275L75 325 120 270V180L70 200"/>
+                <path d="M161 325 209 25 257 325M167 240 251 215"/>
+                <path d="M303 325V30L385 87 305 180 391 325"/>
+                <path d="M477 25 522 87V263L477 325 432 263V87ZM477 145V205"/>
+                <path d="M563 325 611 25 659 325M569 215 653 240"/>
+            </svg>
+        </h1>
+        <div role="progressbar" aria-label="Carregando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        <ol aria-live="polite"></ol>
+        <p role="alert"><noscript>A cidade é construída por JavaScript. Ative-o para entrar.</noscript></p>
+        <a href="https://youtu.be/uHI_TBSu6ss">ver o teaser no YouTube</a>
+    </div>
+</section>
+</body>
+</html>
