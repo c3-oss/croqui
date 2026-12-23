@@ -61,13 +61,39 @@ private final class Canvas {
     }
 }
 
+/// A pixel-art picture: its style, the grid it is drawn on and the side it shows.
+private struct Layer: Equatable {
+    var style: Int
+    var grid: Grid
+    var yaw: Float
+}
+
+/// What a canvas holds.
+private struct Painted: Equatable {
+    var layer: Layer
+    var anchor: P2
+}
+
+/// What a running view keeps from one picture to the next.
+final class View {
+    fileprivate var canvases: [Canvas?] = [nil, nil]
+    fileprivate var painted: [Painted?] = [nil, nil]
+    fileprivate var front: Layer?
+    fileprivate var back: Layer?
+    fileprivate var swapped = 0.0
+    fileprivate var latest = 0.0
+
+    /// The next picture starts afresh.
+    func cut() { (front, back) = (nil, nil) }
+}
+
 final class Renderer {
     static let depthRange: Float = 760
     private static let shadowSize = 4096
-    private static let slots = 6
 
     let device: MTLDevice
     let queue: MTLCommandQueue
+    let library: MTLLibrary
     /// Vehicles on the streets, which every style shares.
     let traffic: Traffic
 
@@ -79,6 +105,7 @@ final class Renderer {
     private var moving: [MTLBuffer] = []
     private var poolBuffers: [MTLBuffer] = []
     private var slot = 0
+    private let slots: Int
     static let movingLimit = 24_000
     private static let poolLimit = 8_000
 
@@ -86,24 +113,7 @@ final class Renderer {
     private let noise: MTLTexture
     private let cubes: [MTLTexture]
     private var plain: Canvas?
-    private var canvases: [Canvas?] = [nil, nil]
-
-    /// A pixel-art picture: its style, the grid it is drawn on and the side it shows.
-    private struct Layer: Equatable {
-        var style: Int
-        var grid: Grid
-        var yaw: Float
-    }
-    /// What a canvas holds.
-    private struct Painted: Equatable {
-        var layer: Layer
-        var anchor: P2
-    }
-    private var painted: [Painted?] = [nil, nil]
-    private var front: Layer?
-    private var back: Layer?
-    private var swapped = 0.0
-    private var latest = 0.0
+    private let main = View()
 
     private var signs: [String: MTLTexture] = [:]
     private var signUnit: CGFloat = 0
@@ -111,8 +121,10 @@ final class Renderer {
     var foot = 0
     private var frameCount: Float = 0
 
-    init(_ gpu: MTLDevice, _ resources: URL, output: MTLPixelFormat = .bgra8Unorm) throws {
+    /// `slots` is how many pictures of the city can wait for the GPU at once.
+    init(_ gpu: MTLDevice, _ resources: URL, output: MTLPixelFormat = .bgra8Unorm, slots: Int = 6) throws {
         device = gpu
+        self.slots = slots
         queue = gpu.makeCommandQueue()!
         let first = World(Cartridge.all[0].kit.init(), gpu)
         worlds = [first] + Array(repeating: nil, count: Cartridge.all.count - 1)
@@ -121,6 +133,7 @@ final class Renderer {
         let styles = Style.allCases.map { "constant int S_\($0) = \($0.rawValue);" }.joined(separator: "\n")
         let source = try String(contentsOf: resources.appendingPathComponent("Garoa.metal"), encoding: .utf8)
         let library = try gpu.makeLibrary(source: source.replacingOccurrences(of: "using namespace metal;", with: "using namespace metal;\n" + styles + "\n#line 3"), options: nil)
+        self.library = library
 
         func pipeline(_ vs: String, _ fs: String?, _ colors: [MTLPixelFormat], depth: Bool = false, samples: Int = 1, add: Bool = false, pixel: Bool = false) throws -> MTLRenderPipelineState {
             let spec = MTLRenderPipelineDescriptor()
@@ -172,7 +185,7 @@ final class Renderer {
         ds.isDepthWriteEnabled = false
         readDepth = gpu.makeDepthStencilState(descriptor: ds)!
 
-        for _ in 0..<Renderer.slots {
+        for _ in 0..<slots {
             moving.append(gpu.makeBuffer(length: Renderer.movingLimit * MemoryLayout<Instance>.stride, options: .storageModeShared)!)
             poolBuffers.append(gpu.makeBuffer(length: Renderer.poolLimit * MemoryLayout<LightPool>.stride, options: .storageModeShared)!)
         }
@@ -271,8 +284,9 @@ final class Renderer {
         var layer: Layer?
     }
 
-    /// Encodes one frame into every output. All outputs share one size.
-    func draw(_ scene: Scene, time: Double, captions: Bool, look: Look = Look(), fade: Float = 1, into outputs: [MTLTexture]) -> MTLCommandBuffer {
+    /// Encodes one frame into every output. All outputs share one size. Pictures that go on side by side need a view each.
+    func draw(_ scene: Scene, time: Double, captions: Bool, look: Look = Look(), fade: Float = 1, view: View? = nil, into outputs: [MTLTexture]) -> MTLCommandBuffer {
+        let view = view ?? main
         let (width, height) = (outputs[0].width, outputs[0].height)
         let aspect = Float(width) / Float(height)
         let command = queue.makeCommandBuffer()!
@@ -282,7 +296,7 @@ final class Renderer {
         var air = Atmosphere(hour: scene.hour, garoa: scene.garoa)
 
         guard let style = look.style else {
-            (front, back) = (nil, nil)
+            view.cut()
             if plain?.width != width || plain?.height != height { plain = Canvas(device, width, height, pixel: false) }
             let canvas = plain!
             var frame = paint(Shot(scene: scene, camera: camera, air: air, center: P3(camera.x, 0, camera.z), half: half, time: time), canvas, command)
@@ -296,41 +310,41 @@ final class Renderer {
         // Free turns go in steps, a quarter turn dissolves into the next side.
         camera.yaw = (camera.yaw / (.pi / 24)).rounded() * (.pi / 24)
         let short = 2 * min(half.x, half.y)
-        let elapsed = time - latest
-        latest = time
+        let elapsed = time - view.latest
+        view.latest = time
         let lines = Cartridge.all[style].lines
         // A jump in time starts afresh, a running view dissolves into its next grid or style.
         let running = elapsed > 0 && elapsed < 0.5
-        let next = Layer(style: style, grid: Grid(short: short, lines: lines, keeping: running && front?.style == style ? front?.grid : nil), yaw: camera.yaw)
-        if front != next {
-            if running, let front, front.style != style || front.grid != next.grid || abs(front.yaw - next.yaw) > 0.2 {
-                back = front
-                swapped = time
-                canvases.swapAt(0, 1)
-                painted.swapAt(0, 1)
+        let next = Layer(style: style, grid: Grid(short: short, lines: lines, keeping: running && view.front?.style == style ? view.front?.grid : nil), yaw: camera.yaw)
+        if view.front != next {
+            if running, let front = view.front, front.style != style || front.grid != next.grid || abs(front.yaw - next.yaw) > 0.2 {
+                view.back = front
+                view.swapped = time
+                view.canvases.swapAt(0, 1)
+                view.painted.swapAt(0, 1)
             } else {
-                back = nil
+                view.back = nil
             }
-            front = next
+            view.front = next
         }
         var blend = Float(1)
-        if let old = back {
-            blend = Float((time - swapped) / (old.style == style ? 0.22 : 0.5))
-            if blend >= 1 || !running { (back, blend) = (nil, 1) }
+        if let old = view.back {
+            blend = Float((time - view.swapped) / (old.style == style ? 0.22 : 0.5))
+            if blend >= 1 || !running { (view.back, blend) = (nil, 1) }
         }
 
         var frame: Frame?
         var spots: [P4] = []
-        for (i, layer) in [front, back].enumerated() {
+        for (i, layer) in [view.front, view.back].enumerated() {
             guard let layer else { continue }
             let cartridge = Cartridge.all[layer.style]
             let size = Grid.canvas(width, height, lines: cartridge.lines)
-            if canvases[i]?.width != size.x || canvases[i]?.height != size.y { (canvases[i], painted[i]) = (Canvas(device, size.x, size.y, pixel: true), nil) }
-            let canvas = canvases[i]!
+            if view.canvases[i]?.width != size.x || view.canvases[i]?.height != size.y { (view.canvases[i], view.painted[i]) = (Canvas(device, size.x, size.y, pixel: true), nil) }
+            let canvas = view.canvases[i]!
             camera.yaw = layer.yaw
             let (cell, anchor, at) = (layer.grid.cell, layer.grid.anchor(camera), layer.grid.at(camera))
             // The view that dissolves away keeps its last picture.
-            if i == 0 || painted[i] != Painted(layer: layer, anchor: anchor) {
+            if i == 0 || view.painted[i] != Painted(layer: layer, anchor: anchor) {
                 let ahead = P3(camera.forward.x, 0, camera.forward.z) / cosf(camera.pitch)
                 let shift = (anchor - at) * cell
                 let center = P3(camera.x, 0, camera.z) + camera.right * shift.x + ahead * (shift.y / sinf(camera.pitch))
@@ -339,7 +353,7 @@ final class Renderer {
                 let extent = P2(Float(size.x), Float(size.y)) * cell / 2
                 let made = paint(Shot(scene: scene, camera: camera, air: air, center: center, half: extent, time: time, layer: layer), canvas, command)
                 frame = frame ?? made
-                painted[i] = Painted(layer: layer, anchor: anchor)
+                view.painted[i] = Painted(layer: layer, anchor: anchor)
             }
             // Art pixel under the first output pixel, and output pixels per art pixel.
             let stretch = cell * Float(height) / (2 * half.y)
@@ -352,10 +366,11 @@ final class Renderer {
         (final.caption, final.post.y, final.post.w) = (box, fade, opacity)
         final.screen = P4(Float(width), Float(height), look.tube, 0)
         var placing = Placing(front: spots[0], back: spots.last!, mix: P4(blend, box.z / Float(plate.width), 0, 0))
-        let other = back == nil ? canvases[0]! : canvases[1]!
-        let guises = [front!, back ?? front!].map { Cartridge.all[$0.style].guise }
+        let (canvas, front) = (view.canvases[0]!, view.front!)
+        let other = view.back == nil ? canvas : view.canvases[1]!
+        let guises = [front, view.back ?? front].map { Cartridge.all[$0.style].guise }
         for output in outputs {
-            pass(command, screen, output, &final, [canvases[0]!.picture, canvases[0]!.ups[1], canvases[0]!.ups[3], other.picture, other.ups[1], other.ups[3], plate, cubes[style]]) { e in
+            pass(command, screen, output, &final, [canvas.picture, canvas.ups[1], canvas.ups[3], other.picture, other.ups[1], other.ups[3], plate, cubes[style]]) { e in
                 e.setFragmentBytes(&placing, length: MemoryLayout<Placing>.stride, index: 2)
                 e.setFragmentBytes(guises, length: MemoryLayout<Guise>.stride * 2, index: 3)
             }
@@ -412,7 +427,7 @@ final class Renderer {
         let world = world(shot.layer?.style)
         let kit = world.city.kit
         var guise = shot.layer.map { Cartridge.all[$0.style].guise } ?? Guise()
-        slot = (slot + 1) % Renderer.slots
+        slot = (slot + 1) % slots
         let slot = slot
         let view = Renderer.orthographic(center, camera.right, camera.up, camera.forward, half.x, half.y, Renderer.depthRange)
 
