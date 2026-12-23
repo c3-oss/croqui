@@ -3,7 +3,7 @@ import simd
 
 extension Cartridge {
     static let espectro = Cartridge(
-        name: "espectro", note: "duas cores por bloco", lines: 192,
+        name: "espectro", note: "duas cores por bloco", lines: 384,
         colors: [0x000000, 0x0000D7, 0xD70000, 0xD700D7, 0x00D700, 0x00D7D7, 0xD7D700, 0xD7D7D7, 0x0000FF, 0xFF0000, 0xFF00FF, 0x00FF00, 0x00FFFF, 0xFFFF00, 0xFFFFFF].map(hex),
         guise: Guise(
             grade: P4(1.5, 0.9, 1.5, 0.36), line: P4(0, 1, 1, 0.5), shade: P4(0, 1, 0.5, 0.3),  water: P4(0.02, 0.12, 0.5, 0.95),

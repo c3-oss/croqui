@@ -185,7 +185,7 @@ sends a finished city to the GPU. The app builds all ten when it opens, in
 about a second. A video builds the real city and the one it shows.
 
 The cartridge describes the picture. A style draws the lit city on a canvas
-between 160 and 256 pixels across its short side. Lit windows, signs and
+between 320 and 496 pixels across its short side. Lit windows, signs and
 sunlit walls throw their colour on the surfaces around them. An ordered
 dither then reduces each frame to the colours of the style, compared in OKLab
 by [Palette.swift](Source/Palette.swift).

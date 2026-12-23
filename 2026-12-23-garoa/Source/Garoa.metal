@@ -392,8 +392,8 @@ fragment Surface surfaceFS(Solid in [[stage_in]], bool front [[front_facing]], c
         } else if (cover.x >= 0) {
             float2 p = tileAt(st, uv, N, in.world, cover.yz);
             p.y = -p.y;
-            float4 light = shine.sample(tiled, p, uint(cover.x));
-            base = pow(sheet.sample(tiled, p, uint(cover.x)).rgb, 2.2) * (own ? in.color : mix(float3(1), in.color * 1.6, cover.w));
+            float4 light = shine.sample(tiled, p, uint(cover.x), bias(-.5));
+            base = pow(sheet.sample(tiled, p, uint(cover.x), bias(-.5)).rgb, 2.2) * (own ? in.color : mix(float3(1), in.color * 1.6, cover.w));
             // Some windows light up at night, and some change during the day.
             float turn = own ? float(in.meta.z) : seed, at = hash3(float3(floor(p), light.b * 91 + turn));
             float whole = smoothstep(.25, .7, max(fwidth(p).x, fwidth(p).y)), chance = f.lit.x * (.7 + .6 * hash1(turn * 3 + 1));
@@ -413,7 +413,7 @@ fragment Surface surfaceFS(Solid in [[stage_in]], bool front [[front_facing]], c
     if (art && guise.pattern.w > 0 && st == S_asphalt) {
         // Engraved streets are ink with a dot of paper on every other line.
         int2 c = int2(floor(in.position.xy) + f.drift.zw);
-        base = (c.y & 1) == 0 && ((c.x + (c.y & 2)) & 3) == 0 ? .9 : .01;
+        base = (c.y & 1) == 0 && ((c.x + (c.y & 2) * 2) & 7) == 0 ? .9 : .01;
         glow = base * night * .6;
     }
     if (art && (st == S_asphalt || st == S_paving || st == S_paulista)) mirror = max(mirror, guise.pattern.z);
@@ -544,6 +544,20 @@ fragment float4 mirrorFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]]
     return 0;
 }
 
+/// Bounced light of a pixel, taken from the neighbours that lie on the same surface.
+static float3 bounced(uint2 p, float3 N, float d, constant Frame &f, texture2d<float> bounce, texture2d<float> normals, depth2d<float> depth) {
+    float3 sum = 0;
+    float total = 0;
+    for (uint y = 0; y <= (p.y & 1); y++) for (uint x = 0; x <= (p.x & 1); x++) {
+        uint2 q = min(p / 2 + uint2(x, y), uint2(bounce.get_width(), bounce.get_height()) - 1);
+        float3 M = normals.read(q * 2).xyz * 2 - 1;
+        float k = (pow(saturate(dot(M, N)), 8) + .001) / (.05 + abs((depth.read(q * 2) * 2 - 1) * f.lit.w - d));
+        sum += bounce.read(q).rgb * k;
+        total += k;
+    }
+    return sum / total;
+}
+
 fragment float4 compositeFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]], texture2d<float> scene [[texture(0)]],
                             texture2d<float> normals [[texture(1)]], depth2d<float> depth [[texture(2)]], texture2d<float> occlusion [[texture(3)]], texture2d<float> mirror [[texture(4)]],
                             texture2d<float> bounce [[texture(5), function_constant(art)]], texture2d<float> albedo [[texture(6), function_constant(art)]],
@@ -565,7 +579,7 @@ fragment float4 compositeFS(Screen in [[stage_in]], constant Frame &f [[buffer(1
     open /= total;
     if (art) {
         float4 a = albedo.sample(pointClamp, uv);
-        color += a.rgb * a.rgb * a.a * bounce.sample(pointClamp, uv).rgb * f.screen.w * guise.line.w;
+        color += a.rgb * a.rgb * a.a * bounced(uint2(in.position.xy), N, d, f, bounce, normals, depth) * f.screen.w * guise.line.w;
     }
 
     if (g.a > .02) {
@@ -699,18 +713,19 @@ static float hatched(int2 p, float3 N, constant Frame &f) {
     return min(a / period * .62 + .06, .62 + b / period * .36) ;
 }
 
-/// Light that windows, signs and sunlit walls throw on the surfaces around them.
+/// Light that windows, signs and sunlit walls throw on the surfaces around them, for one in four pixels.
 fragment float4 bounceFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]], texture2d<float> scene [[texture(0)]],
                          texture2d<float> normals [[texture(1)]], depth2d<float> depth [[texture(2)]]) {
-    float d = depthAt(depth, in.uv, f);
-    float3 N = normalize(normals.sample(pointClamp, in.uv).xyz * 2 - 1);
+    const float2 here = (floor(in.position.xy) * 2 + .5) / f.size.xy;
+    float d = depthAt(depth, here, f);
+    float3 N = normalize(normals.sample(pointClamp, here).xyz * 2 - 1);
     const float reach = 15;
-    const int count = 96;
-    float turn = bayer(int2(in.position.xy + f.drift.zw)) * 2.39996, cell = 2 * f.size.z / f.size.x;
+    const int count = 64;
+    float turn = bayer(int2(in.position.xy + f.drift.zw / 2)) * 2.39996, cell = 2 * f.size.z / f.size.x;
     float3 sum = 0;
     for (int i = 0; i < count; i++) {
         float k = (float(i) + .5) / count, r = reach * k * k + cell, a = float(i) * 2.39996 + turn;
-        float2 o = round(float2(cos(a), sin(a)) * r / cell) * cell, uv = in.uv + o * float2(.5, -.5) / f.size.zw;
+        float2 o = round(float2(cos(a), sin(a)) * r / cell) * cell, uv = here + o * float2(.5, -.5) / f.size.zw;
         if (any(uv < 0) || any(uv > 1)) continue;
         float3 v = f.right.xyz * o.x + f.up.xyz * o.y + f.fwd.xyz * (depthAt(depth, uv, f) - d);
         float far = max(length(v), .001);
@@ -761,7 +776,7 @@ fragment float4 reduceFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]]
     if (garoa > 0) {
         for (int k = 0; k < 2; k++) {
             float2 p = floor(px) + f.drift.xy;
-            float lane = floor(p.x + p.y * .2 + float(k) * 71), s = hash2(float2(lane, float(k) + 5)), y = p.y / 90 - t * (k == 0 ? 3.1 : 2.2) * (.85 + .3 * s) + s * 17;
+            float lane = floor(p.x + p.y * .2 + float(k) * 71), s = hash2(float2(lane, float(k) + 5)), y = p.y / 180 - t * (k == 0 ? 3.1 : 2.2) * (.85 + .3 * s) + s * 17;
             float id = hash2(float2(lane, floor(y)) + 11);
             if (id < garoa * .13 && fract(y) > (k == 0 ? .92 : .955)) wet = max(wet, k == 0 ? 1. : .6);
         }
@@ -798,15 +813,17 @@ static float3 enlarged(float2 px, float4 place, texture2d<float> picture, textur
         o += w * pow(picture.read(uint2(clamp(i + float2(x, y), 0., size - 1))).rgb, 2.2);
     }
     float3 halo = max(near.sample(smoothClamp, at / size).rgb * .5 + wide.sample(smoothClamp, at / size).rgb * .5 - .25, 0.) * f.look.w * mix(.10, .34, f.clock.z) * g.shade.w;
-    if (g.display.x > 0 && s >= 3) {
+    if (g.display.x > 0) {
         float2 edge = min(e, 1 - e) * s;
-        o *= 1 - g.display.x * (1 - smoothstep(.3, 1.1, min(edge.x, edge.y)));
+        o *= 1 - g.display.x * smoothstep(2., 3.5, s) * (1 - smoothstep(.3, 1.1, min(edge.x, edge.y)));
     }
-    if (g.display.y > 0 && s >= 3) o *= 1 - g.display.y * step(.5, e.y);
+    o *= 1 - g.display.y * smoothstep(2., 3.5, s) * step(.5, e.y);
     if (tube > 0) {
-        float third = s >= 6 ? floor(e.x * 3) : -1;
-        float3 mask = third < 0 ? float3(1) : mix(float3(1), float3(third == 0 ? 1.35 : .82, third == 1 ? 1.35 : .82, third == 2 ? 1.35 : .82), .75 * tube);
-        o *= mix(1., .55 + .75 * pow(sin(e.y * M_PI_F), 1.3), tube) * mask * 1.08;
+        // Lines and stripes fade before they get as narrow as the pixels of the screen.
+        float third = floor(e.x * 3), beam = 0;
+        for (int i = -1; i <= 1; i++) beam += pow(sin(fract(e.y + float(i) / (3 * s)) * M_PI_F), 1.3) / 3;
+        float3 mask = mix(float3(1), float3(third == 0 ? 1.35 : .82, third == 1 ? 1.35 : .82, third == 2 ? 1.35 : .82), .75 * tube * smoothstep(4.5, 7., s));
+        o *= mix(1., .55 + .75 * beam, tube * smoothstep(1.2, 3., s)) * mask * 1.08;
         halo *= 1.5;
     }
     return o + halo * (1 - o * .6);

@@ -3,7 +3,7 @@ import simd
 
 extension Cartridge {
     static let masmorra = Cartridge(
-        name: "masmorra", note: "pedra, breu e tochas", lines: 216,
+        name: "masmorra", note: "pedra, breu e tochas", lines: 432,
         colors: ramp(14, (0.05, 0.80), (0.006, 0.016, 0.02), (60, 82)) + ramp(10, (0.10, 0.62), (0.025, 0.06, 0.06), (42, 72)) + ramp(9, (0.12, 0.56), (0.06, 0.18, 0.17), (24, 30))
             + ramp(8, (0.35, 0.93), (0.10, 0.15, 0.09), (45, 95)) + ramp(7, (0.12, 0.48), (0.012, 0.028, 0.03), (130, 112)) + ramp(6, (0.12, 0.55), (0.02, 0.04, 0.03), (265, 250)),
         guise: Guise(

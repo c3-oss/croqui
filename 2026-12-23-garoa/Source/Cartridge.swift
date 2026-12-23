@@ -42,7 +42,7 @@ struct Cartridge {
     static func light(_ c: P3) -> Float { simd_dot(c, P3(0.21, 0.72, 0.07)) }
 
     private static let garoa = Cartridge(
-        name: "garoa", note: "64 cores", lines: 216,
+        name: "garoa", note: "64 cores", lines: 432,
         colors: ramp(12, (0.13, 0.96), (0.035, 0.03, 0.012), (278, 235)) + ramp(9, (0.24, 0.95), (0.025, 0.035, 0.03), (40, 88))
             + ramp(8, (0.22, 0.78), (0.05, 0.12, 0.09), (28, 62)) + ramp(8, (0.21, 0.82), (0.035, 0.09, 0.09), (165, 122))
             + ramp(7, (0.20, 0.80), (0.06, 0.11, 0.06), (282, 228)) + ramp(8, (0.42, 0.97), (0.11, 0.16, 0.06), (45, 102))

@@ -3,7 +3,7 @@ import simd
 
 extension Cartridge {
     static let neon = Cartridge(
-        name: "neon", note: "noite eterna no asfalto molhado", lines: 216,
+        name: "neon", note: "noite eterna no asfalto molhado", lines: 432,
         colors: ramp(9, (0.07, 0.56), (0.03, 0.09, 0.12), (280, 304)) + ramp(8, (0.30, 0.92), (0.15, 0.26, 0.08), (335, 352)) + ramp(9, (0.16, 0.95), (0.04, 0.13, 0.08), (222, 194))
             + ramp(5, (0.14, 0.50), (0.05, 0.12, 0.13), (262, 264)) + ramp(4, (0.38, 0.66), (0.15, 0.23, 0.19), (12, 20)) + ramp(3, (0.70, 0.95), (0.15, 0.16, 0.10), (70, 100)) + ramp(5, (0.26, 0.72), (0.05, 0.12, 0.13), (62, 78)) + [P3(1, 1, 1)],
         guise: Guise(

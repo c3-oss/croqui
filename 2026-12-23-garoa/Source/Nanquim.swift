@@ -3,7 +3,7 @@ import simd
 
 extension Cartridge {
     static let nanquim = Cartridge(
-        name: "nanquim", note: "um bit, preto ou papel", lines: 256,
+        name: "nanquim", note: "um bit, preto ou papel", lines: 496,
         colors: [0x1B1E2C, 0xF1E9D2].map(hex),
         guise: Guise(
             grade: P4(1.2, 0.62, 0, 0.72), line: P4(0, 1, 1, 0.5), shade: P4(0, 0.35, 0.4, 0),  water: P4(0.03, 0.03, 0.03, 0.95), display: P4(0, 0, 0, 0), pattern: P4(8, 0, 0, 1)),
@@ -469,12 +469,13 @@ final class Nanquim: Kit {
         var i = instance
         switch prop {
         case .person:
+            if !chosen(i, 0.6) { return nil }
             i.tint = P4(1, 1, 1, 1)
             return (wrap(i.extra.y * 0.61, 1) < 0.42 ? Self.lady : .person, i)
         case .car, .van:
-            if !chosen(i, 0.35) { return nil }
+            if !chosen(i, 0.22) { return nil }
             i.tint.w *= 1.15
-        case .moto: if !chosen(i, 0.6) { return nil }
+        case .moto: if !chosen(i, 0.4) { return nil }
         case .bus: i.tint.w *= 1.2
         case .helicopter, .rotor: return nil
         default: break

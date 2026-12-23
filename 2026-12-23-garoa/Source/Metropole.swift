@@ -3,7 +3,7 @@ import simd
 
 extension Cartridge {
     static let metropole = Cartridge(
-        name: "metrópole", note: "terra batida em lotes", lines: 216,
+        name: "metrópole", note: "terra batida em lotes", lines: 432,
         colors: ramp(9, (0.10, 0.97), (0, 0.004, 0), (250, 250)) + ramp(8, (0.20, 0.82), (0.04, 0.075, 0.06), (52, 82)) + ramp(5, (0.24, 0.60), (0.06, 0.11, 0.10), (152, 138))
             + ramp(6, (0.16, 0.76), (0.05, 0.12, 0.07), (268, 222)) + ramp(4, (0.30, 0.64), (0.10, 0.18, 0.15), (28, 32)) + ramp(4, (0.60, 0.94), (0.11, 0.15, 0.11), (72, 102)) + ramp(7, (0.26, 0.66), (0.055, 0.085, 0.08), (56, 68)),
         guise: Guise(

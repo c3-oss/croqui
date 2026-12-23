@@ -3,7 +3,7 @@ import simd
 
 extension Cartridge {
     static let portatil = Cartridge(
-        name: "portátil", note: "quatro tons de verde", lines: 160,
+        name: "portátil", note: "quatro tons de verde", lines: 320,
         colors: [0x0D2418, 0x2C5A34, 0x7EA04A, 0xD6E09A].map(hex),
         guise: Guise(
             grade: P4(1.25, 0.8, 0.3, 0.07), tint: P4(0.92, 1.05, 0.80, 0.03), ink: P4(0, 0, 0, 1), line: P4(0.5, 0, 0.9, 0.7), shade: P4(0, 0.9, 0.4, 0), display: P4(0.24, 0, 0.06, 0), pattern: P4(4, 0, 0, 0)),

@@ -52,7 +52,7 @@ private final class Canvas {
         depth = make(w, h, .depth32Float)
         occluded = make(w / half, h / half, .rg32Float)
         mirrored = make(w / half, h / half, .rgba16Float)
-        bounced = make(aw, ah, .rgba16Float)
+        bounced = make(pixel ? w / 2 : 1, pixel ? h / 2 : 1, .rgba16Float)
         merged = make(w, h, .rgba16Float)
         blocks = make(aw / 8, ah / 8, .rgba8Unorm)
         picture = make(aw, ah, .rgba8Unorm)
@@ -94,6 +94,12 @@ final class Renderer {
         var grid: Grid
         var yaw: Float
     }
+    /// What a canvas holds.
+    private struct Painted: Equatable {
+        var layer: Layer
+        var anchor: P2
+    }
+    private var painted: [Painted?] = [nil, nil]
     private var front: Layer?
     private var back: Layer?
     private var swapped = 0.0
@@ -301,6 +307,7 @@ final class Renderer {
                 back = front
                 swapped = time
                 canvases.swapAt(0, 1)
+                painted.swapAt(0, 1)
             } else {
                 back = nil
             }
@@ -318,18 +325,22 @@ final class Renderer {
             guard let layer else { continue }
             let cartridge = Cartridge.all[layer.style]
             let size = Grid.canvas(width, height, lines: cartridge.lines)
-            if canvases[i]?.width != size.x || canvases[i]?.height != size.y { canvases[i] = Canvas(device, size.x, size.y, pixel: true) }
+            if canvases[i]?.width != size.x || canvases[i]?.height != size.y { (canvases[i], painted[i]) = (Canvas(device, size.x, size.y, pixel: true), nil) }
             let canvas = canvases[i]!
             camera.yaw = layer.yaw
             let (cell, anchor, at) = (layer.grid.cell, layer.grid.anchor(camera), layer.grid.at(camera))
-            let ahead = P3(camera.forward.x, 0, camera.forward.z) / cosf(camera.pitch)
-            let shift = (anchor - at) * cell
-            let center = P3(camera.x, 0, camera.z) + camera.right * shift.x + ahead * (shift.y / sinf(camera.pitch))
-            air = Atmosphere(hour: scene.hour, garoa: scene.garoa)
-            cartridge.weather(&air)
-            let extent = P2(Float(size.x), Float(size.y)) * cell / 2
-            let made = paint(Shot(scene: scene, camera: camera, air: air, center: center, half: extent, time: time, layer: layer), canvas, command)
-            frame = frame ?? made
+            // The view that dissolves away keeps its last picture.
+            if i == 0 || painted[i] != Painted(layer: layer, anchor: anchor) {
+                let ahead = P3(camera.forward.x, 0, camera.forward.z) / cosf(camera.pitch)
+                let shift = (anchor - at) * cell
+                let center = P3(camera.x, 0, camera.z) + camera.right * shift.x + ahead * (shift.y / sinf(camera.pitch))
+                air = Atmosphere(hour: scene.hour, garoa: scene.garoa)
+                cartridge.weather(&air)
+                let extent = P2(Float(size.x), Float(size.y)) * cell / 2
+                let made = paint(Shot(scene: scene, camera: camera, air: air, center: center, half: extent, time: time, layer: layer), canvas, command)
+                frame = frame ?? made
+                painted[i] = Painted(layer: layer, anchor: anchor)
+            }
             // Art pixel under the first output pixel, and output pixels per art pixel.
             let stretch = cell * Float(height) / (2 * half.y)
             let middle = P2(Float(size.x), Float(size.y)) / 2 + (at - anchor) * P2(1, -1)
@@ -344,7 +355,7 @@ final class Renderer {
         let other = back == nil ? canvases[0]! : canvases[1]!
         let guises = [front!, back ?? front!].map { Cartridge.all[$0.style].guise }
         for output in outputs {
-            pass(command, screen, output, &final, [canvases[0]!.picture, canvases[0]!.ups[0], canvases[0]!.ups[2], other.picture, other.ups[0], other.ups[2], plate, cubes[style]]) { e in
+            pass(command, screen, output, &final, [canvases[0]!.picture, canvases[0]!.ups[1], canvases[0]!.ups[3], other.picture, other.ups[1], other.ups[3], plate, cubes[style]]) { e in
                 e.setFragmentBytes(&placing, length: MemoryLayout<Placing>.stride, index: 2)
                 e.setFragmentBytes(guises, length: MemoryLayout<Guise>.stride * 2, index: 3)
             }
@@ -558,8 +569,8 @@ final class Renderer {
         for (i, target) in c.downs.enumerated() { step(down, target, [i == 0 ? c.merged : c.downs[i - 1]]) }
         for i in stride(from: c.ups.count - 1, through: 0, by: -1) { step(up, c.ups[i], [i == c.ups.count - 1 ? c.downs[i + 1] : c.ups[i + 1], c.downs[i]]) }
         if let layer = shot.layer {
-            step(blocks, c.blocks, [c.merged, c.ups[0]])
-            step(reduce, c.picture, [c.merged, c.ups[0], cubes[layer.style], c.blocks, c.normal])
+            step(blocks, c.blocks, [c.merged])
+            step(reduce, c.picture, [c.merged, c.ups[1], cubes[layer.style], c.blocks, c.normal])
         }
         return frame
     }

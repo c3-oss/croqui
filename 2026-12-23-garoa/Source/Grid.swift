@@ -4,7 +4,7 @@ import simd
 /// Pixel grid fixed to the city. Moving the view slides it and zooming enlarges it.
 struct Grid: Equatable {
     /// Art pixels per map unit, across the screen and along a street.
-    static let ladder: [Float] = [0.25, 0.375, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12]
+    static let ladder: [Float] = [0.25, 0.375, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 24]
     /// Largest stretch before the grid gives way to a finer or coarser one.
     static let reach: Float = 1.29
     /// The canvas moves over the city in blocks of this size, so even its widest blur stays in place.

@@ -166,7 +166,7 @@ enum Bake {
                         let four = [from[y * side + x], from[y * side + x + 1], from[(y + 1) * side + x], from[(y + 1) * side + x + 1]]
                         if whole {
                             let seen = four.filter { $0.w > 0.3 }
-                            return seen.count < 2 ? .zero : seen.min { simd_reduce_add($0) < simd_reduce_add($1) }!
+                            return seen.count < 2 ? .zero : seen.sorted { simd_reduce_add($0) < simd_reduce_add($1) }[seen.count / 2]
                         }
                         return (four[0] + four[1] + four[2] + four[3]) / 4
                     }

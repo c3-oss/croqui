@@ -3,7 +3,7 @@ import simd
 
 extension Cartridge {
     static let ermo = Cartridge(
-        name: "ermo", note: "poeira e ferrugem", lines: 224,
+        name: "ermo", note: "poeira e ferrugem", lines: 432,
         colors: ramp(13, (0.09, 0.88), (0.012, 0.05, 0.045), (55, 82)) + ramp(7, (0.15, 0.62), (0.03, 0.10, 0.09), (38, 50)) + ramp(6, (0.18, 0.62), (0.018, 0.045, 0.045), (112, 116))
             + ramp(6, (0.12, 0.66), (0.006, 0.014, 0.01), (220, 200)) + ramp(4, (0.45, 0.86), (0.13, 0.19, 0.14), (142, 136)),
         guise: Guise(

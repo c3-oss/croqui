@@ -162,7 +162,7 @@ for (i, s) in surveys.enumerated() {
 
 // MARK: Frames
 
-func shoot(_ renderer: Renderer, _ scene: Scene, _ w: Int = 640, _ h: Int = 360, look: Look = .smooth, captions: Bool = true, time: Double = 60) -> [UInt8] {
+func shoot(_ renderer: Renderer, _ scene: Scene, _ w: Int = 640, _ h: Int = 360, look: Look = .smooth, captions: Bool = true, time: Double = 60, quiet: Bool = false) -> [UInt8] {
     let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false)
     spec.usage = [.renderTarget, .shaderRead]
     spec.storageMode = .shared
@@ -171,7 +171,7 @@ func shoot(_ renderer: Renderer, _ scene: Scene, _ w: Int = 640, _ h: Int = 360,
     let command = renderer.draw(scene, time: time, captions: captions, look: look, into: [target])
     command.commit()
     command.waitUntilCompleted()
-    expect(command.status == .completed, "frame at \(w)x\(h), \(String(format: "%.1f", scene.hour)) h, garoa \(scene.garoa), \(Cartridge.name(look.style))")
+    if !quiet || command.status != .completed { expect(command.status == .completed, "frame at \(w)x\(h), \(String(format: "%.1f", scene.hour)) h, garoa \(scene.garoa), \(Cartridge.name(look.style))") }
     var bytes = [UInt8](repeating: 0, count: w * h * 4)
     target.getBytes(&bytes, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
     return bytes
@@ -313,6 +313,31 @@ for (style, hour) in Cartridge.all.indices.map({ ($0, 13) }) + [(0, 21), (1, 21)
     closer.zoom *= 0.97
     let (slid, zoomed) = (redrawn(from, moved, hour, style), redrawn(from, closer, hour, style))
     expect(slid < 0.015 && zoomed < 0.015, String(format: "%@ at %.0f h is redrawn by %.1f%% when it slides and %.1f%% when it zooms from %.0f units", Cartridge.all[style].name, hour, slid * 100, zoomed * 100, from.zoom))
+}
+
+/// Share of the picture that a zoom across three grids leaves different from the same view drawn afresh.
+func dissolved(_ style: Int) -> Int {
+    let look = Look(style: style)
+    var view = Scene(camera: masp, hour: 13, garoa: 0, tilt: 0)
+    var grid = Grid(short: masp.zoom, lines: Cartridge.all[style].lines)
+    var (frame, changes, clock) = ([UInt8](), 0, 60.0)
+    func step() {
+        clock += 1.0 / 60
+        frame = shoot(renderer, view, 320, 180, look: look, captions: false, time: clock, quiet: true)
+    }
+    while changes < 3 {
+        view.camera.zoom *= 1.05
+        let next = Grid(short: view.camera.zoom, lines: Cartridge.all[style].lines, keeping: grid)
+        if next != grid { (grid, changes) = (next, changes + 1) }
+        step()
+    }
+    for _ in 0..<16 { step() }
+    let fresh = shoot(try! Renderer(gpu, resources), view, 320, 180, look: look, captions: false, time: clock, quiet: true)
+    return zip(frame, fresh).filter { abs(Int($0) - Int($1)) > 24 }.count * 100 / frame.count
+}
+for style in [0, 6] {
+    let left = dissolved(style)
+    expect(left < 4, "\(Cartridge.all[style].name) leaves nothing of the older grids behind after a zoom, \(left)% differs")
 }
 
 // MARK: Loop
