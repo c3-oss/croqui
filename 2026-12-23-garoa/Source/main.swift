@@ -21,7 +21,7 @@ struct Options {
         let named = Cartridge.all.firstIndex { plain($0.name) == plain(word) }
         let number = Int(word) ?? 1
         let style = named ?? (number == 0 ? nil : min(Cartridge.all.count, max(1, number)) - 1)
-        return Look(style: style, tube: has("--tube") ? 1 : 0)
+        return Look(style: style, tube: has("--no-tube") ? 0 : 1)
     }
     func size(_ fallback: (Int, Int)) -> (Int, Int) {
         let parts = (text("--size") ?? "").split(separator: "x").compactMap { Int($0) }
@@ -48,12 +48,13 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
         let available = NSScreen.main!.visibleFrame
         let width = min(available.width * 0.9, available.height * 0.9 * 16 / 9)
         let rect = NSRect(x: 0, y: 0, width: width, height: width * 9 / 16)
-        // The style and the volumes stay as they were left.
+        // The style, the tube and the volumes stay as they were left.
         let kept = UserDefaults.standard
         let sound = try? Sound(resources.appendingPathComponent("Sound"))
         if let music = kept.object(forKey: "music") as? Float { sound?.music = music }
         if let ambience = kept.object(forKey: "ambience") as? Float { sound?.ambience = ambience }
-        let look = options.has("--style") || kept.integer(forKey: "style") == 0 ? options.look : options.look("\(kept.integer(forKey: "style"))")
+        var look = options.has("--style") || kept.integer(forKey: "style") == 0 ? options.look : options.look("\(kept.integer(forKey: "style"))")
+        if kept.object(forKey: "tube") as? Bool == false { look.tube = 0 }
         self.sound = sound
         do { stage = try Stage(gpu, resources, rect, touring: options.has("--tour"), look: look, sound: sound) } catch {
             NSAlert(error: error).runModal()
@@ -191,6 +192,7 @@ func still(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     var image = target.image
     if o.has("--controls") || o.has("--menu") {
         var status = Status(style: o.look.style, hour: scene.hour, garoa: scene.garoa, camera: scene.camera, aspect: Float(w) / Float(h))
+        status.tube = o.look.tube > 0
         if o.has("--menu") { status.menu = Menu(paused: false, style: o.look.style ?? 0, music: 6, ambience: 6) }
         image = Hud.over(image, status)
     }

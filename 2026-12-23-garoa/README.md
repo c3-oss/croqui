@@ -41,7 +41,8 @@ and controls are in Portuguese.
 The piece opens on a small menu over the living city. **Explorar** hands you
 the camera, **passeio** starts the tour, and the other lines choose the style
 and the volumes of music and street sounds. Use the arrow keys and Enter, or
-the mouse. Esc brings the menu back. The app remembers the style and volumes.
+the mouse. Esc brings the menu back. The app remembers the style, the volumes
+and whether the tube is on.
 
 ![The opening menu in the ten styles.](art/menus.jpg)
 
@@ -60,7 +61,7 @@ the mouse. Esc brings the menu back. The app remembers the style and volumes.
 | Click a slot · ⌘1–⌘0 | Choose one of the ten styles |
 | P · Shift-P | Next or previous style |
 | M | Smooth miniature, and back |
-| T | Cathode-ray tube over pixel art, miniature focus over the smooth city |
+| T | Cathode-ray tube over pixel art, on from the start · miniature focus over the smooth city |
 | N | Sound on or off |
 | R | Start or stop recording |
 | F · H · Esc | Full screen · hide or show the controls · menu |
@@ -129,7 +130,7 @@ make cues                                       # start time of each stop
 make movie FROM=162 TO=180 OUT=trecho.mp4       # one passage
 make movie CLEAN=1                              # without title and street signs
 make movie STYLE=masmorra                       # another style, by name or number
-make movie STYLE=3 TUBE=1                       # on a cathode-ray tube
+make movie STYLE=3 TUBE=0                       # without the cathode-ray tube
 make movie STYLE=0                              # smooth miniature
 make movie MUTE=1                               # without sound
 ```
@@ -147,7 +148,7 @@ garoa.app/Contents/MacOS/garoa --still centro.jpg --view 26,-122,84 --hour 9 --s
 ```
 
 `--view` takes x, z, visible height and optional quarter turns. `--caption`
-adds the street sign and `--tube` the cathode-ray tube. `--tilt` sets the
+adds the street sign and `--no-tube` removes the cathode-ray tube. `--tilt` sets the
 focus of the smooth miniature from 0 to 1. `--controls` draws the bar and the
 small map over the picture, and `--menu` the opening menu.
 

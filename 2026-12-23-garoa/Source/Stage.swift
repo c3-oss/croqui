@@ -315,6 +315,7 @@ final class Stage: MTKView, MTKViewDelegate {
     private func toggleLens() {
         if look.style != nil {
             tubeGoal = tubeGoal > 0.5 ? 0 : 1
+            keep("tube", tubeGoal > 0.5)
             return say(tubeGoal > 0.5 ? "tubo" : "tela limpa")
         }
         takeOver()
@@ -472,7 +473,7 @@ final class Stage: MTKView, MTKViewDelegate {
         s.style = look.style
         (s.hour, s.garoa, s.camera) = (current.hour, current.garoa, current.camera)
         s.aspect = Float(bounds.width / max(1, bounds.height))
-        (s.touring, s.tube, s.signs, s.sound) = (touring, tubeGoal > 0.5, captions, sound?.on ?? false)
+        (s.touring, s.tube, s.signs, s.sound) = (touring, look.style == nil ? tiltGoal > 0.1 : tubeGoal > 0.5, captions, sound?.on ?? false)
         s.recording = movie == nil ? nil : Int(CACurrentMediaTime() - movieStart)
         s.note = note.flatMap { $0.until > time ? $0.text : nil }
         s.menu = lobby

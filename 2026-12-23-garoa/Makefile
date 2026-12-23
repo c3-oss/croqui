@@ -11,7 +11,7 @@ SWIFTC = swiftc -O -j4 -target arm64-apple-macos14.0
 SIZE ?= 3840x2160
 FPS ?= 60
 OUT ?= garoa.mp4
-CLIP = $(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO)) $(if $(CLEAN),--clean) $(if $(STYLE),--style $(STYLE)) $(if $(TUBE),--tube) $(if $(MUTE),--mute)
+CLIP = $(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO)) $(if $(CLEAN),--clean) $(if $(STYLE),--style $(STYLE)) $(if $(filter 0,$(TUBE)),--no-tube) $(if $(MUTE),--mute)
 
 .PHONY: app run check movie cues
 app: $(CONTENTS)/_CodeSignature/CodeResources
@@ -33,7 +33,7 @@ app: $(CONTENTS)/_CodeSignature/CodeResources
 	touch $@
 
 .build/icon.png: .build/garoa Source/Garoa.metal
-	$< --resources Source --still $@ --size 1024x1024 --view 1,-12,31 --hour 17.6 --clean
+	$< --resources Source --still $@ --size 1024x1024 --view 1,-12,31 --hour 17.6 --clean --no-tube
 
 $(RES)/Garoa.icns: .build/icon.png
 	mkdir -p $(RES) .build/Garoa.iconset

@@ -339,7 +339,7 @@ let nearest = looks.keys.map { name in looks.keys.filter { $0 != name }.map { ap
 expect(nearest > 0.3, String(format: "the controls of any two styles differ in %.0f%% of their pixels or more", nearest * 100))
 expect(Place.all.allSatisfy { place in Cartridge.all.indices.allSatisfy { Hud.sign(place.name, place.note, style: $0).width < 330 } }, "the signs of every style fit a vertical frame")
 
-let stage = try Stage(gpu, resources, NSRect(x: 0, y: 0, width: 960, height: 540), touring: false, look: Look(), sound: nil)
+let stage = try Stage(gpu, resources, NSRect(x: 0, y: 0, width: 960, height: 540), touring: false, look: Look(tube: 1), sound: nil)
 var kept: [String: Any] = [:]
 stage.keep = { kept[$0] = $1 }
 func line(_ item: Menu.Item) -> Int { stage.lobby!.items.firstIndex(of: item)! }
@@ -358,6 +358,10 @@ stage.perform(.menu)
 expect(stage.lobby?.items.first == .resume, "Esc brings the menu back")
 stage.perform(.press(line(.resume)))
 expect(stage.lobby == nil && stage.touring, "the passeio goes on from the menu")
+stage.perform(.lens)
+expect(!stage.status.tube && kept["tube"] as? Bool == false, "T switches the tube off, also for the next visit")
+stage.perform(.lens)
+expect(stage.status.tube && kept["tube"] as? Bool == true, "T brings the tube back")
 stage.perform(.menu)
 stage.perform(.press(line(.explore)))
 expect(stage.lobby == nil && !stage.touring, "exploring takes the camera from the passeio")
