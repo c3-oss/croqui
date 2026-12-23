@@ -2,6 +2,13 @@
 
 > December 23, 2026 · four tracks · 22 minutes · stereo · with a player, a nonstop mix and a film
 
+**[Watch on YouTube ↗][video]** · [Play in the browser ↗][live]
+
+[![Pylons, a shipyard, gears and windmills drawn in thin lines on black, one color per track, behind the title Große Maschinen.](art/cover.png)][video]
+
+[video]: https://youtu.be/6wH2G4AnM3M
+[live]: https://c3-oss.github.io/croqui/2026-12-23-grosse-maschinen/viewer/
+
 *Große Maschinen* is German for big machines. It is an EP of driving, hypnotic
 techno with Afro-Brazilian percussion, plucked strings and a chanting throat.
 Everything is synthesized in C++ from oscillators, noise and resonators, with
@@ -21,7 +28,7 @@ shipyards, gears and mills passing by the window.
 
 ## Listen
 
-**[Open the player in your browser](https://c3-oss.github.io/croqui/2026-12-23-grosse-maschinen/viewer/)**.
+**[Open the player in your browser][live]**.
 The first visit synthesizes the album there, from the same C++ and the same
 scores. The apartment buildings are [next door](https://c3-oss.github.io/croqui/2026-12-23-grosse-maschinen/viewer-old/).
 
@@ -136,12 +143,13 @@ you press H. It uses plain JavaScript with no dependencies.
 
 ## Film it
 
-`make film` turns the nonstop mix into a 3840×2160 video at 60 frames per
-second in `audio/`. It needs Google Chrome. The sector, the sequencer and the
-spectrum take turns of sixteen bars, with the window fixed in the top right
-corner and the chart of the whole set below. Each track opens at the window, and so does every
-return of the kick. Finished pieces stay in `build/film/`, so an interrupted
-run goes on from where it stopped.
+`make film` turns the nonstop mix into the [published video][video], at
+3840×2160 and 60 frames per second, in `audio/`. It needs Google Chrome. The
+sector, the sequencer and the spectrum take turns of sixteen bars, with the
+window fixed in the top right corner and the chart of the whole set below.
+Each track opens at the window, and so does every return of the kick. Finished
+pieces stay in `build/film/`, so an interrupted run goes on from where it
+stopped.
 
 ```sh
 make film FILM="--from 60 --to 80 --out ../build/test.mp4"
