@@ -128,8 +128,8 @@ The page follows the system's reduced-motion setting. Add
 
 `make apartments` opens a second player. Each track
 is an apartment building at night and each part lives in one of its flats. A
-shutter opens when its part enters, and every note travels along the street
-cables to its window. Below the street are a piano roll, meters, a step grid
+shutter opens when its part enters, and the end of its cable glows with every
+note. Below the street are a piano roll, meters, a step grid
 and the full arrangement. Its list of controls stays on screen until
 you press H. It uses plain JavaScript with no dependencies.
 

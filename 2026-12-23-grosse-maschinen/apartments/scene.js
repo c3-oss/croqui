@@ -1,12 +1,12 @@
 // The house. Every part lives in a room: high parts upstairs, and from left to
-// right by their place in the stereo image. Notes come up the cables and reach
-// the window when they sound.
+// right by their place in the stereo image. Each room hangs on its own cable,
+// which glows at the window when a note sounds.
 import {W, pix, INK, SKY, LAMP, WALL, PAINT, BAYER, clip, unclip, originX, dot, rect, line, dither, shade, frame} from './pixels.js';
 import {bigText, bigWidth} from './font.js';
 import {draw} from './figures.js';
 import {last, openness, presence, sense, clamp} from './score.js';
 
-const K = INK, PACE = 5; // pixels of cable per sixteenth
+const K = INK;
 const OPEN = -128;
 
 export function drawSky(e, top, bottom) {
@@ -233,24 +233,11 @@ export class House {
     const {session} = this, {ch,xs,ys,sway,s} = q, n = xs.length, muted = view.solo && view.solo!==ch, F = s.f, live = q.open>0 && !muted;
     for (let i=0; i<n; ++i) dot(xs[i],ys[i]+(sway[i] ? sway[i]*shake : 0),live ? F+0 : K+1);
     if (muted || step<-session.pre-1) return;
-    let i = last(ch,step);
-    const put = (k,c) => { if (k>=0 && k<n) dot(xs[k],ys[k]+(sway[k] ? sway[k]*shake : 0),c); };
-    if (i>=0) {
-      const t = (step-ch.at[i])*15/view.bpm, a = ch.vel[i]*Math.exp(-t/(view.calm ? .3 : .14)), m = Math.round((view.calm ? 26 : 11)*a);
-      for (let k=0; k<m; ++k) put(n-1-k,k<m*.5 && a>.5 ? F+3 : F+2);
-    }
-    if (view.calm) return;
-    for (++i; i<ch.count; ++i) {
-      const d = ch.at[i]-step, head = n-1-Math.round(d*PACE);
-      if (head < -8) break;
-      const gap = i+1<ch.count ? ch.at[i+1]-ch.at[i] : 9, long = Math.max(1,Math.min(Math.round(ch.len[i]*PACE)-1,Math.round(gap*PACE)-2)), v = ch.vel[i];
-      for (let k=0; k<long; ++k) put(head-k,v>.72 ? (k ? F+2 : F+3) : v>.4 ? F+2 : F+1);
-    }
-    // A bed has no notes, so its cable carries the level itself.
-    if (!ch.count) for (let k=0; k<n; ++k) {
-      const v = clamp((sense(ch,'level',step+(n-1-k)/PACE)-ch.top+72)/72);
-      if (v > .3) put(k,v>.8 ? F+2 : F+1);
-    }
+    const i = last(ch,step), put = (k,c) => { if (k>=0 && k<n) dot(xs[k],ys[k]+(sway[k] ? sway[k]*shake : 0),c); };
+    if (i<0) return;
+    // The end of the cable glows with the note, and fades.
+    const t = (step-ch.at[i])*15/view.bpm, glow = ch.vel[i]*Math.exp(-t/.22), c = glow>.5 ? F+3 : glow>.2 ? F+2 : F+1;
+    if (glow>.06) for (let k=0; k<14; ++k) put(n-1-k,c);
   }
 
   hit(x, y) { return this.windows.find(q => x>=q.x-2 && x<q.x+q.w+2 && y>=q.y-2 && y<q.y+q.h+3)?.ch; }
