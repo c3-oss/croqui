@@ -177,7 +177,8 @@ An eight-core Mac has Draht in about 25 seconds and everything in about 65.
 | Keeping | Stores the sound and its measured spectrum, about 80 MB, so the next visit opens the console at once. A new version of the synthesizer replaces them |
 
 A track that a browser cannot make comes from the MP3s, and a button on the
-page chooses them for everything. `viewer/?files` starts with them. Before
+page chooses them for everything. Phones, tablets and `viewer/?files` start with
+them. Before
 encoding, the browser's sound matches the MP3s' source to within −130 dBFS.
 
 

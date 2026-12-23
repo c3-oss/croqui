@@ -6,7 +6,9 @@ import {Works} from './works.svelte.js';
 import Foundry from './Foundry.svelte';
 
 export async function source(stage, {scores, mix, query}) {
-  if (query.has('files') || !globalThis.WebAssembly) return {from:files};
+  // Phones and tablets close a page that needs this much memory.
+  const handheld = matchMedia('(pointer: coarse)').matches;
+  if (handheld || query.has('files') || !globalThis.WebAssembly) return {from:files};
   const works = new Works(scores,mix);
   if (await works.recall(VERSION)) return {from:works};
   let page;
