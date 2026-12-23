@@ -24,9 +24,9 @@ The catalog lists them, newest first.
 
 | Date | Piece | Medium | Recording |
 | --- | --- | --- | --- |
-| 2026-12-23 | [`große-maschinen`][grosse-maschinen] | Driving, hypnotic techno EP with a control room that reads the score and the sound | [YouTube · 21 min][grosse-maschinen-video] · [Play in the browser][grosse-maschinen-live] |
-| 2026-12-23 | [`garoa`][garoa] | Isometric São Paulo to explore in ten pixel-art styles, each with its own music | [Run or render locally · 4 min][garoa] |
-| 2026-12-12 | [`perihelion`][perihelion] | Real-time 3D animation and 144 BPM techno | [YouTube · 2 min][perihelion-video] |
+| 2026-12-23 | [<img src="2026-12-23-grosse-maschinen/art/cover.png" alt="" width="200"><br>`große-maschinen`][grosse-maschinen] | Driving, hypnotic techno EP with a control room that reads the score and the sound | [YouTube · 21 min][grosse-maschinen-video] · [Play in the browser][grosse-maschinen-live] |
+| 2026-12-23 | [<img src="2026-12-23-garoa/art/cover.jpg" alt="" width="200"><br>`garoa`][garoa] | Isometric São Paulo to explore in ten pixel-art styles, each with its own music | [Run or render locally · 4 min][garoa] |
+| 2026-12-12 | [<img src="2026-12-12-perihelion/art/cover.jpg" alt="" width="200"><br>`perihelion`][perihelion] | Real-time 3D animation and 144 BPM techno | [YouTube · 2 min][perihelion-video] |
 
 
 ## Inside the sketchbook
