@@ -1,0 +1,17 @@
+{
+  "name": "grosse-maschinen-player",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@totemui/svelte": "0.1.0",
+    "svelte": "5.63.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "playwright-core": "1.66.1",
+    "vite": "8.4.5"
+  }
+}
