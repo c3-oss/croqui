@@ -4,7 +4,7 @@
 
 Interactive edition and video renderer for Apple Silicon
 
-![Pixel art of Avenida Paulista at dusk: MASP glows red beside the Fiesp tower and its LED façade.](art/cover.jpg)
+![The title Garoa over ten slanted slices of Avenida Paulista, each drawn in another style: dusk in concrete, a Gothic night, a theme park, a city of towers, neon, dust, open hotel rooms, bright cubes, four greens and ink.](art/cover.jpg)
 
 *Garoa* is the fine drizzle that gave São Paulo its nickname. Here the city
 is a miniature you can wander through. MASP, Copan, the Sé cathedral,
@@ -17,9 +17,10 @@ music, street sounds, menu and controls. The avenues, rivers and landmarks
 stay where they are, so every place can be found in all of them.
 
 You can explore it by hand or let the **passeio** take over: one continuous
-shot that visits the landmarks from dawn to dawn, ready to be recorded.
+shot that visits the landmarks from dawn to dawn, ready to be recorded. A
+three-minute [teaser](#make-videos) crosses all ten cities, with their music.
 
-![Avenida Paulista in the ten styles, each with its own buildings, vehicles and people.](art/studies.jpg)
+![Estação da Luz under light rain in the late afternoon, with the bar of keys and styles at the bottom and the small map in the corner.](art/play.jpg)
 
 
 ## Run
@@ -79,6 +80,18 @@ style.
 Each style has its own buildings, ground, textures, vehicles and people, along
 with its resolution, colours, light and outlines. They apply to the passeio,
 to free navigation and to videos.
+
+| ![The Sé cathedral at night, its square lit by street lamps among towers full of windows.](art/styles/garoa.jpg) | ![Rua Galvão Bueno as a torchlit lane of stone and slate, crowded with monks and skeletons.](art/styles/masmorra.jpg) |
+| :---: | :---: |
+| **1 · garoa** · Catedral da Sé | **2 · masmorra** · Liberdade |
+| ![Ibirapuera on bright lawns, surrounded by roller coasters and striped tents.](art/styles/parque.jpg) | ![The Anhangabaú valley between brown and glass towers, with factories smoking by the theatre.](art/styles/metropole.jpg) |
+| **3 · parque** · Parque Ibirapuera | **4 · metrópole** · Vale do Anhangabaú |
+| ![The Fiesp tower with a pink façade among towers of amber and cyan windows.](art/styles/neon.jpg) | ![Copan torn open above dusty streets and ruined blocks.](art/styles/ermo.jpg) |
+| **5 · neon** · Edifício Fiesp | **6 · ermo** · Edifício Copan |
+| ![Hotel rooms without walls, where guests chat next to Estação da Luz.](art/styles/hotel.jpg) | ![The Theatro Municipal in yellow and cyan blocks on black.](art/styles/espectro.jpg) |
+| **7 · hotel** · Estação da Luz | **8 · espectro** · Theatro Municipal |
+| ![Sesc Pompeia and the Pacaembu stands in four greens.](art/styles/portatil.jpg) | ![The gardens of the Museu do Ipiranga in black ink on paper.](art/styles/nanquim.jpg) |
+| **9 · portátil** · Sesc Pompeia | **10 · nanquim** · Museu do Ipiranga |
 
 | Number | Style | The city it builds | How it is drawn |
 | --- | --- | --- | --- |
@@ -140,6 +153,21 @@ loop takes close to five minutes and about 2 GB. Videos are HEVC with AAC
 sound. The picture of the whole loop joins its start, and the sound fades in
 and out.
 
+**Teaser.** `make teaser` renders a three-minute film with a beginning, a
+middle and an end. It opens on a dictionary entry typed in the dark, crosses
+the ten styles over 24 landmarks, shows the controls and the menu, and closes
+on the city at night. Each style sweeps over the last view of the one before,
+and every cut falls on a beat of the song that plays.
+
+```sh
+make teaser                                     # garoa-teaser.mp4, 3840 × 2160, 60 fps
+make teaser SIZE=1920x1080 OUT=teaser-1080.mp4  # smaller
+make teaser FROM=38 TO=51                       # one style
+```
+
+TUBE and MUTE work here too. On an M1 Pro the 4K film takes about four minutes
+and 1.4 GB.
+
 For a still, call the app with a landmark or a point on the map:
 
 ```sh
@@ -150,7 +178,8 @@ garoa.app/Contents/MacOS/garoa --still centro.jpg --view 26,-122,84 --hour 9 --s
 `--view` takes x, z, visible height and optional quarter turns. `--caption`
 adds the street sign and `--no-tube` removes the cathode-ray tube. `--tilt` sets the
 focus of the smooth miniature from 0 to 1. `--controls` draws the bar and the
-small map over the picture, and `--menu` the opening menu.
+small map over the picture, and `--menu` the opening menu. `--teaser --at 157`
+takes a frame of the teaser.
 
 
 ## How it works
@@ -215,6 +244,13 @@ of each style, and [Desk.swift](Source/Desk.swift) puts them over the city
 and turns clicks into commands. [Stage.swift](Source/Stage.swift) carries
 them out.
 
+[Teaser.swift](Source/Teaser.swift) is the script of the teaser: shots counted
+in beats, with their views, hours, signs and words.
+[Projector.swift](Source/Projector.swift) draws the cities of a frame one by
+one and lays them over each other in slanted slices.
+[Soundtrack.swift](Source/Soundtrack.swift) cuts the songs together at an even
+loudness, over the street sounds of the place on screen.
+
 The live view targets 60 frames per second. The smooth miniature adjusts its
 resolution to keep that pace.
 
@@ -225,8 +261,9 @@ resolution to keep that pace.
 | --- | --- |
 | `make app` | Build and sign `garoa.app` |
 | `make run` | Build and open the interactive piece |
-| `make check` | Test the plan, the ten cities, camera path, loop, traffic, menu, controls, clicks, sound, rendered frames and two short movies |
+| `make check` | Test the plan, the ten cities, camera path, loop, traffic, menu, controls, clicks, sound, rendered frames, the teaser and two short movies |
 | `make movie` | Render the passeio to `garoa.mp4` |
+| `make teaser` | Render the teaser to `garoa-teaser.mp4` |
 | `make cues` | List the stops and their start times |
 
 The checks use Metal, open no window, play nothing aloud and leave no files
