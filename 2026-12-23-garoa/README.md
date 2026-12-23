@@ -4,7 +4,7 @@
 
 **[Watch the teaser on YouTube ↗][video]** · Interactive edition and video renderer for Apple Silicon
 
-[![The title Garoa over ten slanted slices of Avenida Paulista, each drawn in another style: dusk in concrete, a Gothic night, a theme park, a city of towers, neon, dust, open hotel rooms, bright cubes, four greens and ink.](art/cover.jpg)][video]
+[![The title Garoa over ten slanted slices of São Paulo, each in its own style: MASP, a lane of lanterns, Ferris wheels, a stepped tower, a pink LED façade, Copan in ruins, hotel guests in open rooms, a yellow tower of blocks, Sesc Pompeia in four greens and the clock tower of Luz in ink.](art/cover.jpg)][video]
 
 [video]: https://youtu.be/uHI_TBSu6ss
 
