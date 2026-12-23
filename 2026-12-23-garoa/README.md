@@ -2,10 +2,11 @@
 
 > 23 December 2026 · São Paulo in isometric pixel art · 24 hours in a four-minute loop
 
-**[Watch the teaser on YouTube ↗][video]** · Interactive edition and video renderer for Apple Silicon
+**[Play in the browser ↗][live]** · [Watch the teaser on YouTube ↗][video] · Mac app and video renderer for Apple Silicon
 
 [![The title Garoa over ten slanted slices of São Paulo, each in its own style: MASP, a lane of lanterns, Ferris wheels, a stepped tower, a pink LED façade, Copan in ruins, hotel guests in open rooms, a yellow tower of blocks, Sesc Pompeia in four greens and the clock tower of Luz in ink.](art/cover.jpg)][video]
 
+[live]: https://c3-oss.github.io/croqui/2026-12-23-garoa/
 [video]: https://youtu.be/uHI_TBSu6ss
 
 *Garoa* is the fine drizzle that gave São Paulo its nickname. Here the city
@@ -27,8 +28,14 @@ three-minute [teaser][video] crosses all ten cities, with their music.
 
 ## Run
 
-Use an Apple Silicon Mac running macOS 14 or later and Xcode with its
-command line tools. Run these commands inside this directory.
+**[Open the city in your browser][live]**. It downloads about 2.5 MB, then
+builds São Paulo and synthesizes its music on your machine. It needs WebGL 2
+with floating-point colours, which current versions of Chrome, Edge, Firefox
+and Safari have.
+
+The Mac app also renders videos. Use an Apple Silicon Mac running macOS 14 or
+later and Xcode with its command line tools. Run these commands inside this
+directory.
 
 ```sh
 make check
@@ -44,8 +51,8 @@ and controls are in Portuguese.
 The piece opens on a small menu over the living city. **Explorar** hands you
 the camera, **passeio** starts the tour, and the other lines choose the style
 and the volumes of music and street sounds. Use the arrow keys and Enter, or
-the mouse. Esc brings the menu back. The app remembers the style, the volumes
-and whether the tube is on.
+the mouse. Esc brings the menu back. The piece remembers the style, the
+volumes and whether the tube is on.
 
 ![The opening menu in the ten styles.](art/menus.jpg)
 
@@ -69,12 +76,16 @@ and whether the tube is on.
 | R | Start or stop recording |
 | F · H · Esc | Full screen · hide or show the controls · menu |
 
+On a touch screen, drag with one finger, pinch with two, tap twice to come
+closer and tap the controls. The bar there also steps through the hours. The
+browser keeps ⌘1–⌘0 for its tabs.
+
 Any navigation input during the passeio hands you the camera on the spot.
-The **Lugares** menu lists all 26 landmarks. A thin bar at the bottom keeps
-every key on screen, with the ten styles in its middle. Keys that act once
-also take clicks. The small map in the corner shows the view, the time and
-the weather. Bar, map, menu, street signs and pointer are drawn anew for each
-style.
+In the Mac app, the **Lugares** menu lists all 26 landmarks. A thin bar at the
+bottom keeps every key on screen, with the ten styles in its middle. Keys that
+act once also take clicks. The small map in the corner shows the view, the
+time and the weather. Bar, map, menu, street signs and pointer are drawn anew
+for each style.
 
 
 ## Styles
@@ -133,7 +144,8 @@ commands below it is style 0.
 **Live.** Press **R** to record what you see, by hand or during the passeio.
 The file goes to your Movies folder as `garoa <date>.mp4`, at the resolution
 of the window. The video has the sound you hear. The controls, their ticks
-and the recording label stay out of it.
+and the recording label stay out of it. In the browser the video is a
+download, MP4 or WebM according to what the browser can write.
 
 **Rendered.** `make movie` renders the passeio frame by frame, with even
 motion at any size.
@@ -256,6 +268,47 @@ loudness, over the street sounds of the place on screen.
 The live view targets 60 frames per second. The smooth miniature adjusts its
 resolution to keep that pace.
 
+[Visit.swift](Source/Visit.swift) carries out the commands and moves the
+camera, and [Board.swift](Source/Board.swift) finds the control under the
+pointer. Both editions share them.
+
+
+## In the browser
+
+The page runs the same Swift. The cities, the traffic, the passeio, the
+controls and the synthesizer compile to WebAssembly from the files in
+[Source](Source), so a change to a style reaches both editions.
+
+[Shims](web/Shims) holds small stand-ins for the parts of Foundation, simd,
+Core Graphics and Metal that those files import. The one for
+[Metal](web/Shims/Metal.swift) hands each call to
+[gl.js](web/page/gl.js), which draws it with WebGL 2, and
+[garoa.glsl](web/page/garoa.glsl) is Garoa.metal in GLSL. A change to one
+shader has to be made in the other.
+
+[Page.swift](web/Source/Page.swift) is the door between Swift and
+[garoa.js](web/page/garoa.js), which brings keys, pointers and fingers, shows
+the controls and saves recordings. [sound.js](web/page/sound.js) asks up to
+four workers for the four loops of a style, about two seconds on an M1 Pro,
+and mixes them with Web Audio.
+
+A city is built when its style is first chosen and up to four stay in memory.
+A phone keeps two, makes one loop at a time and uses a smaller shadow map.
+
+`make site` gathers the page in `.build/site/`, about 9 MB, for any static
+server. The first time it downloads the Swift SDK for WebAssembly and checks
+its hash. The compiler runs in Docker. With Swift 6.4.4 from
+[swift.org](https://swift.org/install) on the machine, `make site
+WEBC=web/build.sh` does without it. The repository's
+[Pages workflow](../.github/workflows/pages.yml) runs the same command on
+GitHub.
+
+| Address | Effect |
+| --- | --- |
+| `?style=neon` | Open in a style, by name or number |
+| `?tour` | Start with the passeio |
+| `?still=26,-122,84&hour=9&style=3&size=1280x720` | Draw one view without controls, like `--still` in the app |
+
 
 ## Build and verify
 
@@ -267,6 +320,10 @@ resolution to keep that pace.
 | `make movie` | Render the passeio to `garoa.mp4` |
 | `make teaser` | Render the teaser to `garoa-teaser.mp4` |
 | `make cues` | List the stops and their start times |
+| `make site` | Build the browser edition in `.build/site/` |
+| `make serve` | Build it and serve it at `http://127.0.0.1:8023` |
+| `make check-web` | Play the browser edition in Chrome without a window, with keys, mouse and fingers, and compare all styles with the app |
 
 The checks use Metal, open no window, play nothing aloud and leave no files
-outside this directory.
+outside this directory. `make check-web` also needs Node.js 22 or later and
+Google Chrome.
