@@ -2,9 +2,11 @@
 
 > 23 December 2026 · São Paulo in isometric pixel art · 24 hours in a four-minute loop
 
-Interactive edition and video renderer for Apple Silicon
+**[Watch the teaser on YouTube ↗][video]** · Interactive edition and video renderer for Apple Silicon
 
-![The title Garoa over ten slanted slices of Avenida Paulista, each drawn in another style: dusk in concrete, a Gothic night, a theme park, a city of towers, neon, dust, open hotel rooms, bright cubes, four greens and ink.](art/cover.jpg)
+[![The title Garoa over ten slanted slices of Avenida Paulista, each drawn in another style: dusk in concrete, a Gothic night, a theme park, a city of towers, neon, dust, open hotel rooms, bright cubes, four greens and ink.](art/cover.jpg)][video]
+
+[video]: https://youtu.be/uHI_TBSu6ss
 
 *Garoa* is the fine drizzle that gave São Paulo its nickname. Here the city
 is a miniature you can wander through. MASP, Copan, the Sé cathedral,
@@ -18,7 +20,7 @@ stay where they are, so every place can be found in all of them.
 
 You can explore it by hand or let the **passeio** take over: one continuous
 shot that visits the landmarks from dawn to dawn, ready to be recorded. A
-three-minute [teaser](#make-videos) crosses all ten cities, with their music.
+three-minute [teaser][video] crosses all ten cities, with their music.
 
 ![Estação da Luz under light rain in the late afternoon, with the bar of keys and styles at the bottom and the small map in the corner.](art/play.jpg)
 
