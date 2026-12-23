@@ -14,10 +14,11 @@ await document.fonts.load('11px "Departure Mono"');
 const whole = scores.every(Boolean) ? mix : null, page = whole && query.has('film') ? Film : whole && query.has('cover') ? Cover : Console;
 const size = page===Console ? [1440,810] : [960,540];
 
-// Whole device pixels, as large as the window allows.
+// As large as the window allows, in whole device pixels when that costs little.
 function fit() {
-  const d = devicePixelRatio || 1, k = Math.min(innerWidth*d/size[0],innerHeight*d/size[1]);
-  stage.style.zoom = (k>=1 ? Math.floor(k) : k)/d;
+  const d = devicePixelRatio || 1, k = Math.min(innerWidth*d/size[0],innerHeight*d/size[1]), even = Math.floor(k)>.94*k;
+  stage.style.zoom = (even ? Math.floor(k) : k)/d;
+  stage.classList.toggle('between',!even);
 }
 addEventListener('resize',fit);
 fit();

@@ -140,7 +140,7 @@ function paint() {
 }
 
 function fit() {
-  const d = devicePixelRatio || 1, k = Math.min(innerWidth*d/W,innerHeight*d/H), s = k>=2 ? Math.floor(k) : k;
+  const d = devicePixelRatio || 1, k = Math.min(innerWidth*d/W,innerHeight*d/H), s = Math.floor(k)>.94*k ? Math.floor(k) : k;
   canvas.style.width = `${W*s/d}px`; canvas.style.height = `${H*s/d}px`;
   dirty = true;
 }
