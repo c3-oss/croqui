@@ -133,11 +133,11 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
     @objc private func paint(_ sender: NSMenuItem) { if sender.tag < 0 { stage.perform(.smooth) } else { stage.perform(.style(sender.tag)) } }
     @objc private func lens() { stage.perform(.lens) }
     @objc private func toggleTour() { stage.perform(.tour) }
-    @objc private func restartTour() { stage.restartTour() }
+    @objc private func restartTour() { stage.visit.restartTour() }
     @objc private func record() { stage.perform(.record) }
     @objc private func rain() { stage.perform(.garoa) }
     @objc private func hush() { stage.perform(.sound) }
-    @objc private func visit(_ sender: NSMenuItem) { stage.go(to: Place.all[sender.tag]) }
+    @objc private func visit(_ sender: NSMenuItem) { stage.visit.go(to: Place.all[sender.tag]) }
     @objc private func clock(_ sender: NSMenuItem) { stage.perform(.hour(Float(sender.tag) / 10)) }
 }
 

@@ -531,7 +531,7 @@ sound.on = false
 for _ in 0..<90 { sound.follow(noon, 1 / 60); _ = try sound.render(800) }
 let hush = try sound.render(800)
 expect((0..<800).allSatisfy { abs(hush.floatChannelData![0][$0]) < 1e-4 }, "the sound switches off")
-expect(Score.all.indices.allSatisfy { Sound.waves($0).allSatisfy { $0.allSatisfy(\.isFinite) && $0.count < Int(rate * 2) } }, "every style has its own ticks")
+expect(Score.all.allSatisfy { $0.answers.allSatisfy { $0.allSatisfy(\.isFinite) && $0.count < Int(rate * 2) } }, "every style has its own ticks")
 
 // MARK: Teaser
 

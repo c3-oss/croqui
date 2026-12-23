@@ -24,6 +24,14 @@ struct Score {
         Score(name: "nanquim", song: Songs.nanquim, air: Airs.nanquim) { Voice.piano(pitch($0), 0.25, 0.7, upright: 5) },
     ]
 
+    /// What the controls say to a move, a press and a way back.
+    var answers: [Wave] {
+        [tick(72).gained(0.6), tick(72).plus(tick(79), at: 0.07), tick(72).plus(tick(65), at: 0.07).gained(0.8)].map { wave in
+            let peak = wave.reduce(0) { max($0, abs($1)) }
+            return wave.gained(0.3 / max(0.01, peak))
+        }
+    }
+
     /// Every loop of the piece under the name of its file.
     static var loops: [(name: String, song: () -> Song)] {
         all.flatMap { score in [(score.name, score.song), (score.name + "-day", { score.air(false) }), (score.name + "-night", { score.air(true) })] }

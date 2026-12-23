@@ -3,7 +3,7 @@ import Foundation
 /// Everything a key, a click or a menu can ask for.
 enum Command: Equatable {
     case menu, tour, garoa, smooth, lens, signs, sound, record, full, hide
-    case style(Int), nextStyle(Int), turn(Int), place(Int), hour(Float), fly(Float, Float)
+    case style(Int), nextStyle(Int), turn(Int), place(Int), hour(Float), nextHour(Int), fly(Float, Float)
     /// A line of the opening menu: point at it, press it, or move its value.
     case point(Int), press(Int), change(Int, Int)
 }
@@ -13,7 +13,7 @@ struct Control {
     let key, label: String
     var command: Command?
 
-    static let all = [
+    nonisolated(unsafe) static var all = [
         Control(key: "espaço", label: "passeio", command: .tour), Control(key: "WASD", label: "mover"), Control(key: "+ −", label: "zoom"), Control(key: "Q E", label: "girar", command: .turn(1)),
         Control(key: "[ ]", label: "lugares", command: .place(1)), Control(key: "1-5", label: "hora"), Control(key: ", .", label: "relógio"), Control(key: "G", label: "garoa", command: .garoa),
         Control(key: "P", label: "mapa", command: .nextStyle(1)), Control(key: "M", label: "maquete", command: .smooth), Control(key: "T", label: "tubo", command: .lens), Control(key: "L", label: "placas", command: .signs),
@@ -22,7 +22,7 @@ struct Control {
     ]
 
     /// The ones that work while the menu is open.
-    static let menu = [Control(key: "↑ ↓", label: "escolher"), Control(key: "← →", label: "mudar"), Control(key: "enter", label: "confirmar")]
+    nonisolated(unsafe) static var menu = [Control(key: "↑ ↓", label: "escolher"), Control(key: "← →", label: "mudar"), Control(key: "enter", label: "confirmar")]
 }
 
 /// The menu that opens the piece and that Esc brings back.
@@ -30,6 +30,12 @@ struct Menu: Equatable {
     enum Item: Equatable { case resume, explore, tour, style, music, ambience, quit }
 
     static let steps = 8
+    #if os(WASI)
+    // A page has no way to close itself.
+    private static let last: [Item] = []
+    #else
+    private static let last = [Item.quit]
+    #endif
     var items: [Item]
     var chosen = 0
     var style: Int
@@ -38,7 +44,7 @@ struct Menu: Equatable {
 
     /// `paused` puts "continuar" on top.
     init(paused: Bool, style: Int, music: Int, ambience: Int) {
-        items = (paused ? [.resume] : []) + [.explore, .tour, .style, .music, .ambience, .quit]
+        items = (paused ? [.resume] : []) + [.explore, .tour, .style, .music, .ambience] + Menu.last
         (self.style, self.music, self.ambience) = (style, music, ambience)
     }
 

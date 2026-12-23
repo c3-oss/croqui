@@ -89,7 +89,7 @@ final class View {
 
 final class Renderer {
     static let depthRange: Float = 760
-    private static let shadowSize = 4096
+    private let shadowSize: Int
 
     let device: MTLDevice
     let queue: MTLCommandQueue
@@ -102,6 +102,9 @@ final class Renderer {
     private let pixelWorld, pixelProps, pixelPools, pixelOcclusion, bounce, pixelComposite, blocks, reduce, screen: MTLRenderPipelineState
     private let writeDepth, readDepth: MTLDepthStencilState
     private var worlds: [World?]
+    /// How many cities stay built once they are out of sight, and the order they were last seen in.
+    var room = Int.max
+    private var recent: [Int] = []
     private var moving: [MTLBuffer] = []
     private var poolBuffers: [MTLBuffer] = []
     private var slot = 0
@@ -121,19 +124,16 @@ final class Renderer {
     var foot = 0
     private var frameCount: Float = 0
 
-    /// `slots` is how many pictures of the city can wait for the GPU at once.
-    init(_ gpu: MTLDevice, _ resources: URL, output: MTLPixelFormat = .bgra8Unorm, slots: Int = 6) throws {
+    /// `slots` is how many pictures of the city can wait for the GPU at once, `shadows` the side of the shadow map.
+    init(_ gpu: MTLDevice, _ library: MTLLibrary, output: MTLPixelFormat = .bgra8Unorm, slots: Int = 6, shadows: Int = 4096) throws {
         device = gpu
+        shadowSize = shadows
+        self.library = library
         self.slots = slots
         queue = gpu.makeCommandQueue()!
         let first = World(Cartridge.all[0].kit.init(), gpu)
         worlds = [first] + Array(repeating: nil, count: Cartridge.all.count - 1)
         traffic = Traffic(first.city)
-
-        let styles = Style.allCases.map { "constant int S_\($0) = \($0.rawValue);" }.joined(separator: "\n")
-        let source = try String(contentsOf: resources.appendingPathComponent("Garoa.metal"), encoding: .utf8)
-        let library = try gpu.makeLibrary(source: source.replacingOccurrences(of: "using namespace metal;", with: "using namespace metal;\n" + styles + "\n#line 3"), options: nil)
-        self.library = library
 
         func pipeline(_ vs: String, _ fs: String?, _ colors: [MTLPixelFormat], depth: Bool = false, samples: Int = 1, add: Bool = false, pixel: Bool = false) throws -> MTLRenderPipelineState {
             let spec = MTLRenderPipelineDescriptor()
@@ -190,7 +190,7 @@ final class Renderer {
             poolBuffers.append(gpu.makeBuffer(length: Renderer.poolLimit * MemoryLayout<LightPool>.stride, options: .storageModeShared)!)
         }
 
-        let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: Renderer.shadowSize, height: Renderer.shadowSize, mipmapped: false)
+        let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: shadowSize, height: shadowSize, mipmapped: false)
         spec.storageMode = .private
         spec.usage = [.renderTarget, .shaderRead]
         shadowMap = gpu.makeTexture(descriptor: spec)!
@@ -198,10 +198,15 @@ final class Renderer {
         cubes = Cartridge.all.map { Palette.cube($0.colors, gpu) }
     }
 
+    /// Whether the city of a style is already built.
+    func holds(_ style: Int?) -> Bool { worlds[style ?? 0] != nil }
+
     /// The city of a style, built the first time it is seen. The smooth miniature shows the first one.
     func world(_ style: Int?) -> World {
         let i = style ?? 0
+        if recent.last != i { recent = recent.filter { $0 != i } + [i] }
         if let ready = worlds[i] { return ready }
+        if recent.count > room { worlds[recent.removeFirst()] = nil }
         let made = World(Cartridge.all[i].kit.init(), device)
         worlds[i] = made
         return made
@@ -435,7 +440,7 @@ final class Renderer {
         let reach = min(420, hypotf(half.x, half.y / sinf(camera.pitch)) + 16)
         let sunRight = simd_normalize(simd_cross(abs(air.sun.y) > 0.98 ? P3(1, 0, 0) : P3(0, 1, 0), air.sun))
         let sunUp = simd_cross(air.sun, sunRight)
-        let texel = 2 * reach / Float(Renderer.shadowSize)
+        let texel = 2 * reach / Float(shadowSize)
         var anchor = center
         anchor -= sunRight * (simd_dot(center, sunRight) - (simd_dot(center, sunRight) / texel).rounded() * texel)
         anchor -= sunUp * (simd_dot(center, sunUp) - (simd_dot(center, sunUp) / texel).rounded() * texel)

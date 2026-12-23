@@ -41,25 +41,17 @@ enum Plate {
     }
 
     static func title(height: CGFloat, hard: Bool = false) -> CGImage {
-        // Each letter lives in a 1 × 3 cell, y down.
-        let letters: [[[CGPoint]]] = [
-            [[(0.95, 0.5), (0.55, 0), (0.08, 0.55), (0.08, 2.5), (0.5, 3), (0.95, 2.45), (0.95, 1.55), (0.45, 1.75)].map { CGPoint(x: $0.0, y: $0.1) }],
-            [[(0.02, 3), (0.5, 0), (0.98, 3)].map { CGPoint(x: $0.0, y: $0.1) }, [(0.08, 2.15), (0.92, 1.9)].map { CGPoint(x: $0.0, y: $0.1) }],
-            [[(0.1, 3), (0.1, 0.05), (0.92, 0.62), (0.12, 1.55), (0.98, 3)].map { CGPoint(x: $0.0, y: $0.1) }],
-            [[(0.5, 0), (0.95, 0.62), (0.95, 2.38), (0.5, 3), (0.05, 2.38), (0.05, 0.62), (0.5, 0)].map { CGPoint(x: $0.0, y: $0.1) }, [(0.5, 1.2), (0.5, 1.8)].map { CGPoint(x: $0.0, y: $0.1) }],
-            [[(0.02, 3), (0.5, 0), (0.98, 3)].map { CGPoint(x: $0.0, y: $0.1) }, [(0.08, 1.9), (0.92, 2.15)].map { CGPoint(x: $0.0, y: $0.1) }],
-        ]
         let unit = height / 3.5
         let pitch = unit * 1.34
         let width = pitch * 5 + unit * 0.2
         return canvas(Int(ceil(width)), Int(ceil(height))) {
             NSColor(srgbRed: 0.97, green: 0.96, blue: 0.93, alpha: 1).setStroke()
             NSGraphicsContext.current?.shouldAntialias = !hard
-            for (i, strokes) in letters.enumerated() {
+            for (i, strokes) in Logo.letters.enumerated() {
                 for stroke in strokes {
                     let path = NSBezierPath()
                     for (k, p) in stroke.enumerated() {
-                        let q = NSPoint(x: unit * 0.25 + CGFloat(i) * pitch + p.x * unit, y: height - unit * 0.25 - p.y * unit)
+                        let q = NSPoint(x: unit * 0.25 + CGFloat(i) * pitch + CGFloat(p.x) * unit, y: height - unit * 0.25 - CGFloat(p.y) * unit)
                         if k == 0 { path.move(to: q) } else { path.line(to: q) }
                     }
                     path.lineWidth = unit * 0.15

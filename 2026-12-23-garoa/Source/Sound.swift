@@ -112,13 +112,10 @@ final class Sound {
     /// Sets the level of every loop for what is on the screen.
     func follow(_ scene: Scene, _ dt: Float) {
         power += ((on ? 1 : 0) - power) * (1 - expf(-dt * 9))
-        let day = smooth(5, 6.6, scene.hour) * (1 - smooth(18.2, 19.8, scene.hour))
-        let near = clamp(1.1 - log2f(scene.camera.zoom / 50) * 0.22, 0.45, 1.3)
+        let levels = scene.levels(music: music, ambience: ambience)
         for deck in decks {
             deck.fade = clamp(deck.fade + (deck.style == style ? dt / 1.2 : -dt / 0.9))
-            let level = sinf(deck.fade * .pi / 2) * power
-            let place = level * ambience * ambience * near * 1.5
-            for (player, volume) in zip(deck.players, [level * music * music * 1.5, place * sinf(day * .pi / 2), place * cosf(day * .pi / 2), place * scene.garoa]) { player.volume = volume }
+            for (player, level) in zip(deck.players, levels) { player.volume = level * sinf(deck.fade * .pi / 2) * power }
         }
         let silent = decks.filter { $0.fade == 0 && $0.style != style }
         guard !silent.isEmpty else { return }
@@ -131,19 +128,11 @@ final class Sound {
     /// A small answer from the controls, on an instrument of the style.
     func tick(_ kind: Tick, style: Int) {
         guard on, max(music, ambience) > 0, engine.isRunning, !offline else { return }
-        let set = ticks[style] ?? Sound.waves(style).map(Sound.buffer)
+        let set = ticks[style] ?? Score.all[style].answers.map(Sound.buffer)
         ticks[style] = set
         ticker.volume = 0.5 * power
         ticker.scheduleBuffer(set[kind.rawValue], at: nil, options: .interrupts)
         ticker.play()
-    }
-
-    static func waves(_ style: Int) -> [Wave] {
-        let tick = Score.all[style].tick
-        return [tick(72).gained(0.6), tick(72).plus(tick(79), at: 0.07), tick(72).plus(tick(65), at: 0.07).gained(0.8)].map { wave in
-            let peak = wave.reduce(0) { max($0, abs($1)) }
-            return wave.gained(0.3 / max(0.01, peak))
-        }
     }
 
     private static func buffer(_ wave: Wave) -> AVAudioPCMBuffer {

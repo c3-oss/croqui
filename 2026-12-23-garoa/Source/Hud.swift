@@ -125,6 +125,7 @@ enum Hud {
         switch command {
         case .turn(let by): .turn(-by)
         case .place(let by): .place(-by)
+        case .nextHour(let by): .nextHour(-by)
         default: command
         }
     }

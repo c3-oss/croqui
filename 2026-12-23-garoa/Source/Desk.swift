@@ -6,20 +6,17 @@ private final class Pane: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// Lays the controls over the city and turns what the pointer does into commands.
+/// Lays the controls over the city and hands them what the pointer does.
 final class Desk: NSView {
     private let stage: Stage
+    private let board: Board
     private let glass = Pane()
     private var layers: [String: CALayer] = [:]
-    private var panels: [Panel] = []
-    private var shown: Status?
-    private var drawn = 0.0
-    private var hovered: Int?
-    private var sailing = false
-    private var pointer: (style: Int, pressed: Bool, unit: Int, cursor: NSCursor)?
+    private var cursor: NSCursor?
 
     init(_ stage: Stage) {
         self.stage = stage
+        board = Board(stage.visit)
         super.init(frame: stage.frame)
         glass.wantsLayer = true
         addSubview(stage)
@@ -35,36 +32,31 @@ final class Desk: NSView {
         super.layout()
         stage.frame = bounds
         glass.frame = bounds
-        shown = nil
+        let (w, h) = (Int(bounds.width * backing), Int(bounds.height * backing))
+        unit = Hud.unit(w, h)
+        board.fit(w, h, unit: unit)
         refresh()
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        needsLayout = true
     }
 
     // MARK: Drawing
 
     private var backing: CGFloat { window?.backingScaleFactor ?? 2 }
-    private var size: (w: Int, h: Int) { (Int(bounds.width * backing), Int(bounds.height * backing)) }
     /// Screen pixels per pixel of the controls.
-    private var unit: Int { Hud.unit(size.w, size.h) }
+    private var unit = 2
 
     private func refresh() {
         guard bounds.width > 1 else { return }
-        var status = stage.status
-        status.hovered = stage.lobby == nil ? hovered : nil
-        aim(status.style ?? 0)
-        guard status != shown else { return }
-        // The clock and the map follow the view twelve times a second, the rest at once.
-        let now = CACurrentMediaTime()
-        if var last = shown {
-            (last.camera, last.hour, last.garoa) = (status.camera, status.hour, status.garoa)
-            if last == status && now - drawn < 1.0 / 12 { return }
-        }
-        (shown, drawn) = (status, now)
-        let unit = unit
-        panels = Hud.panels(status, width: size.w / unit, height: size.h / unit).filter { !stage.bare || status.menu != nil || !["bar", "map"].contains($0.name) }
+        aim()
+        guard board.refresh(CACurrentMediaTime()) else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         let scale = CGFloat(unit) / backing
-        for panel in panels {
+        for panel in board.panels {
             let layer = layers[panel.name] ?? CALayer()
             if layer.superlayer == nil {
                 layer.magnificationFilter = .nearest
@@ -75,53 +67,43 @@ final class Desk: NSView {
             layer.contents = panel.image
             layer.frame = CGRect(x: CGFloat(panel.x) * scale, y: CGFloat(panel.y) * scale, width: CGFloat(panel.image.width) * scale, height: CGFloat(panel.image.height) * scale)
         }
-        for (name, layer) in layers where !panels.contains(where: { $0.name == name }) {
+        for (name, layer) in layers where !board.panels.contains(where: { $0.name == name }) {
             layer.removeFromSuperlayer()
             layers[name] = nil
         }
         CATransaction.commit()
-        stage.renderer.foot = (panels.first { $0.name == "bar" }?.image.height ?? 0) * unit
+        stage.renderer.foot = board.foot
     }
 
-    /// Dresses the pointer in the style, open or holding the city.
-    private func aim(_ style: Int) {
-        let pressed = NSEvent.pressedMouseButtons & 1 == 1
-        if let pointer, pointer.style == style, pointer.pressed == pressed, pointer.unit == unit { return }
-        let (image, hot) = Hud.pointer(style: style, pressed: pressed)
+    private func aim() {
+        guard let (image, hot) = board.aim(pressed: NSEvent.pressedMouseButtons & 1 == 1) else { return }
         let scale = CGFloat(unit) / backing
         let large = NSImage(size: NSSize(width: CGFloat(image.width) * scale, height: CGFloat(image.height) * scale), flipped: false) { rect in
             NSGraphicsContext.current?.imageInterpolation = .none
             NSGraphicsContext.current?.cgContext.draw(image, in: rect)
             return true
         }
-        let cursor = NSCursor(image: large, hotSpot: NSPoint(x: CGFloat(hot.0) * scale, y: CGFloat(hot.1) * scale))
-        pointer = (style, pressed, unit, cursor)
+        let made = NSCursor(image: large, hotSpot: NSPoint(x: CGFloat(hot.0) * scale, y: CGFloat(hot.1) * scale))
+        cursor = made
         window?.invalidateCursorRects(for: self)
-        if let window, window.isKeyWindow, bounds.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil)) { cursor.set() }
+        if let window, window.isKeyWindow, bounds.contains(convert(window.mouseLocationOutsideOfEventStream, from: nil)) { made.set() }
     }
 
-    override func resetCursorRects() { if let pointer { addCursorRect(bounds, cursor: pointer.cursor) } }
+    override func resetCursorRects() { if let cursor { addCursorRect(bounds, cursor: cursor) } }
 
     // MARK: Pointer
 
-    private func spot(_ event: NSEvent) -> (x: Int, y: Int) {
-        let p = convert(event.locationInWindow, from: nil)
+    private func spot(_ point: NSPoint) -> (x: Int, y: Int) {
         let scale = backing / CGFloat(unit)
-        return (Int(p.x * scale), Int(p.y * scale))
+        return (Int(point.x * scale), Int(point.y * scale))
     }
 
-    private func command(_ x: Int, _ y: Int) -> Command? {
-        for panel in panels.reversed() { if let area = panel.areas.first(where: { $0.box.contains(x, y) }) { return area.command } }
-        if panels.contains(where: { $0.name == "map" }), let (x, z) = Hud.spot(x, y, stage.status, width: size.w / unit, height: size.h / unit) { return .fly(x, z) }
-        return nil
-    }
+    private func spot(_ event: NSEvent) -> (x: Int, y: Int) { spot(convert(event.locationInWindow, from: nil)) }
 
-    /// The controls take their clicks, everything else belongs to the city.
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard super.hitTest(point) != nil else { return nil }
-        let p = superview.map { convert(point, from: $0) } ?? point
-        let scale = backing / CGFloat(unit)
-        return stage.lobby != nil || command(Int(p.x * scale), Int(p.y * scale)) != nil ? self : stage
+        let (x, y) = spot(superview.map { convert(point, from: $0) } ?? point)
+        return board.takes(x, y) ? self : stage
     }
 
     override func updateTrackingAreas() {
@@ -132,29 +114,22 @@ final class Desk: NSView {
 
     override func mouseMoved(with event: NSEvent) {
         let (x, y) = spot(event)
-        hovered = nil
-        switch command(x, y) {
-        case .style(let i): hovered = i
-        case .press(let line), .change(let line, _), .point(let line): stage.perform(.point(line))
-        default: break
-        }
+        board.hover(x, y)
     }
 
-    override func mouseExited(with event: NSEvent) { hovered = nil }
+    override func mouseExited(with event: NSEvent) { board.leave() }
 
     override func mouseDown(with event: NSEvent) {
         let (x, y) = spot(event)
-        guard let command = command(x, y) else { return }
-        if case .fly = command { sailing = true }
-        stage.perform(command)
+        board.press(x, y)
     }
 
     override func mouseDragged(with event: NSEvent) {
         let (x, y) = spot(event)
-        if sailing, case .fly(let x, let z)? = command(x, y) { stage.sail(x, z) }
+        board.drag(x, y)
     }
 
-    override func mouseUp(with event: NSEvent) { sailing = false }
+    override func mouseUp(with event: NSEvent) { board.release() }
     override func scrollWheel(with event: NSEvent) { stage.scrollWheel(with: event) }
     override func magnify(with event: NSEvent) { stage.magnify(with: event) }
 }
