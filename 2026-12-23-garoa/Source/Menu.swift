@@ -1,0 +1,88 @@
+import Foundation
+
+/// Everything a key, a click or a menu can ask for.
+enum Command: Equatable {
+    case menu, tour, garoa, smooth, lens, signs, sound, record, full, hide
+    case style(Int), nextStyle(Int), turn(Int), place(Int), hour(Float), fly(Float, Float)
+    /// A line of the opening menu: point at it, press it, or move its value.
+    case point(Int), press(Int), change(Int, Int)
+}
+
+/// A key and what it does, as the screen tells it. Those without a command have to be held or dragged.
+struct Control {
+    let key, label: String
+    var command: Command?
+
+    static let all = [
+        Control(key: "espaço", label: "passeio", command: .tour), Control(key: "WASD", label: "mover"), Control(key: "+ −", label: "zoom"), Control(key: "Q E", label: "girar", command: .turn(1)),
+        Control(key: "[ ]", label: "lugares", command: .place(1)), Control(key: "1-5", label: "hora"), Control(key: ", .", label: "relógio"), Control(key: "G", label: "garoa", command: .garoa),
+        Control(key: "P", label: "mapa", command: .nextStyle(1)), Control(key: "M", label: "maquete", command: .smooth), Control(key: "T", label: "tubo", command: .lens), Control(key: "L", label: "placas", command: .signs),
+        Control(key: "N", label: "som", command: .sound), Control(key: "R", label: "gravar", command: .record), Control(key: "F", label: "tela", command: .full), Control(key: "H", label: "ocultar", command: .hide),
+        Control(key: "esc", label: "menu", command: .menu),
+    ]
+
+    /// The ones that work while the menu is open.
+    static let menu = [Control(key: "↑ ↓", label: "escolher"), Control(key: "← →", label: "mudar"), Control(key: "enter", label: "confirmar")]
+}
+
+/// The menu that opens the piece and that Esc brings back.
+struct Menu: Equatable {
+    enum Item: Equatable { case resume, explore, tour, style, music, ambience, quit }
+
+    static let steps = 8
+    var items: [Item]
+    var chosen = 0
+    var style: Int
+    /// From zero to `steps`.
+    var music, ambience: Int
+
+    /// `paused` puts "continuar" on top.
+    init(paused: Bool, style: Int, music: Int, ambience: Int) {
+        items = (paused ? [.resume] : []) + [.explore, .tour, .style, .music, .ambience, .quit]
+        (self.style, self.music, self.ambience) = (style, music, ambience)
+    }
+
+    static func label(_ item: Item) -> String {
+        switch item {
+        case .resume: "continuar"
+        case .explore: "explorar"
+        case .tour: "passeio"
+        case .style: "mapa"
+        case .music: "música"
+        case .ambience: "ambiente"
+        case .quit: "sair"
+        }
+    }
+
+    mutating func move(_ by: Int) { chosen = (chosen + by + items.count) % items.count }
+
+    /// Changes the value of a line. Returns false on those that have none.
+    mutating func change(_ line: Int, _ by: Int) -> Bool {
+        switch items[line] {
+        case .style: style = (style + by + Cartridge.all.count) % Cartridge.all.count
+        case .music: music = min(Menu.steps, max(0, music + by))
+        case .ambience: ambience = min(Menu.steps, max(0, ambience + by))
+        default: return false
+        }
+        return true
+    }
+}
+
+/// What the controls have to show.
+struct Status: Equatable {
+    /// Without one the city is the smooth miniature, which borrows the controls of the first style.
+    var style: Int? = 0
+    var hour: Float = 16.2
+    var garoa: Float = 0
+    var camera = Camera(x: 0, z: 0, zoom: 100)
+    /// Width of the view divided by its height.
+    var aspect: Float = 16 / 9
+    var touring = false, tube = false, signs = true, sound = true
+    /// Seconds of the recording in progress.
+    var recording: Int?
+    /// Words shown for a moment, and the style under the pointer.
+    var note: String?
+    var hovered: Int?
+    /// While it is open, the other controls give way to it.
+    var menu: Menu?
+}
