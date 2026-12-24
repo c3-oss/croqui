@@ -27,7 +27,7 @@ The catalog lists them, newest first.
 | Date | Piece | Medium | Recording |
 | --- | --- | --- | --- |
 | 2026-12-23 | [<img src="2026-12-23-grosse-maschinen/art/cover.png" alt="" width="200"><br>`große-maschinen`][grosse-maschinen] | Driving, hypnotic techno EP with a control room that reads the score and the sound | [YouTube · 21 min][grosse-maschinen-video] · [Play in the browser][grosse-maschinen-live] |
-| 2026-12-23 | [<img src="2026-12-23-garoa/art/cover.jpg" alt="" width="200"><br>`garoa`][garoa] | Isometric São Paulo to explore in ten pixel-art styles, each with its own music | [YouTube · 3 min][garoa-video] · [Play in the browser][garoa-live] |
+| 2026-12-23 | [<img src="2026-12-23-garoa/art/cover.jpg" alt="" width="200"><br>`garoa`][garoa] | Isometric São Paulo, Jundiaí, Rio, Brasília and Salvador to explore in ten pixel-art styles, each with its own music | [YouTube · 3 min][garoa-video] · [Play in the browser][garoa-live] |
 | 2026-12-12 | [<img src="2026-12-12-perihelion/art/cover.jpg" alt="" width="200"><br>`perihelion`][perihelion] | Real-time 3D animation and 144 BPM techno | [YouTube · 2 min][perihelion-video] |
 
 
