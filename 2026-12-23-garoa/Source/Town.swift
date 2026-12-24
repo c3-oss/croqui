@@ -64,7 +64,7 @@ struct Town {
         more(&self)
     }
 
-    static let all: [Town] = [saoPaulo, jundiai, rio, brasilia]
+    static let all: [Town] = [saoPaulo, jundiai, rio, brasilia, salvador]
 
     /// A city by its number or by the first letters of its name.
     static func find(_ word: String) -> Int? {
