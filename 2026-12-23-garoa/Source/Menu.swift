@@ -37,8 +37,8 @@ struct Menu: Equatable {
     enum Item: Equatable { case resume, explore, tour, style, music, ambience, quit }
 
     static let steps = 8
-    #if os(WASI)
-    // A page has no way to close itself.
+    #if os(WASI) || os(iOS)
+    // Pages and phone apps do not close themselves.
     private static let last: [Item] = []
     #else
     private static let last = [Item.quit]

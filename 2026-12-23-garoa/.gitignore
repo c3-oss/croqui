@@ -2,3 +2,5 @@
 *.app/
 *.mp4
 .DS_Store
+xcuserdata/
+project.xcworkspace/

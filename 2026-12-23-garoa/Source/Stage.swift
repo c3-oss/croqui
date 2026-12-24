@@ -12,6 +12,8 @@ final class Stage: MTKView, MTKViewDelegate {
 
     private var previous = CACurrentMediaTime()
     private var pace = Pace()
+    /// The style on the screen, which waits for the city of the next one.
+    private var drawn: Look
     private let inFlight = DispatchSemaphore(value: 2)
     var onFrame: () -> Void = {}
     /// Where recordings go, and who hears about them.
@@ -30,9 +32,17 @@ final class Stage: MTKView, MTKViewDelegate {
     var status: Status { visit.status }
 
     init(_ gpu: MTLDevice, _ resources: URL, _ rect: CGRect, touring: Bool, look: Look, sound: Sound?) throws {
+        #if os(iOS)
+        renderer = try Renderer(gpu, resources, slots: 3, shadows: 2048)
+        renderer.room = 3
+        pace = .phone
+        _ = renderer.world(look.style)
+        #else
         renderer = try Renderer(gpu, resources)
         renderer.prepare()
+        #endif
         renderer.thrifty = true
+        drawn = look
         visit = Visit(touring: touring, look: look, sound: sound)
         self.sound = sound
         super.init(frame: rect, device: gpu)
@@ -58,6 +68,7 @@ final class Stage: MTKView, MTKViewDelegate {
 
     // MARK: Drawing
 
+    #if os(macOS)
     override func layout() {
         super.layout()
         measure()
@@ -65,6 +76,17 @@ final class Stage: MTKView, MTKViewDelegate {
 
     private var pixels: CGSize { convertToBacking(bounds).size }
     private var unseen: Bool { window.map { !$0.isVisible || $0.isMiniaturized } ?? true }
+    #else
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        measure()
+    }
+
+    /// Pixels of the screen in a point.
+    var density: CGFloat { window?.windowScene?.screen.nativeScale ?? traitCollection.displayScale }
+    private var pixels: CGSize { CGSize(width: bounds.width * density, height: bounds.height * density) }
+    private var unseen: Bool { window == nil }
+    #endif
 
     private func measure() {
         visit.size = P2(Float(bounds.width), Float(bounds.height))
@@ -102,7 +124,8 @@ final class Stage: MTKView, MTKViewDelegate {
         var outputs = [drawable.texture]
         let shot = movie?.width == drawable.texture.width && movie?.height == drawable.texture.height ? movie?.frame() : nil
         if let shot { outputs.append(shot.2) }
-        let command = renderer.draw(scene, time: visit.time, captions: visit.captions, look: look, into: outputs)
+        if renderer.ready(look.style) { drawn = look }
+        let command = renderer.draw(scene, time: visit.time, captions: visit.captions, look: drawn, into: outputs)
         let stamp = CMTime(seconds: now - movieStart, preferredTimescale: 6000)
         let recorder = movie
         command.addCompletedHandler { [inFlight] done in
@@ -139,6 +162,7 @@ final class Stage: MTKView, MTKViewDelegate {
         }
     }
 
+    #if os(macOS)
     // MARK: Input
 
     override var acceptsFirstResponder: Bool { true }
@@ -200,4 +224,5 @@ final class Stage: MTKView, MTKViewDelegate {
         let p = spot(event)
         visit.zoom(factor, p.x, p.y)
     }
+    #endif
 }

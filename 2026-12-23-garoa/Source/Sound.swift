@@ -53,15 +53,14 @@ final class Sound {
         decks.forEach(drop)
         decks = []
         self.style = nil
-        do {
-            try engine.start()
-            play(style)
-        } catch { fputs("\(error)\n", stderr) }
+        play(style)
+        do { try engine.start() } catch { fputs("\(error)\n", stderr) }
     }
 
     func pause(_ paused: Bool) {
         if paused { return engine.pause() }
-        try? engine.start()
+        // A telephone call may still hold the speaker, and players need an engine that runs.
+        guard (try? engine.start()) != nil else { return }
         decks.flatMap(\.players).forEach { $0.play() }
     }
 

@@ -113,6 +113,8 @@ final class Renderer {
     /// How many cities stay built once they are out of sight, and the order they were last seen in.
     var room = Int.max
     private var recent = [0]
+    /// The city under construction for `ready`.
+    private var building: Int?
     /// For live views. What lies beyond the screen stays rough, and bounced light takes four pictures to go round.
     var thrifty = false
     private var moving: [MTLBuffer] = []
@@ -221,6 +223,26 @@ final class Renderer {
         worlds[i] = made
         return made
     }
+
+    #if !os(WASI)
+    /// Whether the city of a style is built. If not, it starts to be, away from the main thread.
+    func ready(_ style: Int?) -> Bool {
+        let i = style ?? 0
+        if worlds[i] != nil { return true }
+        if building != nil { return false }
+        building = i
+        let gpu = device
+        DispatchQueue.global(qos: .userInitiated).async {
+            let made = World(Cartridge.all[i].kit.init(), gpu)
+            DispatchQueue.main.async { [self] in
+                (worlds[i], building) = (made, nil)
+                // It is the first to go if nobody wants it any more.
+                if !recent.contains(i) { recent.insert(i, at: 0) }
+            }
+        }
+        return false
+    }
+    #endif
 
     /// Builds the cities of all styles at once.
     func prepare() {

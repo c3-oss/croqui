@@ -438,6 +438,79 @@ let nearest = looks.keys.map { name in looks.keys.filter { $0 != name }.map { ap
 expect(nearest > 0.3, String(format: "the controls of any two styles differ in %.0f%% of their pixels or more", nearest * 100))
 expect(Place.all.allSatisfy { place in Cartridge.all.indices.allSatisfy { Hud.sign(place.name, place.note, style: $0).width < 330 } }, "the signs of every style fit a vertical frame")
 
+// Fingers over an upright phone, whose controls start below the camera.
+do {
+    let visit = Visit(touring: false, look: Look(tube: 1), sound: nil)
+    let board = Board(visit), fingers = Fingers(visit, board)
+    visit.size = P2(390, 844)
+    (fingers.corner, fingers.scale) = (P2(0, 47), 4.0 / 3)
+    board.fit(1170, 2532 - 141 - 102, unit: 4)
+    var clock = 0.0
+    func pass(_ seconds: Double) {
+        for _ in 0..<Int(seconds * 60) { _ = visit.advance(1.0 / 60) }
+        clock += seconds
+        _ = board.refresh(clock)
+    }
+    func spot(_ find: (Command) -> Bool) -> P2 {
+        let box = board.panels.flatMap(\.areas).first { find($0.command) }!.box
+        return fingers.corner + P2(Float(box.x) + Float(box.w) / 2, Float(box.y) + Float(box.h) / 2) * fingers.scale
+    }
+    func tap(_ p: P2) {
+        fingers.began(1, p)
+        fingers.ended(1, p, clock)
+        pass(0.1)
+    }
+    let middle = P2(195, 422)
+    pass(0.1)
+    fingers.began(1, spot { $0 == .press(0) })
+    fingers.moved(1, P2(5, 60))
+    fingers.ended(1, P2(5, 60), clock)
+    expect(visit.lobby != nil, "a finger that slides off a line of the menu leaves it alone")
+    tap(spot { $0 == .press(0) })
+    expect(visit.lobby == nil, "a tap on a line of the menu presses it")
+    pass(4)
+    let start = visit.status.camera
+    fingers.began(1, middle)
+    for i in 1...10 { fingers.moved(1, middle + P2(Float(i) * 8, 0)) }
+    pass(1)
+    fingers.ended(1, middle + P2(80, 0), clock)
+    pass(1)
+    let moved = visit.status.camera
+    let shift = P2(moved.x - start.x, moved.z - start.z), wide = 2 * start.half(390.0 / 844).x
+    expect(abs(simd_length(shift) / (wide * 80 / 390) - 1) < 0.03, "the city follows a finger point by point")
+    fingers.began(1, middle - P2(40, 0))
+    fingers.began(2, middle + P2(40, 0))
+    for i in 1...10 {
+        fingers.moved(1, middle - P2(40 + Float(i) * 4, 0))
+        fingers.moved(2, middle + P2(40 + Float(i) * 4, 0))
+    }
+    fingers.began(3, middle + P2(0, 200))
+    fingers.ended(3, middle + P2(0, 200), clock)
+    fingers.ended(2, middle + P2(80, 0), clock)
+    fingers.ended(1, middle - P2(80, 0), clock)
+    pass(2)
+    expect(abs(visit.status.camera.zoom / moved.zoom - 0.5) < 0.01, "two fingers twice as far apart show the city twice as large")
+    let near = visit.status.camera.zoom
+    tap(middle)
+    pass(1)
+    expect(abs(visit.status.camera.zoom / near - 1) < 0.01, "one tap on the city leaves the view alone")
+    tap(middle)
+    tap(middle)
+    pass(2)
+    expect(abs(visit.status.camera.zoom / near - 0.6) < 0.01, "two taps come closer")
+    tap(spot { $0 == .style(4) })
+    expect(visit.look.style == 4 && board.hovered == nil, "a tap on a slot changes the style")
+    let slot = spot { $0 == .style(6) }
+    fingers.began(1, slot)
+    fingers.ended(1, slot, clock, broken: true)
+    expect(visit.look.style == 4, "a touch the system takes away presses nothing")
+    let map = board.panels.first { $0.name == "map" }!.box
+    tap(fingers.corner + P2(Float(map.x + map.w / 2), Float(map.y + map.h / 3)) * fingers.scale)
+    pass(2)
+    let there = Hud.spot(map.x + map.w / 2, map.y + map.h / 3, visit.status, width: 292, height: 572)!
+    expect(hypotf(visit.status.camera.x - there.x, visit.status.camera.z - there.z) < 12, "a tap on the small map flies there")
+}
+
 let stage = try Stage(gpu, resources, NSRect(x: 0, y: 0, width: 960, height: 540), touring: false, look: Look(tube: 1), sound: nil)
 var kept: [String: Any] = [:]
 stage.keep = { kept[$0] = $1 }

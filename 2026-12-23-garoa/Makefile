@@ -22,14 +22,20 @@ WEB_URL = https://download.swift.org/swift-$(WEB_SWIFT)-release/wasm-sdk/swift-$
 WEBC ?= docker run --rm -u $(shell id -u):$(shell id -g) -e HOME=/tmp -v "$(CURDIR)":/src -w /src swift:$(WEB_SWIFT)-noble web/build.sh
 SITE = .build/site
 
-.PHONY: app run check movie teaser cues site serve check-web
+# The iPhone edition is signed by the team of this Mac's development certificate and goes to the iPhone on its cable.
+TEAM ?= $(shell security find-certificate -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject -nameopt multiline 2>/dev/null | awk '/organizationalUnitName/ {print $$3}')
+PHONE ?= $(shell xcrun xcdevice list 2>/dev/null | python3 -c 'import json, sys; print(next((d["identifier"] for d in json.load(sys.stdin) if d["platform"].endswith("iphoneos") and d["available"]), ""))')
+IOS = .build/ios
+XCODE = xcodebuild -quiet -project ios/garoa.xcodeproj -scheme garoa -derivedDataPath $(IOS)/build
+
+.PHONY: app run check movie teaser cues site serve check-web ios-files phone
 app: $(CONTENTS)/_CodeSignature/CodeResources
 
 .build/garoa: $(SWIFT)
 	mkdir -p .build
 	$(SWIFTC) $(SWIFT) -o $@
 
-.build/checks: $(filter-out Source/main.swift,$(SWIFT)) Tests/main.swift
+.build/checks: $(filter-out Source/main.swift,$(SWIFT)) ios/Source/Fingers.swift Tests/main.swift
 	mkdir -p .build
 	$(SWIFTC) $^ -o $@
 
@@ -120,3 +126,15 @@ WEB_STILLS = $(addprefix .build/web/stills/,$(addsuffix .png,maquete garoa masmo
 # Plays the site in a Chrome without a window and compares it with the app.
 check-web: site $(WEB_STILLS)
 	node web/Tests/main.mjs $(SITE) .build/web/stills
+
+# What the Xcode project takes from the build: the loops and the icon.
+ios-files: .build/sound/done .build/icon.png
+	mkdir -p $(IOS)/Sound
+	cp .build/sound/*.m4a $(IOS)/Sound/
+	cp -R ios/Assets.xcassets $(IOS)/
+	cp .build/icon.png $(IOS)/Assets.xcassets/AppIcon.appiconset/icon.png
+
+phone: ios-files
+	@test -n "$(PHONE)" || { echo "Connect an unlocked iPhone with Developer Mode on."; exit 1; }
+	@$(XCODE) -destination "id=$(PHONE)" -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM=$(TEAM) build
+	@xcrun devicectl device install app --device $(PHONE) $(IOS)/build/Build/Products/Release-iphoneos/garoa.app

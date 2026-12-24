@@ -238,7 +238,8 @@ final class Visit {
         if lobby == nil { say(style.map { Cartridge.all[$0].name + " · " + Cartridge.all[$0].note } ?? Cartridge.name(nil)) }
     }
 
-    private func say(_ text: String) { note = (text, time + 1.8) }
+    /// Shows a few words for a moment.
+    func say(_ text: String) { note = (text, time + 1.8) }
 
     private func step(style by: Int) {
         let n = Cartridge.all.count
