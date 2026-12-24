@@ -6,7 +6,7 @@ import Foundation
 public enum MTLPixelFormat: Int32 { case rgba8Unorm, rgba16Float, rg32Float, depth32Float, r16Float, bgra8Unorm }
 public enum MTLTextureType: Int32 { case type2D, type2DMultisample, type2DArray, type3D }
 public enum MTLStorageMode { case shared, `private`, memoryless }
-public enum MTLLoadAction { case dontCare, clear }
+public enum MTLLoadAction { case dontCare, clear, load }
 public enum MTLStoreAction { case dontCare, store, multisampleResolve }
 public enum MTLDepthResolve { case sample0 }
 public enum MTLBlendFactor { case one }
@@ -88,12 +88,13 @@ public final class MTLTexture {
 
 public final class MTLBuffer {
     let id: Int32
-    private let length: Int
     private let memory: UnsafeMutableRawPointer?
     private var stale = false
+    /// Bytes worth sending, from the first.
+    public var used: Int
 
     init(_ bytes: UnsafeRawPointer?, _ length: Int) {
-        self.length = length
+        used = length
         memory = bytes == nil ? .allocate(byteCount: length, alignment: 16) : nil
         id = gl_buffer(bytes, Int32(length))
     }
@@ -111,7 +112,7 @@ public final class MTLBuffer {
     /// Sends what was written since the last drawing.
     func flush() {
         guard stale else { return }
-        gl_fill(id, memory, Int32(length))
+        gl_fill(id, memory, Int32(used))
         stale = false
     }
 }
@@ -204,7 +205,7 @@ public final class MTLRenderCommandEncoder {
         let colors = pass.colorAttachments
         let attachments = colors.map { $0.texture?.id ?? 0 } + colors.map { $0.resolveTexture?.id ?? 0 } + [pass.depthAttachment.texture?.id ?? 0, pass.depthAttachment.resolveTexture?.id ?? 0]
         let clears = colors[0].loadAction == .clear || pass.depthAttachment.loadAction == .clear
-        gl_begin(attachments, clears ? 1 : 0, colors.flatMap { a in (0..<4).map { a.clearColor.values[$0] } })
+        gl_begin(attachments, clears ? 1 : colors[0].loadAction == .load ? 2 : 0, colors.flatMap { a in (0..<4).map { a.clearColor.values[$0] } })
     }
 
     public func endEncoding() { gl_end() }

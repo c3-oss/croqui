@@ -253,14 +253,14 @@ export function makeGL(canvas, shaders, memory) {
         const size = held.get(colors[0] ?? depth)
         pass.size = size
         gl.viewport(0, 0, size.w, size.h)
-        if (clears) {
+        if (clears === 1) {
             const values = new Float32Array(memory().buffer, clear, 16)
             colors.forEach((_, i) => gl.clearBufferfv(gl.COLOR, i, values, i * 4))
             if (depth) {
                 gl.depthMask(true)
                 gl.clearBufferfv(gl.DEPTH, 0, [1])
             }
-        } else gl.invalidateFramebuffer(gl.FRAMEBUFFER, pass.frame.all)
+        } else if (!clears) gl.invalidateFramebuffer(gl.FRAMEBUFFER, pass.frame.all)
     }
 
     function end() {

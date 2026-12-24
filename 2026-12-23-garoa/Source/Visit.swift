@@ -507,6 +507,8 @@ final class Visit {
 
 /// Keeps the smooth miniature at the pace of the screen by drawing it smaller.
 struct Pace {
+    /// Pixels of the largest picture.
+    var most: Float = 6_000_000
     private var scale: Float = 1
     private var start = 0.0
     private var samples = 0
@@ -531,9 +533,12 @@ struct Pace {
 
     mutating func reset() { (scale, vain) = (1, false) }
 
+    /// A phone is small to look at and warms up in the hand.
+    static let phone = Pace(most: 2_000_000)
+
     /// Pixels to draw for a view of this many. Pixel art is drawn small, so it always has some to spare.
     func size(_ width: Float, _ height: Float, smooth: Bool) -> (width: Int, height: Int) {
-        let factor = smooth ? min(scale, (6_000_000 / (width * height)).squareRoot()) : 1
+        let factor = smooth ? min(scale, (most / (width * height)).squareRoot()) : 1
         return (Int((width * factor / 2).rounded()) * 2, Int((height * factor / 2).rounded()) * 2)
     }
 }

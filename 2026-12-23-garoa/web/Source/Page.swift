@@ -9,7 +9,7 @@ final class Page {
     private let board: Board
     private let sound: Sound
     private var (width, height) = (0, 0)
-    private var pace = Pace()
+    private var pace: Pace
     private var canvas = MTLTexture.canvas(1, 1)
     private var previous = 0.0
     private var shown: [String: Panel] = [:]
@@ -21,14 +21,15 @@ final class Page {
     private var drawn: Look
     private var announced = false
 
-    init(_ renderer: Renderer, touring: Bool, look: Look, music: Float, ambience: Float) {
-        self.renderer = renderer
+    init(_ renderer: Renderer, _ pace: Pace, touring: Bool, look: Look, music: Float, ambience: Float) {
+        (self.renderer, self.pace) = (renderer, pace)
+        renderer.thrifty = true
         drawn = look
         sound = Sound(music: music, ambience: ambience)
         visit = Visit(touring: touring, look: look, sound: sound)
         board = Board(visit)
         visit.onStyle = { [unowned self] in
-            pace.reset()
+            self.pace.reset()
             stale = true
         }
         visit.toggleFull = { page_full() }
@@ -90,6 +91,7 @@ final class Page {
     /// Draws one chosen view, as `--still` does in the app.
     func still(_ scene: Scene, _ look: Look, at time: Double) {
         fit()
+        renderer.thrifty = false
         renderer.draw(scene, time: time, captions: scene.caption != nil, look: look, into: [canvas]).commit()
     }
 
@@ -145,6 +147,7 @@ enum Event: Int32 {
 
 nonisolated(unsafe) private var renderer: Renderer!
 nonisolated(unsafe) private var page: Page!
+nonisolated(unsafe) private var pace = Pace()
 private let scratch = UnsafeMutablePointer<UInt8>.allocate(capacity: 64)
 
 private func word(_ length: Int32) -> String { String(decoding: UnsafeBufferPointer(start: scratch, count: Int(length)), as: UTF8.self) }
@@ -158,6 +161,7 @@ func door_build(small: Int32, touch: Int32, full: Int32, record: Int32) {
     let constants = Style.allCases.map { "const int S_\($0) = \($0.rawValue);" } + ["const int S_count = \(Style.allCases.count);"]
     renderer = try! Renderer(MTLDevice(), MTLLibrary(constants: constants.joined(separator: "\n")), slots: 3, shadows: small > 0 ? 2048 : 4096)
     renderer.room = small > 0 ? 2 : 4
+    if small > 0 { pace = .phone }
     if touch > 0 { Control.suitFingers() }
     Control.all.removeAll { $0.command == .full && full == 0 || $0.command == .record && record == 0 }
 }
@@ -172,7 +176,7 @@ func door_warm(clock: Double) { renderer.traffic.warm(50, before: clock) }
 
 @_expose(wasm, "open") @_cdecl("garoa_open")
 func door_open(style: Int32, tube: Float, music: Float, ambience: Float, touring: Int32) {
-    page = Page(renderer, touring: touring > 0, look: Look(style: style < 0 ? nil : Int(style), tube: tube), music: music, ambience: ambience)
+    page = Page(renderer, pace, touring: touring > 0, look: Look(style: style < 0 ? nil : Int(style), tube: tube), music: music, ambience: ambience)
 }
 
 @_expose(wasm, "resize") @_cdecl("garoa_resize")

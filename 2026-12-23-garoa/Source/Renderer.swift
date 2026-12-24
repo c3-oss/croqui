@@ -6,7 +6,7 @@ struct Frame {
     var view, sunView: simd_float4x4
     var right, up, fwd: P4
     var sun, sunColor, sky, ground, fog: P4
-    var haze, size, clock, lit, look, post, caption, drift, screen, lap: P4
+    var haze, size, clock, lit, look, post, caption, drift, screen, lap, area, past, turn: P4
 }
 
 struct LightPool {
@@ -68,10 +68,18 @@ private struct Layer: Equatable {
     var yaw: Float
 }
 
-/// What a canvas holds.
-private struct Painted: Equatable {
+/// What a canvas holds, and the corners of the part of it that is finished.
+private struct Painted {
     var layer: Layer
     var anchor: P2
+    var area: P4
+    /// Which quarter of the bounced light was the last to be renewed.
+    var turn = 0
+
+    func shares(_ next: Painted) -> Bool { layer == next.layer && anchor == next.anchor }
+    func serves(_ next: Painted) -> Bool {
+        shares(next) && area.x <= next.area.x && area.y <= next.area.y && area.z >= next.area.z && area.w >= next.area.w
+    }
 }
 
 /// What a running view keeps from one picture to the next.
@@ -104,7 +112,9 @@ final class Renderer {
     private var worlds: [World?]
     /// How many cities stay built once they are out of sight, and the order they were last seen in.
     var room = Int.max
-    private var recent: [Int] = []
+    private var recent = [0]
+    /// For live views. What lies beyond the screen stays rough, and bounced light takes four pictures to go round.
+    var thrifty = false
     private var moving: [MTLBuffer] = []
     private var poolBuffers: [MTLBuffer] = []
     private var slot = 0
@@ -205,8 +215,8 @@ final class Renderer {
     func world(_ style: Int?) -> World {
         let i = style ?? 0
         if recent.last != i { recent = recent.filter { $0 != i } + [i] }
+        while recent.count > room { worlds[recent.removeFirst()] = nil }
         if let ready = worlds[i] { return ready }
-        if recent.count > room { worlds[recent.removeFirst()] = nil }
         let made = World(Cartridge.all[i].kit.init(), device)
         worlds[i] = made
         return made
@@ -287,6 +297,12 @@ final class Renderer {
         var half: P2
         var time: Double
         var layer: Layer?
+        /// Corners of the part of the canvas that shows, now and in the picture whose bounced light still holds.
+        var area = Shot.whole
+        var past: P4?
+        var turn = 0
+
+        static let whole = P4(-1, -1, 1e5, 1e5)
     }
 
     /// Encodes one frame into every output. All outputs share one size. Pictures that go on side by side need a view each.
@@ -348,23 +364,28 @@ final class Renderer {
             let canvas = view.canvases[i]!
             camera.yaw = layer.yaw
             let (cell, anchor, at) = (layer.grid.cell, layer.grid.anchor(camera), layer.grid.at(camera))
+            // Art pixel under the first output pixel, and output pixels per art pixel.
+            let stretch = cell * Float(height) / (2 * half.y)
+            let middle = P2(Float(size.x), Float(size.y)) / 2 + (at - anchor) * P2(1, -1)
+            let across = P2(Float(width), Float(height)) / stretch
+            let origin = middle - across / 2
+            spots.append(P4(stretch, origin.x, origin.y, 0))
+            // Whole blocks of eight, which some styles colour together.
+            var next = Painted(layer: layer, anchor: anchor, area: !thrifty ? Shot.whole : P4(lowHalf: ((origin - 3) / 8).rounded(.down) * 8, highHalf: ((origin + across + 3) / 8).rounded(.up) * 8))
             // The view that dissolves away keeps its last picture.
-            if i == 0 || view.painted[i] != Painted(layer: layer, anchor: anchor) {
+            if i == 0 || view.painted[i]?.serves(next) != true {
                 let ahead = P3(camera.forward.x, 0, camera.forward.z) / cosf(camera.pitch)
                 let shift = (anchor - at) * cell
                 let center = P3(camera.x, 0, camera.z) + camera.right * shift.x + ahead * (shift.y / sinf(camera.pitch))
                 air = Atmosphere(hour: scene.hour, garoa: scene.garoa)
                 cartridge.weather(&air)
                 let extent = P2(Float(size.x), Float(size.y)) * cell / 2
-                let made = paint(Shot(scene: scene, camera: camera, air: air, center: center, half: extent, time: time, layer: layer), canvas, command)
+                let last = thrifty && running ? view.painted[i].flatMap { $0.shares(next) ? $0 : nil } : nil
+                next.turn = ((last?.turn ?? 0) + 1) % 4
+                let made = paint(Shot(scene: scene, camera: camera, air: air, center: center, half: extent, time: time, layer: layer, area: next.area, past: last?.area, turn: next.turn), canvas, command)
                 frame = frame ?? made
-                view.painted[i] = Painted(layer: layer, anchor: anchor)
+                view.painted[i] = next
             }
-            // Art pixel under the first output pixel, and output pixels per art pixel.
-            let stretch = cell * Float(height) / (2 * half.y)
-            let middle = P2(Float(size.x), Float(size.y)) / 2 + (at - anchor) * P2(1, -1)
-            let origin = middle - P2(Float(width), Float(height)) / (2 * stretch)
-            spots.append(P4(stretch, origin.x, origin.y, 0))
         }
         var final = frame!
         let (plate, box, opacity) = captions ? pixelCaption(scene, style, width, height) : (noise, P4(0, 0, 1, 1), 0)
@@ -409,10 +430,10 @@ final class Renderer {
         return (plate, P4(Float(corner.x), Float(corner.y), Float(size.x), Float(size.y)) * Float(unit), named ? scene.title : scene.opacity)
     }
 
-    private func pass(_ command: MTLCommandBuffer, _ state: MTLRenderPipelineState, _ target: MTLTexture, _ frame: inout Frame, _ inputs: [MTLTexture], _ more: (MTLRenderCommandEncoder) -> Void = { _ in }) {
+    private func pass(_ command: MTLCommandBuffer, _ state: MTLRenderPipelineState, _ target: MTLTexture, _ frame: inout Frame, _ inputs: [MTLTexture], keep: Bool = false, _ more: (MTLRenderCommandEncoder) -> Void = { _ in }) {
         let spec = MTLRenderPassDescriptor()
         spec.colorAttachments[0].texture = target
-        spec.colorAttachments[0].loadAction = .dontCare
+        spec.colorAttachments[0].loadAction = keep ? .load : .dontCare
         spec.colorAttachments[0].storeAction = .store
         let e = command.makeRenderCommandEncoder(descriptor: spec)!
         e.setRenderPipelineState(state)
@@ -446,6 +467,19 @@ final class Renderer {
         anchor -= sunUp * (simd_dot(center, sunUp) - (simd_dot(center, sunUp) / texel).rounded() * texel)
         let sunView = Renderer.orthographic(anchor, sunRight, sunUp, -air.sun, reach, reach, Renderer.depthRange)
 
+        // Only what stands between the sun and the view can throw a shadow into it.
+        let ahead = P3(camera.forward.x, 0, camera.forward.z) / cosf(camera.pitch)
+        var (low, high) = (P2(repeating: 1e9), P2(repeating: -1e9))
+        for y in [world.floor, world.top] {
+            for corner in [P2(-1, -1), P2(1, -1), P2(-1, 1), P2(1, 1)] {
+                let p = center + camera.right * (corner.x * half.x) + ahead * ((corner.y * half.y - y * cosf(camera.pitch)) / sinf(camera.pitch)) + P3(0, y, 0)
+                let q = P2(simd_dot(p, sunRight), simd_dot(p, sunUp))
+                (low, high) = (pointwiseMin(low, q), pointwiseMax(high, q))
+            }
+        }
+        let (mid, wide) = ((low + high) / 2, (high - low) / 2 + 2 + 3 * texel)
+        let casting = Renderer.orthographic(sunRight * mid.x + sunUp * mid.y, sunRight, sunUp, -air.sun, wide.x, wide.y, Renderer.depthRange)
+
         let night = air.night
         let scale = Float(h) / (2 * half.y)
         var drift = P2(simd_dot(center, camera.right), simd_dot(center, camera.up)) * scale
@@ -462,7 +496,7 @@ final class Renderer {
             post: P4(mix(0.05, 0.13, air.night), 1, frameCount, 0), caption: P4(0, 0, 1, 1),
             drift: art ? P4(drift.x, -drift.y, drift.x, -drift.y) : P4(drift.x, -drift.y, 0, 0),
             screen: P4(Float(w), Float(h), 0, mix(0.7, 1.9, night)),
-            lap: P4(Float((time / Renderer.lap).truncatingRemainder(dividingBy: 1)), Float((time * 20).rounded(.down) / 20), camera.x, camera.z))
+            lap: P4(Float((time / Renderer.lap).truncatingRemainder(dividingBy: 1)), Float((time * 20).rounded(.down) / 20), camera.x, camera.z), area: shot.area, past: shot.past ?? .zero, turn: P4(shot.past == nil ? -1 : Float(shot.turn), 0, 0, 0))
 
         // Gather everything that moves, grouped by mesh. On a grid each one keeps its pixels while it moves.
         let seat = { (p: P3) in grid?.snapped(p, camera) ?? p }
@@ -503,19 +537,38 @@ final class Renderer {
             used += count
         }
 
-        func solids(_ e: MTLRenderCommandEncoder, _ matrix: simd_float4x4, _ cityState: MTLRenderPipelineState, _ propState: MTLRenderPipelineState) {
+        #if os(WASI)
+        // A page copies them to the GPU.
+        moving[slot].used = used * MemoryLayout<Instance>.stride
+        poolBuffers[slot].used = glowCount * MemoryLayout<LightPool>.stride
+        #endif
+
+        func solids(_ e: MTLRenderCommandEncoder, _ frames: [simd_float4x4], _ cityState: MTLRenderPipelineState, _ propState: MTLRenderPipelineState) {
             e.setVertexBytes(&frame, length: MemoryLayout<Frame>.stride, index: 1)
             e.setRenderPipelineState(cityState)
             e.setVertexBuffer(world.vertices, offset: 0, index: 0)
-            for tile in world.parts where visible(tile, matrix) {
+            for tile in world.parts where frames.allSatisfy({ visible(tile, $0) }) {
                 e.drawIndexedPrimitives(type: .triangle, indexCount: tile.count, indexType: .uint32, indexBuffer: world.indices, indexBufferOffset: tile.first * 4)
             }
             e.setRenderPipelineState(propState)
             for (prop, set) in world.planted {
                 guard let mesh = world.meshes[prop] else { continue }
                 e.setVertexBuffer(mesh.vertices, offset: 0, index: 0)
-                e.setVertexBuffer(set.buffer, offset: 0, index: 2)
-                e.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint32, indexBuffer: mesh.indices, indexBufferOffset: 0, instanceCount: set.count)
+                // Neighbours in the buffer go together.
+                var (first, count) = (0, 0)
+                func plant() {
+                    if count == 0 { return }
+                    e.setVertexBuffer(set.buffer, offset: first * MemoryLayout<Instance>.stride, index: 2)
+                    e.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint32, indexBuffer: mesh.indices, indexBufferOffset: 0, instanceCount: count)
+                }
+                for tile in set.parts where frames.allSatisfy({ visible(tile, $0) }) {
+                    if tile.first != first + count {
+                        plant()
+                        (first, count) = (tile.first, 0)
+                    }
+                    count += tile.count
+                }
+                plant()
             }
             for (prop, first, count) in batches {
                 guard let mesh = world.meshes[prop] else { continue }
@@ -534,7 +587,7 @@ final class Renderer {
         s.setDepthStencilState(writeDepth)
         s.setDepthClipMode(.clamp)
         s.setDepthBias(0, slopeScale: 1.6, clamp: 0.01)
-        solids(s, sunView, worldShadow, propShadow)
+        solids(s, [sunView, casting], worldShadow, propShadow)
         s.endEncoding()
 
         let main = MTLRenderPassDescriptor()
@@ -561,7 +614,7 @@ final class Renderer {
         for (i, t) in [shadowMap, world.heights, world.lamps, noise, world.sheet, world.shine].enumerated() { e.setFragmentTexture(t, index: i) }
         e.setFragmentBytes(world.covers, length: MemoryLayout<P4>.stride * world.covers.count, index: 4)
         if guise.ruin.x > 0 { e.setCullMode(.none) }
-        solids(e, view, art ? pixelWorld : ground, art ? pixelProps : props)
+        solids(e, [view], art ? pixelWorld : ground, art ? pixelProps : props)
         if glowCount > 0 {
             e.setRenderPipelineState(art ? pixelPools : pools)
             e.setDepthStencilState(readDepth)
@@ -571,8 +624,8 @@ final class Renderer {
         }
         e.endEncoding()
 
-        func step(_ state: MTLRenderPipelineState, _ target: MTLTexture, _ inputs: [MTLTexture]) {
-            pass(command, state, target, &frame, inputs) { if art { $0.setFragmentBytes(&guise, length: MemoryLayout<Guise>.stride, index: 3) } }
+        func step(_ state: MTLRenderPipelineState, _ target: MTLTexture, _ inputs: [MTLTexture], keep: Bool = false) {
+            pass(command, state, target, &frame, inputs, keep: keep) { if art { $0.setFragmentBytes(&guise, length: MemoryLayout<Guise>.stride, index: 3) } }
         }
         let c = canvas
         step(art ? pixelOcclusion : occlusion, c.occluded, [c.depth, c.normal])
@@ -581,15 +634,16 @@ final class Renderer {
             let blit = command.makeBlitCommandEncoder()!
             blit.generateMipmaps(for: c.color)
             blit.endEncoding()
-            step(bounce, c.bounced, [c.color, c.normal, c.depth])
+            step(bounce, c.bounced, [c.color, c.normal, c.depth], keep: shot.past != nil)
             step(pixelComposite, c.merged, [c.color, c.normal, c.depth, c.occluded, c.mirrored, c.bounced, c.albedo])
         } else {
             step(composite, c.merged, [c.color, c.normal, c.depth, c.occluded, c.mirrored])
         }
         for (i, target) in c.downs.enumerated() { step(down, target, [i == 0 ? c.merged : c.downs[i - 1]]) }
-        for i in stride(from: c.ups.count - 1, through: 0, by: -1) { step(up, c.ups[i], [i == c.ups.count - 1 ? c.downs[i + 1] : c.ups[i + 1], c.downs[i]]) }
+        // Pixel art has no use for the finest bloom, and only two colours need blocks.
+        for i in stride(from: c.ups.count - 1, through: art ? 1 : 0, by: -1) { step(up, c.ups[i], [i == c.ups.count - 1 ? c.downs[i + 1] : c.ups[i + 1], c.downs[i]]) }
         if let layer = shot.layer {
-            step(blocks, c.blocks, [c.merged])
+            if guise.display.w > 0 { step(blocks, c.blocks, [c.merged]) }
             step(reduce, c.picture, [c.merged, c.ups[1], cubes[layer.style], c.blocks, c.normal])
         }
         return frame

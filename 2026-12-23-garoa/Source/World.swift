@@ -9,12 +9,14 @@ final class World: @unchecked Sendable {
     let vertices, indices: MTLBuffer
     let parts: [Part]
     let meshes: [Prop: (vertices: MTLBuffer, indices: MTLBuffer, count: Int)]
-    /// Everything that repeats and stands still.
-    let planted: [(Prop, (buffer: MTLBuffer, count: Int))]
+    /// Everything that repeats and stands still, one square of the city after the other.
+    let planted: [(Prop, (buffer: MTLBuffer, parts: [Part]))]
     let heights, lamps, sheet, shine: MTLTexture
     /// Painted tile, repeat and share of original colour for every surface style.
     let covers: [P4]
     let triangles: Int
+    /// Between these heights stands everything a shadow can fall on.
+    let floor, top: Float
 
     init(_ kit: Kit, _ gpu: MTLDevice) {
         city = City(kit)
@@ -28,21 +30,45 @@ final class World: @unchecked Sendable {
         parts = grouped.parts
         var total = grouped.indices.count / 3
         var meshes: [Prop: (vertices: MTLBuffer, indices: MTLBuffer, count: Int)] = [:]
-        var planted: [(Prop, (buffer: MTLBuffer, count: Int))] = []
+        var planted: [(Prop, (buffer: MTLBuffer, parts: [Part]))] = []
         for prop in Prop.common + kit.extras {
             let mesh = kit.mesh(prop)
             if mesh.indices.isEmpty { continue }
             meshes[prop] = (buffer(mesh.vertices), buffer(mesh.indices), mesh.indices.count)
             guard prop != .signal, prop != .kite, let list = city.props[prop], !list.isEmpty else { continue }
-            planted.append((prop, (buffer(list), list.count)))
+            // Sprites and leaves reach a little past their models.
+            let radius = 1.5 * mesh.vertices.map { simd_length(P3($0.x, $0.y, $0.z)) }.max()!
+            let grouped = World.tiled(list, 60, radius)
+            planted.append((prop, (buffer(grouped.list), grouped.parts)))
             total += list.count * mesh.indices.count / 3
         }
         (self.meshes, self.planted, triangles) = (meshes, planted, total)
+        let tiles = parts + planted.flatMap(\.1.parts)
+        (floor, top) = (tiles.map(\.lo.y).min()!, tiles.map(\.hi.y).max()!)
         heights = Bake.heights(city, gpu)
         lamps = Bake.lamps(city, gpu)
         (sheet, shine) = Bake.tiles(kit.tiles, gpu)
         covers = Style.allCases.map { style in kit.covers[style].map { P4(Float($0.layer), $0.w, $0.h, $0.keep) } ?? P4(-1, 1, 1, 0) }
         city.b = Builder()
+    }
+
+    /// Sorts what is planted by squares of a size, so the ones out of sight can be skipped.
+    private static func tiled(_ list: [Instance], _ size: Float, _ radius: Float) -> (list: [Instance], parts: [Part]) {
+        var groups: [SIMD2<Int32>: [Instance]] = [:]
+        for one in list { groups[SIMD2<Int32>(Int32((one.place.x / size).rounded(.down)), Int32((one.place.z / size).rounded(.down))), default: []].append(one) }
+        var order: [Instance] = []
+        order.reserveCapacity(list.count)
+        var parts: [Part] = []
+        for (_, some) in groups.sorted(by: { $0.key.y == $1.key.y ? $0.key.x < $1.key.x : $0.key.y < $1.key.y }) {
+            var tile = Part(lo: P3(repeating: 1e9), hi: P3(repeating: -1e9), first: order.count, count: some.count)
+            for one in some {
+                let (p, r) = (P3(one.place.x, one.place.y, one.place.z), P3(repeating: radius * one.tint.w))
+                (tile.lo, tile.hi) = (simd_min(tile.lo, p - r), simd_max(tile.hi, p + r))
+            }
+            parts.append(tile)
+            order += some
+        }
+        return (order, parts)
     }
 }
 

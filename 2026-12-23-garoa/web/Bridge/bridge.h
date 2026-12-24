@@ -12,6 +12,7 @@ PAGE(gl_replace) void gl_replace(int texture, int level, int slice, int width, i
 PAGE(gl_mipmaps) void gl_mipmaps(int texture);
 PAGE(gl_drop) void gl_drop(int thing);
 PAGE(gl_pipeline) int gl_pipeline(const char *vertex, int vertexLength, const char *fragment, int fragmentLength, int art, int add, int screen);
+// Clears the attachments with 1, keeps them with 2, and with 0 it does neither.
 PAGE(gl_begin) void gl_begin(const int32_t *attachments, int clears, const float *colors);
 PAGE(gl_end) void gl_end(void);
 PAGE(gl_use) void gl_use(int pipeline);

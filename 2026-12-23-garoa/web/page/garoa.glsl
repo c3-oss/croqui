@@ -20,7 +20,7 @@ layout(std140) uniform Frame {
     mat4 view, sunView;
     vec4 right, up, fwd;
     vec4 sun, sunColor, sky, ground, fog;
-    vec4 haze, size, clock, lit, look, post, caption, drift, screen, lap;
+    vec4 haze, size, clock, lit, look, post, caption, drift, screen, lap, area, past, turn;
 } f;
 
 float ease(float a, float b, float x) { float t = saturate((x - a) / (b - a)); return t * t * (3. - 2. * t); }
@@ -42,6 +42,9 @@ float bayer(ivec2 p) {
     for (int b = 0; b < 3; b++) v |= ((q >> (2 - b)) & 1) << (2 * b + 1) | ((y >> (2 - b)) & 1) << (2 * b);
     return (float(v) + .5) / 64.;
 }
+
+/// Whether a pixel of the canvas is this far from the part that shows.
+bool beyond(vec2 p, vec4 area, float margin) { return any(lessThan(p, area.xy - margin)) || any(greaterThan(p, area.zw + margin)); }
 
 float depthAt(sampler2D map, vec2 uv) { return (textureLod(map, uv, 0.).r * 2. - 1.) * f.lit.w; }
 
@@ -558,6 +561,8 @@ uniform sampler2D depth, normals;
 out vec4 outColor;
 
 void main() {
+    outColor = vec4(0);
+    if (beyond(gl_FragCoord.xy, f.area, 6.)) return;
     float d = depthAt(depth, oUv);
     vec3 N = textureLod(normals, oUv, 0.).xyz * 2. - 1.;
     vec3 n = vec3(dot(N, f.right.xyz), dot(N, f.up.xyz), dot(N, f.fwd.xyz));
@@ -586,6 +591,7 @@ out vec4 outColor;
 
 void main() {
     outColor = vec4(0);
+    if (beyond(gl_FragCoord.xy, f.area, 6.)) return;
     vec4 g = textureLod(normals, oUv, 0.);
     if (g.a < .02) return;
     float d = depthAt(depth, oUv), jitter = hash2(gl_FragCoord.xy + f.drift.zw);
@@ -633,10 +639,13 @@ vec3 normalAt(vec2 uv) { return textureLod(normals, uv, 0.).xyz; }
 
 void main() {
     vec2 uv = oUv;
+    vec3 color = textureLod(scene, uv, 0.).rgb;
+    // Out there only the bloom looks at it.
+    outColor = vec4(color, 0);
+    if (beyond(gl_FragCoord.xy, f.area, 0.)) return;
     vec4 g = textureLod(normals, uv, 0.);
     vec3 N = g.xyz * 2. - 1.;
     float d = depthAt(depth, uv);
-    vec3 color = textureLod(scene, uv, 0.).rgb;
 
     float open = 0., total = 0.;
     vec2 ot = 1. / vec2(textureSize(occlusion, 0));
@@ -789,6 +798,11 @@ uniform sampler2D scene, normals, depth;
 out vec4 outColor;
 
 void main() {
+    outColor = vec4(0);
+    if (beyond(gl_FragCoord.xy * 2., f.area, 6.)) return;
+    // The canvas stands still over the city, so whole blocks take turns and the others keep their light.
+    ivec2 block = ivec2(gl_FragCoord.xy) / 16;
+    if (f.turn.x >= 0. && (block.x & 1) + (block.y & 1) * 2 != int(f.turn.x) && !beyond(gl_FragCoord.xy * 2., f.past, 6.)) discard;
     vec2 here = (floor(gl_FragCoord.xy) * 2. + .5) / f.size.xy;
     float d = depthAt(depth, here);
     vec3 N = normalize(textureLod(normals, here, 0.).xyz * 2. - 1.);
@@ -802,8 +816,11 @@ void main() {
         if (any(lessThan(uv, vec2(0))) || any(greaterThan(uv, vec2(1)))) continue;
         vec3 v = f.right.xyz * o.x + f.up.xyz * o.y + f.fwd.xyz * (depthAt(depth, uv) - d);
         float far = max(length(v), .001);
-        vec3 to = v / far, M = textureLod(normals, uv, 0.).xyz * 2. - 1.;
-        float seen = saturate(dot(N, to)) * saturate(dot(M, -to) * 1.2 + .1);
+        vec3 to = v / far;
+        float ahead = saturate(dot(N, to));
+        if (ahead <= 0.) continue;
+        vec3 M = textureLod(normals, uv, 0.).xyz * 2. - 1.;
+        float seen = ahead * saturate(dot(M, -to) * 1.2 + .1);
         if (seen <= 0.) continue;
         float area = 2. * PI * r * 2. * reach * k / float(count) / max(.3, abs(dot(M, f.fwd.xyz)));
         float spread = sqrt(area) / cell;
@@ -872,6 +889,8 @@ float hatched(ivec2 p, vec3 N) {
 
 void main() {
     vec2 px = gl_FragCoord.xy;
+    outColor = vec4(0);
+    if (beyond(px, f.area, 0.)) return;
     ivec2 at = ivec2(px);
     float t = f.lap.y, night = f.clock.z, garoa = f.clock.w;
     vec4 source = texelFetch(scene, at, 0);

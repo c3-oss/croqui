@@ -21,6 +21,9 @@ struct Frame {
     float4 drift;    // rain anchor, noise anchor
     float4 screen;   // output size, tube, bounced light
     float4 lap;      // position in the tour's loop, rain clock, ground point in view
+    float4 area;     // corners of the part of the canvas that shows
+    float4 past;     // the same in the picture before
+    float4 turn;     // which blocks renew their bounced light, or -1 for all
 };
 
 /// Settings of a pixel-art style, documented in Cartridge.swift.
@@ -504,9 +507,13 @@ vertex Screen screenVS(uint id [[vertex_id]]) {
     return o;
 }
 
+/// Whether a pixel of the canvas is this far from the part that shows.
+static bool beyond(float2 p, float4 area, float margin) { return any(p < area.xy - margin) || any(p > area.zw + margin); }
+
 static float depthAt(depth2d<float> map, float2 uv, constant Frame &f) { return (map.sample(pointClamp, uv) * 2 - 1) * f.lit.w; }
 
 fragment float4 occlusionFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]], depth2d<float> depth [[texture(0)]], texture2d<float> normals [[texture(1)]]) {
+    if (beyond(in.position.xy, f.area, 6)) return 0;
     float d = depthAt(depth, in.uv, f);
     float3 N = normals.sample(pointClamp, in.uv).xyz * 2 - 1;
     float3 n(dot(N, f.right.xyz), dot(N, f.up.xyz), dot(N, f.fwd.xyz));
@@ -529,6 +536,7 @@ fragment float4 occlusionFS(Screen in [[stage_in]], constant Frame &f [[buffer(1
 /// Screen-space reflections for water and wet ground, premultiplied by coverage.
 fragment float4 mirrorFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]], texture2d<float> scene [[texture(0)]],
                          texture2d<float> normals [[texture(1)]], depth2d<float> depth [[texture(2)]]) {
+    if (beyond(in.position.xy, f.area, 6)) return 0;
     float4 g = normals.sample(pointClamp, in.uv);
     if (g.a < .02) return 0;
     float d = depthAt(depth, in.uv, f), jitter = hash2(in.position.xy + f.drift.zw);
@@ -563,10 +571,12 @@ fragment float4 compositeFS(Screen in [[stage_in]], constant Frame &f [[buffer(1
                             texture2d<float> bounce [[texture(5), function_constant(art)]], texture2d<float> albedo [[texture(6), function_constant(art)]],
                             constant Guise &guise [[buffer(3), function_constant(art)]]) {
     float2 uv = in.uv;
+    float3 color = scene.sample(pointClamp, uv).rgb;
+    // Out there only the bloom looks at it.
+    if (beyond(in.position.xy, f.area, 0)) return float4(color, 0);
     float4 g = normals.sample(pointClamp, uv);
     float3 N = g.xyz * 2 - 1;
     float d = depthAt(depth, uv, f);
-    float3 color = scene.sample(pointClamp, uv).rgb;
 
     float open = 0, total = 0;
     float2 ot = 1 / float2(occlusion.get_width(), occlusion.get_height());
@@ -716,6 +726,13 @@ static float hatched(int2 p, float3 N, constant Frame &f) {
 /// Light that windows, signs and sunlit walls throw on the surfaces around them, for one in four pixels.
 fragment float4 bounceFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]], texture2d<float> scene [[texture(0)]],
                          texture2d<float> normals [[texture(1)]], depth2d<float> depth [[texture(2)]]) {
+    if (beyond(in.position.xy * 2, f.area, 6)) return 0;
+    // The canvas stands still over the city, so whole blocks take turns and the others keep their light.
+    int2 block = int2(in.position.xy) / 16;
+    if (f.turn.x >= 0 && (block.x & 1) + (block.y & 1) * 2 != int(f.turn.x) && !beyond(in.position.xy * 2, f.past, 6)) {
+        discard_fragment();
+        return 0;
+    }
     const float2 here = (floor(in.position.xy) * 2 + .5) / f.size.xy;
     float d = depthAt(depth, here, f);
     float3 N = normalize(normals.sample(pointClamp, here).xyz * 2 - 1);
@@ -729,8 +746,11 @@ fragment float4 bounceFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]]
         if (any(uv < 0) || any(uv > 1)) continue;
         float3 v = f.right.xyz * o.x + f.up.xyz * o.y + f.fwd.xyz * (depthAt(depth, uv, f) - d);
         float far = max(length(v), .001);
-        float3 to = v / far, M = normals.sample(pointClamp, uv).xyz * 2 - 1;
-        float seen = saturate(dot(N, to)) * saturate(dot(M, -to) * 1.2 + .1);
+        float3 to = v / far;
+        float ahead = saturate(dot(N, to));
+        if (ahead <= 0) continue;
+        float3 M = normals.sample(pointClamp, uv).xyz * 2 - 1;
+        float seen = ahead * saturate(dot(M, -to) * 1.2 + .1);
         if (seen <= 0) continue;
         float area = 2 * M_PI_F * r * 2 * reach * k / count / max(.3, abs(dot(M, f.fwd.xyz)));
         float spread = sqrt(area) / cell;
@@ -769,6 +789,7 @@ fragment float4 blocksFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]]
 fragment float4 reduceFS(Screen in [[stage_in]], constant Frame &f [[buffer(1)]], constant Guise &guise [[buffer(3)]], texture2d<float> scene [[texture(0)]],
                          texture2d<float> bloom [[texture(1)]], texture3d<float> cube [[texture(2)]], texture2d<float> blocks [[texture(3)]], texture2d<float> normals [[texture(4)]]) {
     float2 px = in.position.xy;
+    if (beyond(px, f.area, 0)) return 0;
     float t = f.lap.y, night = f.clock.z, garoa = f.clock.w;
     float4 source = scene.read(uint2(px));
     float3 color = mix(source.rgb, bloom.sample(smoothClamp, in.uv).rgb, saturate(f.post.x * (.8 + garoa * .9) * guise.shade.z));

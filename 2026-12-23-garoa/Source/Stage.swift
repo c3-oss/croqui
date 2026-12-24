@@ -32,6 +32,7 @@ final class Stage: MTKView, MTKViewDelegate {
     init(_ gpu: MTLDevice, _ resources: URL, _ rect: CGRect, touring: Bool, look: Look, sound: Sound?) throws {
         renderer = try Renderer(gpu, resources)
         renderer.prepare()
+        renderer.thrifty = true
         visit = Visit(touring: touring, look: look, sound: sound)
         self.sound = sound
         super.init(frame: rect, device: gpu)
