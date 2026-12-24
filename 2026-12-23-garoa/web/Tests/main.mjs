@@ -4,6 +4,7 @@ import { browse, serve } from "./browser.mjs"
 
 const [site, stills] = process.argv.slice(2)
 const STYLES = ["maquete", "garoa", "masmorra", "parque", "metropole", "neon", "ermo", "hotel", "espectro", "portatil", "nanquim"]
+const CITIES = ["jundiai", "rio", "brasilia", "salvador"]
 const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000))
 let failed = 0
 const expect = (pass, claim) => {
@@ -44,7 +45,7 @@ async function visit(query, options, trouble = "") {
 
 // MARK: Pictures
 
-const views = STYLES.map((name, style) => ({ name, style }))
+const views = [...STYLES.map((name, style) => ({ name, style, city: "" })), ...CITIES.map((name) => ({ name, style: 1, city: name }))]
 const compare = async (page, name) => page.run(`(async () => {
     const read = async (src) => {
         const image = new Image()
@@ -66,7 +67,7 @@ const compare = async (page, name) => page.run(`(async () => {
 })()`)
 await Promise.all([0, 1, 2].map(async () => {
     for (let view; (view = views.shift()); ) {
-        const page = await visit(`?still=0&place=0&size=1280x720&style=${view.style}`)
+        const page = await visit(`?still=0&place=0&size=1280x720&style=${view.style}&city=${view.city}`)
         const { far, spread } = await compare(page, view.name).catch(() => ({ far: 1, spread: 0 }))
         expect(page.whole() && spread > 12 && far < 0.05, `${view.name} is drawn${stills ? ` as in the app, ${(far * 100).toFixed(1)}% of its pixels differ` : ""}`)
         await page.close()
@@ -81,12 +82,16 @@ expect("menu" in await shown() && !("bar" in await shown()), "the piece opens on
 await page.press("ArrowDown")
 await page.press("ArrowDown")
 await page.press("ArrowRight")
+await wait(2)
+expect((await page.kept("town")) === 2, "the menu changes the city and remembers it")
+await page.press("ArrowLeft")
+await page.press("ArrowDown")
+await page.press("ArrowRight")
 await wait(1.5)
 expect((await page.kept("style")) === 2, "the menu changes the style and remembers it")
 await page.press("Escape")
 expect("menu" in await shown(), "the opening menu stays until something is chosen")
-await page.press("ArrowUp")
-await page.press("ArrowUp")
+for (let i = 0; i < 3; i++) await page.press("ArrowUp")
 await page.press("Enter")
 await wait(0.3)
 const open = await shown()
@@ -104,7 +109,7 @@ expect(/^(url|image-set|-webkit-image-set)/.test(await page.run("document.getEle
 await page.press("t")
 expect((await page.kept("tube")) === 0, "T switches the tube off, also for the next visit")
 await page.press("t")
-for (const key of ["]", "g", "q", "e", "l", "l", "4", "m", "m", "n", "n", "h", "h", " "]) await page.press(key)
+for (const key of ["]", "c", "C", "g", "q", "e", "l", "l", "4", "m", "m", "n", "n", "h", "h", " "]) await page.press(key)
 await page.mouse("mousePressed", 600, 300)
 for (let x = 600; x > 400; x -= 20) await page.mouse("mouseMoved", x, 320)
 await page.mouse("mouseReleased", 400, 320)
@@ -133,7 +138,7 @@ for (const [name, width, height] of [["upright", 390, 844], ["lying", 844, 390]]
         await wait(0.4)
     }
     const { menu } = await phone.run("shown()")
-    await tap(menu.x + 40, menu.y + 14)
+    await tap(menu.x + 60, menu.y + 32)
     const now = await phone.run("shown()")
     expect("bar" in now && Object.values(now).every((r) => r.x >= -0.5 && r.y >= -0.5 && r.right <= width + 0.5 && r.bottom <= height + 0.5), `a phone held ${name} opens with a tap and shows every control`)
     await touch("touchStart", [width / 2 - 40, height / 2 - 30], [width / 2 + 40, height / 2 - 30])

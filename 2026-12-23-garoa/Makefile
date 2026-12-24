@@ -1,5 +1,5 @@
 SHELL = /bin/bash
-MAKEFLAGS += -j2
+MAKEFLAGS += -j3
 APP = garoa.app
 CONTENTS = $(APP)/Contents
 BIN = $(CONTENTS)/MacOS/garoa
@@ -22,20 +22,23 @@ WEB_URL = https://download.swift.org/swift-$(WEB_SWIFT)-release/wasm-sdk/swift-$
 WEBC ?= docker run --rm -u $(shell id -u):$(shell id -g) -e HOME=/tmp -v "$(CURDIR)":/src -w /src swift:$(WEB_SWIFT)-noble web/build.sh
 SITE = .build/site
 
+# The checks run side by side.
+CHECKS = cities pictures live controls sound movie
+
 # The iPhone edition is signed by the team of this Mac's development certificate and goes to the iPhone on its cable.
 TEAM ?= $(shell security find-certificate -c "Apple Development" -p 2>/dev/null | openssl x509 -noout -subject -nameopt multiline 2>/dev/null | awk '/organizationalUnitName/ {print $$3}')
 PHONE ?= $(shell xcrun xcdevice list 2>/dev/null | python3 -c 'import json, sys; print(next((d["identifier"] for d in json.load(sys.stdin) if d["platform"].endswith("iphoneos") and d["available"]), ""))')
 IOS = .build/ios
 XCODE = xcodebuild -quiet -project ios/garoa.xcodeproj -scheme garoa -derivedDataPath $(IOS)/build
 
-.PHONY: app run check movie teaser cues site serve check-web ios-files phone
+.PHONY: app run check $(addprefix check-,$(CHECKS)) movie teaser cues site serve check-web ios-files phone
 app: $(CONTENTS)/_CodeSignature/CodeResources
 
 .build/garoa: $(SWIFT)
 	mkdir -p .build
 	$(SWIFTC) $(SWIFT) -o $@
 
-.build/checks: $(filter-out Source/main.swift,$(SWIFT)) ios/Source/Fingers.swift Tests/main.swift
+.build/checks: $(filter-out Source/main.swift,$(SWIFT)) ios/Source/Fingers.swift $(wildcard Tests/*.swift)
 	mkdir -p .build
 	$(SWIFTC) $^ -o $@
 
@@ -83,8 +86,10 @@ $(CONTENTS)/_CodeSignature/CodeResources: $(BIN) $(CONTENTS)/Info.plist $(RES)/G
 run: app
 	open $(APP)
 
-check: app .build/checks
-	.build/checks $(RES)
+check: $(addprefix check-,$(CHECKS))
+
+$(addprefix check-,$(CHECKS)): check-%: app .build/checks
+	.build/checks $(RES) $*
 
 movie: app
 	$(BIN) --movie $(OUT) --size $(SIZE) --fps $(FPS) $(CLIP)
@@ -117,11 +122,15 @@ site: .build/web/garoa.wasm
 serve: site
 	python3 -m http.server -b 127.0.0.1 -d $(SITE) 8023
 
-WEB_STILLS = $(addprefix .build/web/stills/,$(addsuffix .png,maquete garoa masmorra parque metropole neon ermo hotel espectro portatil nanquim))
+# São Paulo in every style, and the other cities where each one starts.
+WEB_STYLES = maquete garoa masmorra parque metropole neon ermo hotel espectro portatil nanquim
+WEB_CITIES = jundiai rio brasilia salvador
+WEB_STILLS = $(patsubst %,.build/web/stills/%.png,$(WEB_STYLES) $(WEB_CITIES))
+VIEW = $(if $(filter $*,$(WEB_CITIES)),--city $* --style 1,--style $(if $(filter maquete,$*),0,$*))
 
 .build/web/stills/%.png: .build/garoa Source/Garoa.metal
 	mkdir -p $(@D)
-	$< --resources Source --still $@ --size 1280x720 --place MASP --style $(if $(filter maquete,$*),0,$*) --clean
+	$< --resources Source --still $@ --size 1280x720 $(VIEW) --clean
 
 # Plays the site in a Chrome without a window and compares it with the app.
 check-web: site $(WEB_STILLS)
