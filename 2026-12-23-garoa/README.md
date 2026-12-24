@@ -2,7 +2,7 @@
 
 > 23 December 2026 · São Paulo in isometric pixel art · 24 hours in a four-minute loop
 
-**[Play in the browser ↗][live]** · [Watch the teaser on YouTube ↗][video] · Mac app and video renderer for Apple Silicon
+**[Play in the browser ↗][live]** · [Watch the teaser on YouTube ↗][video] · Mac app and video renderer for Apple Silicon · iPhone app
 
 [![The title Garoa over ten slanted slices of São Paulo, each in its own style: MASP, a lane of lanterns, Ferris wheels, a stepped tower, a pink LED façade, Copan in ruins, hotel guests in open rooms, a yellow tower of blocks, Sesc Pompeia in four greens and the clock tower of Luz in ink.](art/cover.jpg)][video]
 
@@ -44,6 +44,12 @@ make run
 
 The build produces `garoa.app` and signs it locally. The menus, place names
 and controls are in Portuguese.
+
+`make phone` builds the piece for an iPhone with iOS 17 or later and installs
+it over the cable. It needs Xcode with the iOS SDK, an Apple Development
+certificate on the Mac, and an unlocked iPhone with
+[Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
+on.
 
 
 ## Play
@@ -143,7 +149,7 @@ commands below it is style 0.
 
 **Live.** Press **R** to record what you see, by hand or during the passeio.
 The file goes to your Movies folder as `garoa <date>.mp4`, at the resolution
-of the window. The video has the sound you hear. The controls, their ticks
+of the window. An iPhone keeps it in Photos. The video has the sound you hear. The controls, their ticks
 and the recording label stay out of it. In the browser the video is a
 download, MP4 or WebM according to what the browser can write.
 
@@ -224,7 +230,7 @@ the real city, and the tools for painting. Each of the other nine has a file
 of its own, such as [Nanquim.swift](Source/Nanquim.swift). To add a style,
 write a kit and list its cartridge in
 [Cartridge.swift](Source/Cartridge.swift). [World.swift](Source/World.swift)
-sends a finished city to the GPU. The app builds all ten when it opens, in
+sends a finished city to the GPU. The Mac app builds all ten when it opens, in
 about a second. A video builds the real city and the one it shows.
 
 The cartridge describes the picture. A style draws the lit city on a canvas
@@ -254,9 +260,9 @@ same engine feeds the speakers and the movies.
 [Menu.swift](Source/Menu.swift) lists what keys, clicks and menu can ask for.
 [Hud.swift](Source/Hud.swift) lays the controls out on a coarse pixel grid,
 [Skins.swift](Source/Skins.swift) draws the frames, letters, icons and clocks
-of each style, and [Desk.swift](Source/Desk.swift) puts them over the city
-and turns clicks into commands. [Stage.swift](Source/Stage.swift) carries
-them out.
+of each style, and [Panes.swift](Source/Panes.swift) puts them over the city.
+[Desk.swift](Source/Desk.swift) turns clicks into commands on the Mac.
+[Stage.swift](Source/Stage.swift) draws the live view and records it.
 
 [Teaser.swift](Source/Teaser.swift) is the script of the teaser: shots counted
 in beats, with their views, hours, signs and words.
@@ -265,19 +271,22 @@ one and lays them over each other in slanted slices.
 [Soundtrack.swift](Source/Soundtrack.swift) cuts the songs together at an even
 loudness, over the street sounds of the place on screen.
 
-The live view targets 60 frames per second. The smooth miniature adjusts its
-resolution to keep that pace.
+The live view targets 60 frames per second. It draws only the props in sight,
+finishes only the part of the canvas on screen, and renews the light that
+surfaces throw on each other a quarter at a time, over four frames. Stills
+and rendered videos compute everything in every frame. The smooth miniature
+adjusts its resolution to keep the pace.
 
 [Visit.swift](Source/Visit.swift) carries out the commands and moves the
 camera, and [Board.swift](Source/Board.swift) finds the control under the
-pointer. Both editions share them.
+pointer. All editions share them.
 
 
 ## In the browser
 
 The page runs the same Swift. The cities, the traffic, the passeio, the
 controls and the synthesizer compile to WebAssembly from the files in
-[Source](Source), so a change to a style reaches both editions.
+[Source](Source), so a change to a style reaches every edition.
 
 [Shims](web/Shims) holds small stand-ins for the parts of Foundation, simd,
 Core Graphics and Metal that those files import. The one for
@@ -293,7 +302,8 @@ four workers for the four loops of a style, about two seconds on an M1 Pro,
 and mixes them with Web Audio.
 
 A city is built when its style is first chosen and up to four stay in memory.
-A phone keeps two, makes one loop at a time and uses a smaller shadow map.
+A phone keeps two, makes one loop at a time, uses a smaller shadow map and
+draws the smooth miniature with up to two million pixels.
 
 `make site` gathers the page in `.build/site/`, about 9 MB, for any static
 server. The first time it downloads the Swift SDK for WebAssembly and checks
@@ -310,16 +320,36 @@ GitHub.
 | `?still=26,-122,84&hour=9&style=3&size=1280x720` | Draw one view without controls, like `--still` in the app |
 
 
+## On an iPhone
+
+The app compiles the same [Source](Source) and shaders as the Mac, with the
+music and street sounds made by the Mac build. [ios](ios) holds the Xcode
+project and what belongs to the phone. [App.swift](ios/Source/App.swift)
+opens the piece, follows calls and the lock screen, and saves recordings.
+[Handset.swift](ios/Source/Handset.swift) keeps the controls clear of the
+notch and the home bar, and [Fingers.swift](ios/Source/Fingers.swift) reads
+the touches.
+
+The silent switch mutes the piece. A recording holds the orientation it
+started in. Three cities stay in memory, and a new one is built in the
+background while the previous style stays on screen. The shadow map and the
+limit of the smooth miniature are those of a phone in the browser.
+
+`make phone` signs with the team of the Apple Development certificate and
+takes the first iPhone available. `TEAM` and `PHONE` choose others.
+
+
 ## Build and verify
 
 | Command | Result |
 | --- | --- |
 | `make app` | Build and sign `garoa.app` |
 | `make run` | Build and open the interactive piece |
-| `make check` | Test the plan, the ten cities, camera path, loop, traffic, menu, controls, clicks, sound, rendered frames, the teaser and two short movies |
+| `make check` | Test the plan, the ten cities, camera path, loop, traffic, menu, controls, clicks, touches, sound, rendered frames, live views, the teaser and two short movies |
 | `make movie` | Render the passeio to `garoa.mp4` |
 | `make teaser` | Render the teaser to `garoa-teaser.mp4` |
 | `make cues` | List the stops and their start times |
+| `make phone` | Build the iPhone edition in `.build/ios/` and install it |
 | `make site` | Build the browser edition in `.build/site/` |
 | `make serve` | Build it and serve it at `http://127.0.0.1:8023` |
 | `make check-web` | Play the browser edition in Chrome without a window, with keys, mouse and fingers, and compare all styles with the app |
