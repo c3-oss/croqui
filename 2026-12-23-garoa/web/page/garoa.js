@@ -6,7 +6,8 @@ import { makeLobby } from "./lobby.js"
 const STYLES = ["maquete", "garoa", "masmorra", "parque", "metropole", "neon", "ermo", "hotel", "espectro", "portatil", "nanquim"]
 // The order is the one of `Event` in Source/Page.swift.
 const [TAKES, HOVER, LEAVE, PRESS, SLIDE, LIFT, HOLD, GRAB, DRAG, SWIVEL, RELEASE, APPROACH, SCROLL, ZOOM, FORGET, STARTED, RECORDING] = Array(17).keys()
-const REACH = 14
+/// How far from a control a finger may land, in points.
+const REACH = 8
 
 const root = document.getElementById("garoa")
 const canvas = document.getElementById("city")
@@ -415,9 +416,7 @@ function fit() {
     const [width, height] = size
     size = null
     density = width / innerWidth
-    const wide = (n) => width / n >= 250
-    unit = touch ? Math.max(1, Math.round(1.5 * density)) : city.unit(width, height)
-    while (touch && unit > 1 && !wide(unit)) unit--
+    unit = city.unit(width, height, density)
     city.resize(width, height, innerWidth, innerHeight, unit)
     panels.forEach(place)
 }

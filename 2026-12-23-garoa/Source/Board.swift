@@ -7,6 +7,8 @@ final class Board {
     private let visit: Visit
     private(set) var panels: [Panel] = []
     private(set) var hovered: Int?
+    /// What the finger on a button would ask for.
+    private var held: Command?
     private var (width, height, unit) = (0, 0, 1)
     private var shown: Status?
     private var drawn = 0.0
@@ -18,8 +20,9 @@ final class Board {
     /// How far from a control a finger may land and still press it.
     var slack = 0
 
-    /// Screen pixels at the bottom that the bar covers.
+    /// Screen pixels that the bar covers at the bottom, and the group of buttons at the left.
     var foot: Int { (panels.first { $0.name == "bar" }?.image.height ?? 0) * unit }
+    var side: Int { (panels.first { $0.name == "left" }?.image.width ?? 0) * unit }
 
     /// Fits the controls to a view of so many screen pixels, `unit` of them for each pixel of the interface.
     func fit(_ width: Int, _ height: Int, unit: Int) {
@@ -30,7 +33,7 @@ final class Board {
     /// Draws again what changed since the last time. Returns false if everything is still in place.
     func refresh(_ now: Double) -> Bool {
         var status = visit.status
-        status.hovered = visit.lobby == nil ? hovered : nil
+        (status.hovered, status.held) = visit.lobby == nil ? (hovered, held) : (nil, nil)
         guard status != shown else { return false }
         // The clock and the map follow the view twelve times a second, the rest at once.
         if var last = shown {
@@ -38,7 +41,7 @@ final class Board {
             if last == status && now - drawn < 1.0 / 12 { return false }
         }
         (shown, drawn) = (status, now)
-        panels = Hud.panels(status, width: width, height: height).filter { !visit.bare || status.menu != nil || !["bar", "map"].contains($0.name) }
+        panels = Hud.panels(status, width: width, height: height).filter { !visit.bare || status.menu != nil || !["bar", "left", "right", "map"].contains($0.name) }
         return true
     }
 
@@ -65,15 +68,17 @@ final class Board {
     func takes(_ x: Int, _ y: Int) -> Bool { visit.lobby != nil || command(x, y) != nil }
 
     func hover(_ x: Int, _ y: Int) {
-        hovered = nil
-        switch command(x, y) {
+        leave()
+        let command = command(x, y)
+        if Control.fingers { held = command }
+        switch command {
         case .style(let i): hovered = i
         case .press(let line), .change(let line, _), .point(let line): visit.perform(.point(line))
         default: break
         }
     }
 
-    func leave() { hovered = nil }
+    func leave() { (hovered, held) = (nil, nil) }
 
     func press(_ x: Int, _ y: Int) {
         guard let command = command(x, y) else { return }

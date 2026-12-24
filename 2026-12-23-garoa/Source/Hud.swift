@@ -15,10 +15,12 @@ struct Panel {
 /// Lays out the controls and draws them in the manner of the current style.
 enum Hud {
     nonisolated(unsafe) private static var made: [String: (key: String, panel: Panel)] = [:]
-    private static let (slot, row, gap) = (Box(0, 0, 16, 21), 11, 9)
+    static let slot = Box(0, 0, 16, 21)
+    private static let (row, gap) = (11, 9)
 
-    /// Screen pixels for each interface pixel in a window of this size.
-    static func unit(_ width: Int, _ height: Int) -> Int {
+    /// Screen pixels for each interface pixel in a window of this size, which has `density` of them in a point.
+    static func unit(_ width: Int, _ height: Int, density: Float = 1) -> Int {
+        if Control.fingers { return Pad.unit(width, height, density: density) }
         var unit = max(2, Int((Float(min(height, width)) / 480).rounded()))
         while unit > 1 && width / unit < 350 { unit -= 1 }
         return unit
@@ -40,10 +42,11 @@ enum Hud {
             let place = Opening(face, menu, width, height)
             add("title", size + " \(place.y)") { title(face, place) }
             add("menu", size + " \(menu)") { opening(face, menu, place) }
-            add("hints", size + " \(place.y)") { hints(face, place) }
+            if !Control.menu.isEmpty { add("hints", size + " \(place.y)") { hints(face, place) } }
         } else {
             let lit = Control.all.map { state($0, s) }
-            add("bar", size + " \(lit) \(s.style ?? -1) \(s.hovered ?? -1)") { bar(face, s, lit, width, height) }
+            let key = size + " \(lit) \(s.style ?? -1) \(s.hovered ?? -1)"
+            if Control.fingers { pads(face, s, lit, width, height).forEach { add($0.name, key + " \(s.held.map { "\($0)" } ?? "")", $0.draw) } } else { add("bar", key) { bar(face, s, lit, width, height) } }
             let frame = window(s)
             add("map", size + " \(s.town) \(frame) \(Chart.quarter(s.camera.yaw)) \(Int(s.hour * 6)) \(Int(s.garoa * 5))") { map(face, s, frame, width) }
             if let hovered = s.hovered {
@@ -58,7 +61,7 @@ enum Hud {
 
     // MARK: Bar
 
-    private enum State { case plain, on, off }
+    enum State { case plain, on, off }
 
     private static func state(_ control: Control, _ s: Status) -> State {
         switch control.command {
@@ -121,7 +124,7 @@ enum Hud {
     }
 
     /// The first of a pair of keys goes the other way.
-    private static func opposite(_ command: Command) -> Command {
+    static func opposite(_ command: Command) -> Command {
         switch command {
         case .turn(let by): .turn(-by)
         case .place(let by): .place(-by)
@@ -195,7 +198,9 @@ enum Hud {
         return Box(Int(middle.x.rounded()) - w / 2, Int(middle.y.rounded()) - h / 2, w, h)
     }
 
-    private static func corner(_ face: Face, _ width: Int) -> (x: Int, y: Int) { (width - Chart.width - face.edge * 2 - 6, 6) }
+    private static func corner(_ face: Face, _ width: Int) -> (x: Int, y: Int) { (width - Chart.width - face.edge * 2 - margin, margin) }
+    private static var margin: Int { Control.fingers ? 1 : 6 }
+    static func mapBottom(_ face: Face) -> Int { margin + Chart.height + 17 + face.edge * 2 }
 
     private static func map(_ face: Face, _ s: Status, _ frame: Box, _ width: Int) -> Panel {
         let e = face.edge
@@ -228,14 +233,25 @@ enum Hud {
 
     private static func note(_ face: Face, _ name: String, _ text: String, _ slot: Int?, _ width: Int, _ height: Int, low: Bool = false) -> Panel {
         let e = face.edge
-        let first = name.isEmpty ? 0 : face.loud.width(name) + 7
-        let c = Sheet(first + face.letters.width(text) + e * 2 + 6, 13 + e * 2)
+        let (first, second) = (name.isEmpty ? 0 : face.loud.width(name) + 7, face.letters.width(text))
+        // A narrow screen has the name over the words.
+        let folded = first > 0 && first + second + e * 2 + 6 > width - 8
+        let c = Sheet((folded ? max(first - 7, second) : first + second) + e * 2 + 6, (folded ? 23 : 13) + e * 2)
         face.panel(c, c.box)
         if first > 0 { face.word(c, name, e + 3, e + 3, face.strong, bold: true) }
-        face.word(c, text, e + 3 + first, e + 3)
+        face.word(c, text, e + 3 + (folded ? 0 : first), e + (folded ? 13 : 3))
+        let (middle, top) = perch(face, slot, width, height)
+        return Panel(name: "note", image: c.image, x: max(4, min(width - c.width - 4, middle - c.width / 2)), y: (low ? height - 5 : top - 3) - c.height, areas: [])
+    }
+
+    /// Where a note goes: the middle of a style or of the screen, and the top of the bar.
+    private static func perch(_ face: Face, _ slot: Int?, _ width: Int, _ height: Int) -> (Int, Int) {
+        if Control.fingers {
+            let pad = Pad(face, width, height)
+            return (slot.map { pad.bar.x + pad.slot($0).area.x + pad.slot($0).area.w / 2 } ?? width / 2, pad.bar.y)
+        }
         let shelf = Shelf(face, width, height)
-        let middle = slot.map { shelf.box.x + e + shelf.slots.x + $0 * (Hud.slot.w + 1) + Hud.slot.w / 2 } ?? width / 2
-        return Panel(name: "note", image: c.image, x: max(4, min(width - c.width - 4, middle - c.width / 2)), y: (low ? height - 5 : shelf.box.y - 3) - c.height, areas: [])
+        return (slot.map { shelf.box.x + face.edge + shelf.slots.x + $0 * (Hud.slot.w + 1) + Hud.slot.w / 2 } ?? width / 2, shelf.box.y)
     }
 
     private static func badge(_ face: Face, _ seconds: Int) -> Panel {
@@ -246,15 +262,15 @@ enum Hud {
         if seconds % 2 == 0 { c.text("●", e + 2, e + 2, .plain, face.alarm) }
         face.word(c, text, e + 11, e + 2, face.strong, bold: true)
         // Below the buttons of the window.
-        return Panel(name: "badge", image: c.image, x: 6, y: 32, areas: [(Box(6, 32, c.width, c.height), .record)])
+        let at = c.box.moved(margin, Control.fingers ? margin : 32)
+        return Panel(name: "badge", image: c.image, x: at.x, y: at.y, areas: [(at, .record)])
     }
 
     // MARK: Opening
 
     /// Where the title, the menu and its hints go.
     private struct Opening {
-        static let line = 13
-        let x, y, labels, values: Int
+        let x, y, line, labels, values: Int
         let title, menu, hints: Box
 
         init(_ face: Face, _ menu: Menu, _ width: Int, _ height: Int) {
@@ -263,7 +279,21 @@ enum Hud {
             let logo = Logo.shared
             let least = 8 + labels + values + 2 + face.edge * 2
             let w = least + max(4, min(12, width - 8 - least))
-            let h = menu.items.count * Opening.line + face.edge * 2 + max(0, face.head - face.edge + 3)
+            let frame = face.edge * 2 + max(0, face.head - face.edge + 3)
+            if Control.fingers {
+                // The name of the piece goes above the menu, or beside it on a wide screen.
+                let upright = width < height
+                line = min(22, (height - (upright ? logo.height + 6 : 4) - frame) / menu.items.count)
+                let h = menu.items.count * line + frame
+                y = upright ? (height - logo.height - 2 - h) / 2 : (height - h) / 2
+                x = upright ? (width - w) / 2 : width - w - max(4, (width - w - logo.width) / 3)
+                title = Box(upright ? (width - logo.width) / 2 : (x - logo.width) / 2, upright ? y : (height - logo.height) / 2, logo.width, logo.height)
+                self.menu = Box(x, upright ? title.bottom + 2 : y, w, h)
+                hints = Box(0, 0, 0, 0)
+                return
+            }
+            line = 13
+            let h = menu.items.count * line + frame
             let low = 10 + face.edge * 2
             let tall = logo.height + 2 + h + 4 + low
             y = max(4, (height - tall) / 2 - height / 40)
@@ -286,24 +316,26 @@ enum Hud {
         face.window(c, c.box)
         var areas: [(Box, Command)] = []
         for (i, item) in menu.items.enumerated() {
-            let line = Box(e, box.h - e - (menu.items.count - i) * Opening.line, box.w - e * 2, Opening.line)
+            let line = Box(e, box.h - e - (menu.items.count - i) * place.line, box.w - e * 2, place.line)
+            let y = line.y + (line.h - 7) / 2
             let chosen = i == menu.chosen
             let ink = face.line(c, line, chosen: chosen)
-            face.word(c, Menu.label(item), line.x + 8, line.y + 3, ink, bold: true)
+            face.word(c, Menu.label(item), line.x + 8, y, ink, bold: true)
             let (left, right) = (line.right - place.values, line.right - 2)
             if [.town, .style, .music, .ambience].contains(item) {
-                c.text("‹", left + 2, line.y + 3, .plain, chosen ? ink : face.faint)
-                c.text("›", right - 5, line.y + 3, .plain, chosen ? ink : face.faint)
-                areas.append((Box(left - 2, line.y, 12, line.h), .change(i, -1)))
-                areas.append((Box(right - 10, line.y, 12, line.h), .change(i, 1)))
+                c.text("‹", left + 2, y, .plain, chosen ? ink : face.faint)
+                c.text("›", right - 5, y, .plain, chosen ? ink : face.faint)
+                let reach = Control.fingers ? 26 : 12
+                areas.append((Box(left - 2, line.y, reach, line.h), .change(i, -1)))
+                areas.append((Box(right + 2 - reach, line.y, reach, line.h), .change(i, 1)))
                 let middle = (left + right) / 2
                 if item == .style || item == .town {
                     let name = item == .town ? Town.all[menu.town].name : Cartridge.all[menu.style].name
-                    face.word(c, name, middle - face.letters.width(name) / 2, line.y + 3, ink)
+                    face.word(c, name, middle - face.letters.width(name) / 2, y, ink)
                 } else {
                     let value = item == .music ? menu.music : menu.ambience
                     let start = middle - (Menu.steps * 5 - 1) / 2
-                    for k in 0..<Menu.steps { face.step(c, Box(start + k * 5, line.y + 3, 4, 7), full: k < value, chosen: chosen) }
+                    for k in 0..<Menu.steps { face.step(c, Box(start + k * 5, y, 4, 7), full: k < value, chosen: chosen) }
                 }
             }
             areas.append((line, .press(i)))

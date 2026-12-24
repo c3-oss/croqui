@@ -89,6 +89,7 @@ final class Page {
         for name in panels.keys where !names.contains(name) { text(name) { page_clear($0, $1) } }
         panels = Dictionary(uniqueKeysWithValues: board.panels.map { ($0.name, $0) })
         renderer.foot = board.foot * canvas.height / max(1, height)
+        renderer.side = board.side * canvas.width / max(1, width)
     }
 
     /// Draws one chosen view, as `--still` does in the app.
@@ -192,7 +193,7 @@ func door_resize(width: Int32, height: Int32, across: Float, down: Float, unit: 
 }
 
 @_expose(wasm, "unit") @_cdecl("garoa_unit")
-func door_unit(width: Int32, height: Int32) -> Int32 { Int32(Hud.unit(Int(width), Int(height))) }
+func door_unit(width: Int32, height: Int32, density: Float) -> Int32 { Int32(Hud.unit(Int(width), Int(height), density: density)) }
 
 @_expose(wasm, "frame") @_cdecl("garoa_frame")
 func door_frame(now: Double) { page.frame(now) }

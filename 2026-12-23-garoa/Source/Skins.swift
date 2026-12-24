@@ -822,7 +822,7 @@ final class OneBit: Face {
     override func cap(_ c: Sheet, _ b: Box, on: Bool) -> Int {
         // The colour belongs to the place on the screen, not to the key.
         let color = inks[(b.x / 40 + b.y / 11) % 4]
-        c.fill(Box(b.x, b.y, b.w, 9), on ? 0xFF0000 : color)
+        c.fill(Box(b.x, b.y, b.w, b.h - 1), on ? 0xFF0000 : color)
         return on ? 0xFFFFFF : 0x000000
     }
 
@@ -910,7 +910,7 @@ final class Pocket: Face {
     }
 
     override func line(_ c: Sheet, _ b: Box, chosen: Bool) -> Int {
-        if chosen { for k in 0..<4 { c.fill(b.x + k, b.y + 3 + k, 1, 7 - k * 2, greens[0]) } }
+        if chosen { for k in 0..<4 { c.fill(b.x + k, b.y + (b.h - 7) / 2 + k, 1, 7 - k * 2, greens[0]) } }
         return greens[0]
     }
 

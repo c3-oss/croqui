@@ -7,7 +7,7 @@ final class Fingers {
     private enum Mode { case idle, press, tap, grab, pinch }
 
     /// How far from a control a finger may land, in points.
-    private static let reach: Float = 14
+    private static let reach: Float = 8
     private let visit: Visit
     private let board: Board
     private var down: [(id: Int, at: P2, way: Float)] = []
@@ -18,6 +18,9 @@ final class Fingers {
     /// Where the controls begin, and the points in each of their pixels.
     var corner = P2.zero
     var scale: Float = 1 { didSet { board.slack = Int(Fingers.reach / scale) } }
+
+    /// Told when a control takes a finger.
+    var onPress: () -> Void = {}
 
     init(_ visit: Visit, _ board: Board) { (self.visit, self.board) = (visit, board) }
 
@@ -46,6 +49,7 @@ final class Fingers {
         if case .fly? = board.command(x, y) {
             mode = .press
             board.press(x, y)
+            onPress()
         } else if board.takes(x, y) {
             // A control is pressed when the finger leaves, so it can slide off one it did not mean.
             mode = .tap
@@ -91,7 +95,10 @@ final class Fingers {
         case .press: board.release()
         case .tap:
             let (x, y) = pixel(at)
-            if !broken { board.press(x, y) }
+            if !broken && board.takes(x, y) {
+                board.press(x, y)
+                onPress()
+            }
             board.leave()
             board.release()
         case .grab, .pinch: visit.release()

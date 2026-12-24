@@ -165,7 +165,8 @@ extension Hud {
     /// A picture of the city with the controls on it.
     static func over(_ city: CGImage, _ status: Status) -> CGImage {
         let (w, h) = (city.width, city.height)
-        let unit = unit(w, h)
+        // Fingers are for phones, which have three pixels in a point.
+        let unit = unit(w, h, density: 3)
         let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         context.interpolationQuality = .none
         context.draw(city, in: CGRect(x: 0, y: 0, width: w, height: h))
@@ -209,6 +210,7 @@ func still(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     if let error = command.error { throw error }
     var image = target.image
     if o.has("--controls") || o.has("--menu") {
+        if o.has("--fingers") { Control.suitFingers() }
         var status = Status(style: o.look.style, town: o.town, hour: scene.hour, garoa: scene.garoa, camera: scene.camera, aspect: Float(w) / Float(h))
         status.tube = o.look.tube > 0
         if o.has("--menu") { status.menu = Menu(paused: false, style: o.look.style ?? 0, town: o.town, music: 6, ambience: 6) }

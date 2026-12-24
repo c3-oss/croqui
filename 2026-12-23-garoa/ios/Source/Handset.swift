@@ -6,6 +6,7 @@ final class Handset: UIView {
     private let board: Board
     private let fingers: Fingers
     private let panes = Panes()
+    private let click = UIImpactFeedbackGenerator(style: .light)
     /// The part of the screen that no corner, camera or system bar covers.
     private let clear = UIView()
     /// Points in each pixel of the controls.
@@ -23,6 +24,7 @@ final class Handset: UIView {
         addSubview(stage)
         addSubview(clear)
         stage.onFrame = { [weak self] in self?.refresh() }
+        fingers.onPress = { [weak self] in self?.click.impactOccurred() }
     }
 
     required init?(coder: NSCoder) { fatalError() }
@@ -34,9 +36,7 @@ final class Handset: UIView {
         let density = stage.density
         let (w, h) = (Int(clear.bounds.width * density), Int(clear.bounds.height * density))
         guard w > 0, h > 0 else { return }
-        // Large enough for a finger, as long as the menu fits.
-        var unit = max(1, Int((1.5 * density).rounded()))
-        while unit > 1 && w / unit < 250 { unit -= 1 }
+        let unit = Hud.unit(w, h, density: Float(density))
         board.fit(w, h, unit: unit)
         scale = CGFloat(unit) / density
         fingers.corner = P2(Float(clear.frame.minX), Float(clear.frame.minY))
@@ -51,8 +51,9 @@ final class Handset: UIView {
 
     private func refresh() {
         guard bounds.height > 1 else { return }
-        let covered = CGFloat(board.foot) / stage.density + safeAreaInsets.bottom
-        stage.renderer.foot = Int(covered * stage.drawableSize.height / bounds.height)
+        let fine = stage.drawableSize.height / bounds.height
+        stage.renderer.foot = Int((CGFloat(board.foot) / stage.density + safeAreaInsets.bottom) * fine)
+        stage.renderer.side = board.side == 0 ? 0 : Int((CGFloat(board.side) / stage.density + safeAreaInsets.left) * fine)
         if board.refresh(CACurrentMediaTime()) { panes.show(board.panels, on: clear.layer, scale: scale) }
     }
 

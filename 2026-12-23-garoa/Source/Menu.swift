@@ -21,12 +21,24 @@ struct Control {
         Control(key: "esc", label: "menu", command: .menu),
     ]
 
-    /// Fingers move and zoom, so what only a keyboard can do leaves the bar and the hours get keys of their own.
+    /// Set where fingers press the controls. They get larger ones.
+    nonisolated(unsafe) private(set) static var fingers = false
+
+    /// Fingers move and zoom by themselves, so they need fewer controls. The ones pressed most often come first.
     static func suitFingers() {
-        all = all.filter { $0.command != nil && $0.command != .hide }
-        all.insert(Control(key: "← →", label: "hora", command: .nextHour(1)), at: 3)
-        menu = [Control(key: "toque", label: "escolher"), Control(key: "← →", label: "mudar")]
+        fingers = true
+        menu = []
+        all = [
+            Control(key: "Q E", label: "girar", command: .turn(1)), Control(key: "[ ]", label: "lugares", command: .place(1)), Control(key: "← →", label: "hora", command: .nextHour(1)),
+            Control(key: "espaço", label: "passeio", command: .tour), Control(key: "esc", label: "menu", command: .menu), Control(key: "C", label: "cidade", command: .nextTown(1)),
+            Control(key: "L", label: "placas", command: .signs), Control(key: "G", label: "garoa", command: .garoa), Control(key: "T", label: "tubo", command: .lens), Control(key: "M", label: "maquete", command: .smooth),
+            Control(key: "N", label: "som", command: .sound), Control(key: "R", label: "gravar", command: .record), Control(key: "F", label: "tela", command: .full),
+        ]
     }
+
+    var paired: Bool { key.contains(" ") }
+    /// What a button has room for.
+    var word: String { (command == .record ? "rec" : label).uppercased() }
 
     /// The ones that work while the menu is open.
     nonisolated(unsafe) static var menu = [Control(key: "↑ ↓", label: "escolher"), Control(key: "← →", label: "mudar"), Control(key: "enter", label: "confirmar")]
@@ -99,6 +111,8 @@ struct Status: Equatable {
     /// Words shown for a moment, and the style under the pointer.
     var note: String?
     var hovered: Int?
+    /// What the finger on a button would ask for.
+    var held: Command?
     /// While it is open, the other controls give way to it.
     var menu: Menu?
 }

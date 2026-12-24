@@ -143,8 +143,9 @@ final class Renderer {
 
     private var signs: [String: MTLTexture] = [:]
     private var signUnit: CGFloat = 0
-    /// Pixels that the controls cover at the bottom.
+    /// Pixels that the controls cover at the bottom, and at the left above it.
     var foot = 0
+    var side = 0
     private var frameCount: Float = 0
 
     /// `slots` is how many pictures of the city can wait for the GPU at once, `shadows` the side of the shadow map.
@@ -469,7 +470,7 @@ final class Renderer {
         guard let place = scene.caption, scene.opacity > 0.002 else { return (noise, P4(0, 0, 1, 1), 0) }
         let plate = sign(place, CGFloat((short * 0.0235).rounded()))
         let margin = short * 0.055
-        let x = margin - (1 - scene.opacity) * short * 0.02
+        let x = Float(side) + margin - (1 - scene.opacity) * short * 0.02
         return (plate, P4(x, h - max(margin * (w < h ? 3 : 1), Float(foot) + margin / 2) - Float(plate.height), Float(plate.width), Float(plate.height)), scene.opacity)
     }
 
@@ -479,10 +480,10 @@ final class Renderer {
         guard named || (scene.caption != nil && scene.opacity > 0.002) else { return (noise, P4(0, 0, 1, 1), 0) }
         let plate = named ? title(88, hard: true) : pixelSign(scene.caption!, style)
         let margin = 16
-        let unit = max(1, min(Int((Float(min(width, height)) / 300).rounded()), width / (plate.width + 2 * margin)))
+        let unit = max(1, min(Int((Float(min(width, height)) / 300).rounded()), (width - side) / (plate.width + 2 * margin)))
         let room = SIMD2(width / unit, height / unit)
         let size = SIMD2(plate.width, plate.height)
-        let corner = named ? (room &- size) / 2 : SIMD2(margin, room.y - max(margin * (width < height ? 3 : 1), foot / unit + 6) - size.y)
+        let corner = named ? (room &- size) / 2 : SIMD2(side / unit + margin, room.y - max(margin * (width < height ? 3 : 1), foot / unit + 6) - size.y)
         return (plate, P4(Float(corner.x), Float(corner.y), Float(size.x), Float(size.y)) * Float(unit), named ? scene.title : scene.opacity)
     }
 
