@@ -21,6 +21,13 @@ struct Control {
         Control(key: "esc", label: "menu", command: .menu),
     ]
 
+    /// Fingers move and zoom, so what only a keyboard can do leaves the bar and the hours get keys of their own.
+    static func suitFingers() {
+        all = all.filter { $0.command != nil && $0.command != .hide }
+        all.insert(Control(key: "← →", label: "hora", command: .nextHour(1)), at: 3)
+        menu = [Control(key: "toque", label: "escolher"), Control(key: "← →", label: "mudar")]
+    }
+
     /// The ones that work while the menu is open.
     nonisolated(unsafe) static var menu = [Control(key: "↑ ↓", label: "escolher"), Control(key: "← →", label: "mudar"), Control(key: "enter", label: "confirmar")]
 }

@@ -61,6 +61,12 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
             return NSApp.terminate(nil)
         }
         stage.keep = { kept.set($1, forKey: $0) }
+        stage.autoresizingMask = [.width, .height]
+        stage.films = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask)[0]
+        stage.saved = { NSWorkspace.shared.activateFileViewerSelecting([$0]) }
+        stage.failed = { NSAlert(error: $0).runModal() }
+        stage.visit.toggleFull = { [unowned self] in window.toggleFullScreen(nil) }
+        stage.visit.leave = { NSApp.terminate(nil) }
         desk = Desk(stage)
         window = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         window.title = "garoa"

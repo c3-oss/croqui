@@ -1,8 +1,7 @@
-import AppKit
 import AVFoundation
 import MetalKit
 
-/// The window onto a visit: draws it, records it and hands it keys and gestures.
+/// The window onto a visit: draws it and records it. On a Mac it also hands it keys and gestures.
 final class Stage: MTKView, MTKViewDelegate {
     let renderer: Renderer
     let visit: Visit
@@ -15,6 +14,10 @@ final class Stage: MTKView, MTKViewDelegate {
     private var pace = Pace()
     private let inFlight = DispatchSemaphore(value: 2)
     var onFrame: () -> Void = {}
+    /// Where recordings go, and who hears about them.
+    var films = FileManager.default.temporaryDirectory
+    var saved: (URL) -> Void = { _ in }
+    var failed: (Error) -> Void = { _ in }
     var keep: (String, Any) -> Void {
         get { visit.keep }
         set { visit.keep = newValue }
@@ -26,33 +29,28 @@ final class Stage: MTKView, MTKViewDelegate {
     var bare: Bool { visit.bare }
     var status: Status { visit.status }
 
-    init(_ gpu: MTLDevice, _ resources: URL, _ rect: NSRect, touring: Bool, look: Look, sound: Sound?) throws {
+    init(_ gpu: MTLDevice, _ resources: URL, _ rect: CGRect, touring: Bool, look: Look, sound: Sound?) throws {
         renderer = try Renderer(gpu, resources)
+        renderer.prepare()
         visit = Visit(touring: touring, look: look, sound: sound)
         self.sound = sound
         super.init(frame: rect, device: gpu)
         renderer.traffic.warm(50, before: visit.time)
         colorPixelFormat = .bgra8Unorm
-        colorspace = CGColorSpace(name: CGColorSpace.sRGB)
+        (layer as? CAMetalLayer)?.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         autoResizeDrawable = false
         preferredFramesPerSecond = 60
-        autoresizingMask = [.width, .height]
         delegate = self
-        renderer.prepare()
         visit.size = P2(Float(rect.width), Float(rect.height))
         visit.onStyle = { [unowned self] in
             pace.reset()
             fit()
         }
-        visit.toggleFull = { [unowned self] in window?.toggleFullScreen(nil) }
         visit.toggleRecording = { [unowned self] in toggleRecording() }
-        visit.leave = { NSApp.terminate(nil) }
         visit.recording = { [unowned self] in movie == nil ? nil : Int(CACurrentMediaTime() - movieStart) }
     }
 
     required init(coder: NSCoder) { fatalError() }
-    override var acceptsFirstResponder: Bool { true }
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     func perform(_ command: Command) { visit.perform(command) }
     func releaseKeys() { visit.releaseKeys() }
@@ -61,6 +59,13 @@ final class Stage: MTKView, MTKViewDelegate {
 
     override func layout() {
         super.layout()
+        measure()
+    }
+
+    private var pixels: CGSize { convertToBacking(bounds).size }
+    private var unseen: Bool { window.map { !$0.isVisible || $0.isMiniaturized } ?? true }
+
+    private func measure() {
         visit.size = P2(Float(bounds.width), Float(bounds.height))
         fit()
     }
@@ -68,7 +73,7 @@ final class Stage: MTKView, MTKViewDelegate {
     private func fit() {
         // A live recording keeps the size it started with.
         if movie != nil { return }
-        let size = convertToBacking(bounds).size
+        let size = pixels
         guard size.width > 1, size.height > 1 else { return }
         let (width, height) = pace.size(Float(size.width), Float(size.height), smooth: look.style == nil)
         let next = CGSize(width: width, height: height)
@@ -78,7 +83,7 @@ final class Stage: MTKView, MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
     func draw(in view: MTKView) {
-        guard let window, window.isVisible, !window.isMiniaturized else { return }
+        guard !unseen else { return }
         let now = CACurrentMediaTime()
         let dt = min(0.1, now - previous)
         previous = now
@@ -113,28 +118,30 @@ final class Stage: MTKView, MTKViewDelegate {
             movie = nil
             sound?.listen(nil)
             let url = movieURL!
-            DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) {
+            DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { [saved, failed] in
                 do {
                     try active.finish()
-                    DispatchQueue.main.async { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                } catch { DispatchQueue.main.async { NSAlert(error: error).runModal() } }
+                    DispatchQueue.main.async { saved(url) }
+                } catch { DispatchQueue.main.async { failed(error) } }
             }
         } else {
             let stamp = DateFormatter()
             stamp.locale = Locale(identifier: "en_US_POSIX")
             stamp.dateFormat = "yyyy-MM-dd HH.mm.ss"
-            let folder = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask)[0]
-            let url = folder.appendingPathComponent("garoa \(stamp.string(from: Date())).mp4")
+            let url = films.appendingPathComponent("garoa \(stamp.string(from: Date())).mp4")
             do {
                 let made = try Movie(url, renderer.device, width: Int(drawableSize.width), height: Int(drawableSize.height), fps: 60, live: true, sound: sound != nil)
                 let start = CACurrentMediaTime()
                 (movie, movieURL, movieStart) = (made, url, start)
                 sound?.listen { try? made.append($0, from: $1 - start, wait: false) }
-            } catch { NSAlert(error: error).runModal() }
+            } catch { failed(error) }
         }
     }
 
     // MARK: Input
+
+    override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     private func name(_ event: NSEvent) -> String {
         let names: [UInt16: String] = [123: "left", 124: "right", 125: "down", 126: "up", 36: "enter", 76: "enter", 53: "escape"]

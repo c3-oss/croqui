@@ -11,7 +11,7 @@ final class Desk: NSView {
     private let stage: Stage
     private let board: Board
     private let glass = Pane()
-    private var layers: [String: CALayer] = [:]
+    private let panes = Panes()
     private var cursor: NSCursor?
 
     init(_ stage: Stage) {
@@ -53,25 +53,7 @@ final class Desk: NSView {
         guard bounds.width > 1 else { return }
         aim()
         guard board.refresh(CACurrentMediaTime()) else { return }
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        let scale = CGFloat(unit) / backing
-        for panel in board.panels {
-            let layer = layers[panel.name] ?? CALayer()
-            if layer.superlayer == nil {
-                layer.magnificationFilter = .nearest
-                layer.minificationFilter = .nearest
-                layers[panel.name] = layer
-                glass.layer?.addSublayer(layer)
-            }
-            layer.contents = panel.image
-            layer.frame = CGRect(x: CGFloat(panel.x) * scale, y: CGFloat(panel.y) * scale, width: CGFloat(panel.image.width) * scale, height: CGFloat(panel.image.height) * scale)
-        }
-        for (name, layer) in layers where !board.panels.contains(where: { $0.name == name }) {
-            layer.removeFromSuperlayer()
-            layers[name] = nil
-        }
-        CATransaction.commit()
+        if let layer = glass.layer { panes.show(board.panels, on: layer, scale: CGFloat(unit) / backing) }
         stage.renderer.foot = board.foot
     }
 

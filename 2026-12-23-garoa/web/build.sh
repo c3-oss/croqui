@@ -11,11 +11,11 @@ for module in Foundation simd CoreGraphics Metal; do
     objects+=("$out/$module.o")
 done
 
-# Windows, movies and the sound of the Mac stay out.
+# Windows, movies and the sound of the apps stay out.
 sources=()
 for file in Source/*.swift; do
     case $(basename "$file" .swift) in
-        Plate | Stage | Desk | Sound | Movie | Projector | Soundtrack | Teaser | Library | main) ;;
+        Plate | Stage | Desk | Panes | Sound | Movie | Projector | Soundtrack | Teaser | Library | main) ;;
         *) sources+=("$file") ;;
     esac
 done

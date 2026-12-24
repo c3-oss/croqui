@@ -158,12 +158,7 @@ func door_build(small: Int32, touch: Int32, full: Int32, record: Int32) {
     let constants = Style.allCases.map { "const int S_\($0) = \($0.rawValue);" } + ["const int S_count = \(Style.allCases.count);"]
     renderer = try! Renderer(MTLDevice(), MTLLibrary(constants: constants.joined(separator: "\n")), slots: 3, shadows: small > 0 ? 2048 : 4096)
     renderer.room = small > 0 ? 2 : 4
-    if touch > 0 {
-        // Fingers move and zoom, so what only a keyboard can do leaves the bar and the hours get keys of their own.
-        Control.all = Control.all.filter { $0.command != nil && $0.command != .hide }
-        Control.all.insert(Control(key: "← →", label: "hora", command: .nextHour(1)), at: 3)
-        Control.menu = [Control(key: "toque", label: "escolher"), Control(key: "← →", label: "mudar")]
-    }
+    if touch > 0 { Control.suitFingers() }
     Control.all.removeAll { $0.command == .full && full == 0 || $0.command == .record && record == 0 }
 }
 
