@@ -10,6 +10,9 @@ struct Prop: Hashable {
     static let (car, van, bus, moto, person) = (Prop(index: 10), Prop(index: 11), Prop(index: 12), Prop(index: 13), Prop(index: 14))
     static let (umbrella, train, helicopter, rotor, plane) = (Prop(index: 15), Prop(index: 16), Prop(index: 17), Prop(index: 18), Prop(index: 19))
     static let common = (0..<20).map(Prop.init)
+    /// What only the cities by the water or in the hills have. Styles without a model of their own show the one of the real city.
+    static let (sail, ferry, cabin, parasol) = (Prop(index: 60), Prop(index: 61), Prop(index: 62), Prop(index: 63))
+    static let shared = (60..<64).map(Prop.init)
     static let limit = 64
 
     /// A model that only one style has.
@@ -18,23 +21,46 @@ struct Prop: Hashable {
 
 enum District {
     case center, paulista, jardins, europa, faria, madalena, pompeia, liberdade, ipiranga, bras, morumbi, butanta, outskirts
+    /// Wall of apartments by the sea, old town of tiles and churches, and hillside of bare brick.
+    case shore, colonial, favela
 }
 
 struct Road {
     var alongX: Bool
     var center, half, from, to: Float
     var major: Bool
+    /// Half the ground between the two ways, and what the lanes leave free at the curbs.
+    var median: Float, margin: Float = 0
+
+    init(alongX: Bool, center: Float, half: Float, from: Float, to: Float, major: Bool) {
+        (self.alongX, self.center, self.half, self.from, self.to, self.major) = (alongX, center, half, from, to, major)
+        median = half >= 7 ? 0.8 : 0.3
+    }
+
+    /// Whether water runs between its ways.
+    var split: Bool { median > 1 }
+    /// Middle of each way, or of both when nothing divides them.
+    var ways: [Float] { split ? [-1, 1].map { center + $0 * (half - margin + median) / 2 } : [center] }
+    var lanes: Int { major ? max(1, Int((half - max(0.8, median) - margin) / 1.12)) : 1 }
+
+    /// Avenues from one end of the map to the other, by centre and half width.
+    static func avenues(_ list: [(Float, Float)], alongX: Bool = true) -> [Road] { list.map { Road(alongX: alongX, center: $0.0, half: $0.1, from: -300, to: 300, major: true) } }
 
     func rect(_ grow: Float = 0) -> Rect {
         alongX ? Rect(from, center - half - grow, to, center + half + grow) : Rect(center - half - grow, from, center + half + grow, to)
     }
 }
 
-/// Route with its own deck, such as the Minhocão or the cable-stayed bridge.
+/// Way that leaves the grid of streets, such as a viaduct, a coast road, a cable car or the course of a boat. It starts again at its end.
 struct Route {
     var points: [P3]
+    /// Vehicles for each unit of its length.
     var traffic: Float
     var buses: Bool = false
+    var prop = Prop.car
+    var speed: Float = 5.2
+    /// Paint for what is no car.
+    var colors: [Int]?
 }
 
 /// Open ground where people gather.
@@ -70,6 +96,7 @@ final class City {
     static let extent: Float = 292
 
     let kit: Kit
+    let town: Town
     var b = Builder()
     var random = Random(1554)
     var props: [Prop: [Instance]] = [:]
@@ -82,97 +109,16 @@ final class City {
     var helipads: [P3] = []
     private(set) var blocks: [Rect] = []
 
-    // MARK: Plan
-
-    static let river = Rect(-300, 161, 300, 179)
-    static let tiete = Rect(-232, -300, -214, 179)
-    static let valley = Rect(12, -166, 34, -74)
-    static let rail = Rect(-202, -181.5, 300, -174.5)
-
-    static let avenues: [Road] = [
-        Road(alongX: true, center: -204, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: true, center: -100, half: 4.5, from: -300, to: 300, major: true),
-        Road(alongX: true, center: -44, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: true, center: 0, half: 7, from: -300, to: 300, major: true),
-        Road(alongX: true, center: 60, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: true, center: 120, half: 5, from: -300, to: 300, major: true),
-        Road(alongX: true, center: 151, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: true, center: 187, half: 3.5, from: -300, to: 300, major: true),
-        Road(alongX: true, center: 240, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: false, center: -240, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: false, center: -206, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: false, center: -100, half: 4.5, from: -300, to: 300, major: true),
-        Road(alongX: false, center: -26, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: false, center: 23, half: 5, from: -300, to: 300, major: true),
-        Road(alongX: false, center: 66, half: 5, from: -300, to: 300, major: true),
-        Road(alongX: false, center: 128, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: false, center: 186, half: 4, from: -300, to: 300, major: true),
-        Road(alongX: false, center: 240, half: 4, from: -300, to: 300, major: true),
-    ]
-
-    /// Stretches of avenue carried over water, the valley and the railway.
-    static let bridges: [Rect] = [
-        Rect(-104.5, 154, -95.5, 184), Rect(18, 154, 28, 184), Rect(182, 154, 190, 184),
-        Rect(-237, -104.5, -209, -95.5), Rect(-237, -7, -209, 7), Rect(-237, 56, -209, 64),
-        Rect(12, -104.5, 34, -95.5),
-    ]
-        + [(-206, 4), (-100, 4.5), (-26, 4), (23, 5), (66, 5), (128, 4), (186, 4), (240, 4)].map { (c: Float, h: Float) in
-            Rect(c - h, -182, c + h, -174)
-        }
-
-    static let landmarks: [Rect] = [
-        Rect(-13, -27, 13, -7), Rect(-14, 7, 14, 30), Rect(31, -24, 51, -7), Rect(-62, 7, -36, 28),
-        Rect(74, -25, 94, -7), Rect(103, -23, 119, -7), Rect(-86, -24, -64, -7), Rect(-64, -95.5, -31, -60),
-        Rect(-53, -123, -33, -104.5), Rect(-86, -127, -58, -104.5), Rect(-20, -131, 7, -104.5), Rect(38, -146, 57, -126),
-        Rect(38, -122, 58, -104.5), Rect(71, -95, 101, -48), Rect(104, -95, 124, -48), Rect(-82, -200, -30, -157),
-        Rect(72, -169, 110, -139), Rect(-162, -140, -124, -108), Rect(-160, -40, -110, -7), Rect(-201, -40, -167, -7),
-        Rect(-152, 34, -132, 56), Rect(-142, 69, -114, 93), Rect(33, 65, 61, 90), Rect(73, 36, 181, 126),
-        Rect(84, 128, 92, 147), Rect(148, 128, 156, 147), Rect(84, 183, 92, 206), Rect(148, 183, 156, 206),
-        Rect(160, 191, 236, 236), Rect(134, 208, 157, 236), Rect(-182, 191, -105, 206), Rect(-182, 208, -105, 236),
-        Rect(134, -67, 182, -7), Rect(10, -168, 36, -72),
-    ]
-
-    /// Low landmarks and how much of their base a building in front may cover.
-    static let views: [(Rect, Float)] = [
-        (Rect(-13, -27, 13, -7), 5), (Rect(-64, -95.5, -31, -60), 8), (Rect(-20, -131, 7, -104.5), 4.5), (Rect(10, -168, 36, -72), 4),
-        (Rect(71, -95, 101, -48), 5), (Rect(104, -95, 124, -48), 3.5), (Rect(-82, -200, -30, -157), 5), (Rect(72, -169, 110, -139), 4.5),
-        (Rect(-162, -140, -124, -108), 5), (Rect(-196, -103.5, -70, -96.5), 6), (Rect(-160, -40, -110, -7), 5), (Rect(-201, -40, -167, -7), 5),
-        (Rect(-152, 34, -132, 56), 3.5), (Rect(33, 65, 61, 90), 5), (Rect(73, 36, 181, 126), 4), (Rect(134, -67, 182, -7), 5),
-    ]
-
-    /// Tallest building on a lot that keeps every view open from the default heading, where height `h` hides `h` units of ground along -x and -z.
-    static func clearance(_ r: Rect) -> Float {
-        views.reduce(Float.infinity) { limit, view in
-            let near = max(0, r.x0 - view.0.x1, r.z0 - view.0.z1)
-            let far = min(r.x1 - view.0.x0, r.z1 - view.0.z0)
-            return far - near > 1.2 ? min(limit, near + view.1) : limit
-        }
-    }
-
-    static func district(_ x: Float, _ z: Float) -> District {
-        if abs(x) > 246 || z > 250 || z < -212 { return .outskirts }
-        if x < -210 { return .outskirts }
-        if z > 183 { return x < -60 ? .butanta : .morumbi }
-        if abs(z) < 30 && x > -108 && x < 132 { return .paulista }
-        if z > 100 && x > -106 { return .faria }
-        if z > 60 && x > -100 { return .europa }
-        if z > 26 && x > -100 { return .jardins }
-        if x < -96 { return z > 4 ? .madalena : .pompeia }
-        if z < -130 && x > 58 { return .bras }
-        if x > 128 { return .ipiranga }
-        if x > 68 && z > -96 { return .liberdade }
-        return .center
-    }
-
-    init(_ kit: Kit = Kit()) {
+    init(_ kit: Kit = Kit(), _ town: Town = Town.all[0]) {
         self.kit = kit
+        self.town = town
         kit.city = self
         b.coarse = kit.coarse
         layGround()
         kit.landmarks()
         for block in blocks {
-            let far = max(abs(block.cx) - 246, max(block.cz - 252, -block.cz - 214)) > 0
-            kit.block(block, City.district(block.cx, block.cz), far)
+            let far = !town.core.contains(block.cx, block.cz)
+            kit.block(block, town.district(block.cx, block.cz), far)
         }
         for road in roads { kit.street(road, crossings(road)) }
         kit.finish()
@@ -182,17 +128,17 @@ final class City {
 
     private func layGround() {
         let e = City.extent + 400
-        let holes = [City.river, City.tiete, City.valley, City.rail].flatMap { [$0].minus(City.bridges) }
+        let holes = town.open.flatMap { [$0].minus(town.bridges) }
         for piece in [Rect(-e, -e, e, e)].minus(holes) { b.slab(piece, 0, Paint.asphalt, Skin(.asphalt)) }
-        for bridge in City.bridges {
+        for bridge in town.bridges {
             b.box(bridge.cx, -0.9, bridge.cz, bridge.w, 0.88, bridge.d, hex(0xA9A498), Skin(.concrete), open: true, under: true)
         }
 
-        let limits = City.landmarks + [Rect(-244, 155, 300, 183.5), Rect(-236, -300, -210, 183), City.rail, City.valley]
-        for avenue in City.avenues {
+        let limits = town.landmarks + town.closed
+        for avenue in town.avenues {
             let lane = Rect(avenue.from, avenue.center - avenue.half + 0.5, avenue.to, avenue.center + avenue.half - 0.5)
             let area = avenue.alongX ? lane : Rect(lane.z0, lane.x0, lane.z1, lane.x1)
-            let open = limits.flatMap { [$0].minus(City.bridges) }
+            let open = limits.flatMap { [$0].minus(town.bridges) }
             var cuts: [(Float, Float)] = []
             for limit in open where limit.hits(area) {
                 let covered = avenue.alongX ? min(limit.z1, area.z1) - max(limit.z0, area.z0) : min(limit.x1, area.x1) - max(limit.x0, area.x0)
@@ -207,14 +153,13 @@ final class City {
         }
 
         // Arterials split the map into large cells and local streets split those.
-        let xs = [-City.extent] + City.avenues.filter { !$0.alongX }.flatMap { [$0.center - $0.half, $0.center + $0.half] } + [City.extent]
-        let zs = [-City.extent] + City.avenues.filter { $0.alongX }.flatMap { [$0.center - $0.half, $0.center + $0.half] } + [City.extent]
-        let water = [Rect(-237, -300, -210, 184), Rect(-300, 155, 300, 183.5)]
+        let xs = [-City.extent] + town.avenues.filter { !$0.alongX }.flatMap { [$0.center - $0.half, $0.center + $0.half] } + [City.extent]
+        let zs = [-City.extent] + town.avenues.filter { $0.alongX }.flatMap { [$0.center - $0.half, $0.center + $0.half] } + [City.extent]
         var cells: [Rect] = []
         for i in stride(from: 0, to: xs.count, by: 2) {
             for j in stride(from: 0, to: zs.count, by: 2) { cells.append(Rect(xs[i], zs[j], xs[i + 1], zs[j + 1])) }
         }
-        let cuts = City.landmarks.map { $0.grown(1.9) } + water + [City.rail.grown(0.8), City.valley.grown(2)]
+        let cuts = town.landmarks.map { $0.grown(1.9) } + town.clear
         var streets: [Road] = []
         for cell in cells { split(cell, &streets) }
         blocks = blocks.minus(cuts).filter { $0.short > 2.4 }
@@ -231,12 +176,12 @@ final class City {
     }
 
     private func split(_ r: Rect, _ streets: inout [Road]) {
-        let zone = City.district(r.cx, r.cz)
+        let zone = town.district(r.cx, r.cz)
         var target: Float = 24
         switch zone {
         case .center: target = 19
         case .europa, .faria: target = 27
-        case .madalena, .bras: target = 21
+        case .madalena, .bras, .colonial, .favela: target = 21
         case .outskirts: target = 26
         default: target = 23
         }
@@ -297,7 +242,7 @@ final class City {
     // MARK: Street furniture
 
     /// Centre and half width of every road that crosses this one.
-    private func crossings(_ road: Road) -> [(Float, Float)] {
+    func crossings(_ road: Road) -> [(Float, Float)] {
         roads.filter { $0.alongX != road.alongX && $0.center > road.from - 1 && $0.center < road.to + 1 && road.center > $0.from - 1 && road.center < $0.to + 1 }.map { ($0.center, $0.half) }
     }
 
@@ -311,7 +256,13 @@ final class City {
         let gaps = crossings.map { ($0.0 - $0.1 - 1.7, $0.0 + $0.1 + 1.7) }
         for part in cutInterval(road.from, road.to, gaps) where part.1 - part.0 > 3 {
             if road.major {
-                if road.half >= 7 {
+                if road.split {
+                    for (n, x) in stride(from: part.0 + 2, to: part.1 - 1, by: 6.5).enumerated() {
+                        let side: Float = n % 2 == 0 ? 1 : -1
+                        add(.lamp, Instance(x, 0.16, side * 2, yaw: side > 0 ? .pi : 0, scale: 1.25))
+                        light(x, side * 4.2, 7, P3(1, 0.86, 0.66) * 0.8)
+                    }
+                } else if road.half >= 7 {
                     let r = Rect(part.0 + 0.6, road.center - 0.8, part.1 - 0.6, road.center + 0.8)
                     b.box(r.cx, 0, r.cz, r.w, 0.16, r.d, hex(0xA39E94), top: hex(0x9A4536))
                     for x in stride(from: r.x0 + 2, to: r.x1 - 1, by: 6.5) {
@@ -323,11 +274,11 @@ final class City {
                     strip(part.0, road.center - 0.12, part.1, 0.07, yellow)
                     strip(part.0, road.center + 0.12, part.1, 0.07, yellow)
                 }
-                let lanes = max(1, Int((road.half - 0.8) / 1.12))
+                let lanes = road.lanes
                 if lanes > 1 {
                     for k in 1..<lanes {
                         for a in stride(from: part.0 + 0.6, to: part.1 - 0.8, by: 2.4) {
-                            let off = (road.half >= 7 ? 0.8 : 0.3) + Float(k) * 1.12
+                            let off = road.median + Float(k) * 1.12
                             strip(a, road.center + off, a + 1, 0.07, white)
                             strip(a, road.center - off, a + 1, 0.07, white)
                         }
@@ -337,11 +288,11 @@ final class City {
                 for a in stride(from: part.0 + 0.5, to: part.1 - 0.8, by: 2.2) { strip(a, road.center, a + 0.9, 0.06, white) }
             }
         }
-        for (c, h) in crossings where road.major || h > 2 {
+        for (c, h) in crossings where road.major && !road.split || h > 2 {
             for side in [-1, 1] as [Float] {
                 let a = c + side * (h + 0.75)
                 if a < road.from + 0.5 || a > road.to - 0.5 { continue }
-                for q in stride(from: road.center - road.half + 0.35, to: road.center + road.half - 0.2, by: 0.5) {
+                for q in stride(from: road.center - road.half + 0.35, to: road.center + road.half - 0.2, by: 0.5) where !road.split || abs(q - road.center) > road.median {
                     strip(a - 0.42, q, a + 0.42, 0.24, white)
                 }
                 if road.major && h > 2 {
@@ -372,7 +323,7 @@ final class City {
             let edge = road.center + side * (road.half + 0.35)
             let p = road.alongX ? P2(a, edge) : P2(edge, a)
             let q = road.alongX ? P2(a, edge - side * 1.4) : P2(edge - side * 1.4, a)
-            if City.landmarks.contains(where: { $0.grown(-1).contains(p.x, p.y) }) { continue }
+            if town.landmarks.contains(where: { $0.grown(-1).contains(p.x, p.y) }) { continue }
             each(p, q, road.alongX ? (side > 0 ? 0 : .pi) : (side > 0 ? .pi / 2 : -.pi / 2))
         }
     }
@@ -415,7 +366,8 @@ final class City {
         switch zone {
         case .europa: gap = 2.6
         case .jardins: gap = 3.2
-        case .center, .bras, .outskirts: gap = 9
+        case .center, .bras, .outskirts, .colonial: gap = 9
+        case .favela: gap = 16
         case .madalena, .morumbi: gap = 4.5
         default: gap = 6
         }
@@ -451,7 +403,7 @@ final class City {
         case .paulista: 9.5
         case .faria: 11
         case .center: 6.8
-        case .madalena, .ipiranga: 5
+        case .madalena, .ipiranga, .colonial: 5
         case .europa: 7
         case .bras: 9
         default: 7.5
@@ -517,14 +469,23 @@ final class City {
         case .morumbi, .butanta:
             kinds = [(.home, 5), (.house, 3), (.glass, 0.8)]
             h = (10, 20)
+        case .shore:
+            kinds = [(.home, 9), (.office, 1), (.glass, 0.5)]
+            h = (9, 13)
+        case .colonial:
+            kinds = [(.house, 6), (.old, 3), (.shop, 2)]
+            h = (4, 7)
+        case .favela:
+            kinds = [(.brick, 1)]
+            h = (4, 6)
         case .outskirts:
             kinds = [(.house, 4), (.home, 4), (.shop, 2), (.shed, 1), (.brick, 1.5)]
             h = (6, 15)
         }
-        let limit = City.clearance(r)
-        if limit < 6.5 { kinds = [(.house, 5), (.shop, 3), (.old, 2)] }
+        let limit = town.clearance(r)
+        if limit < 6.5 { kinds = zone == .favela ? kinds : [(.house, 5), (.shop, 3), (.old, 2)] }
         h = (min(h.0, max(3, limit * 0.7)), min(h.1, max(4, limit)))
-        if r.short < 3.4 { kinds = kinds.filter { $0.0 == .house || $0.0 == .shop || $0.0 == .old || $0.0 == .home } }
+        if r.short < 3.4 { kinds = kinds.filter { $0.0 == .house || $0.0 == .shop || $0.0 == .old || $0.0 == .home || zone == .favela } }
         if kinds.isEmpty { kinds = [(.house, 1)] }
         let kind = random.weighted(kinds)
         return (kind, mix(h.0, h.1, powf(random.unit(), 1.5)))
@@ -681,7 +642,7 @@ final class City {
     private func houses(_ lot: Rect, _ seed: UInt8, _ far: Bool) {
         let alongX = lot.w > lot.d
         let run = alongX ? lot.w : lot.d
-        let europe = City.district(lot.cx, lot.cz) == .europa
+        let europe = town.district(lot.cx, lot.cz) == .europa
         let n = europe ? 1 : max(1, Int((run / 2.6).rounded()))
         for k in 0..<n {
             let a = Float(k) / Float(n)

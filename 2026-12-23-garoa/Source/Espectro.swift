@@ -79,7 +79,7 @@ final class Espectro: Kit {
         let real = city.b
         let draft = Builder()
         city.b = draft
-        city.landmarks()
+        city.town.build(city)
         city.b = real
 
         struct Cell { var color = P3.zero, count: Float = 0, glass: Float = 0 }
@@ -143,7 +143,7 @@ final class Espectro: Kit {
 
     override func street(_ road: Road, _ crossings: [(Float, Float)]) {
         for part in cutInterval(road.from, road.to, crossings.map { ($0.0 - $0.1 - 0.4, $0.0 + $0.1 + 0.4) }) where part.1 - part.0 > 4 {
-            for a in stride(from: part.0 + 1, to: part.1 - 2, by: road.major ? 4 : 8) { b.slab(road.alongX ? Rect(a, road.center - 0.25, a + 1.5, road.center + 0.25) : Rect(road.center - 0.25, a, road.center + 0.25, a + 1.5), 0.02, hex(road.major ? 0xFFFF20 : 0x2040FF)) }
+            for a in stride(from: part.0 + 1, to: part.1 - 2, by: road.major ? 4 : 8) { for z in road.ways { b.slab(road.alongX ? Rect(a, z - 0.25, a + 1.5, z + 0.25) : Rect(z - 0.25, a, z + 0.25, a + 1.5), 0.02, hex(road.major ? 0xFFFF20 : 0x2040FF)) } }
         }
         city.along(road, crossings, road.major ? 9 : 14) { p, q, yaw in
             plant(.lamp, p.x, p.y, yaw: yaw, tint: ink())
@@ -158,7 +158,7 @@ final class Espectro: Kit {
         b.box(r.cx, 0, r.cz, r.w, 0.14, r.d, hex(0x9020C0), top: white, roof: skin(.floor, 4))
         if r.short < 5.5 { return scatter(r.grown(-1), Int(r.w * r.d * 0.03)) { x, z in tree(x, z) } }
         if zone == .butanta || city.random.chance(0.06) { return wood(r.grown(-0.8)) }
-        if r.short > 13 && City.clearance(r) > 14 && city.random.chance(0.1) { return city.random.chance(0.5) ? maze(r.grown(-1.2)) : castle(r.grown(-1.2)) }
+        if r.short > 13 && city.town.clearance(r) > 14 && city.random.chance(0.1) { return city.random.chance(0.5) ? maze(r.grown(-1.2)) : castle(r.grown(-1.2)) }
         city.lots(r.grown(-0.7), max(6.5, City.lot(zone) * 1.05)) { lot in
             let (_, height) = city.rise(lot, zone)
             let (w, d) = (max(1, Float(Int((lot.w - 0.7) / unit))) * unit, max(1, Float(Int((lot.d - 0.7) / unit))) * unit)
@@ -299,13 +299,13 @@ final class Espectro: Kit {
 
     override func emit(_ t: Float, _ put: (Prop, Instance) -> Void) {
         for n in 0..<18 {
-            let road = City.avenues[n % City.avenues.count]
+            let road = city.town.avenues[n % city.town.avenues.count]
             let side: Float = n % 2 == 0 ? 1 : -1
             for k in 0..<5 {
                 let s = wrap(t * (2.2 + Float(n % 3) * 0.5) * side + Float(k) * 5 + Float(n * 71), 560) - 280
                 let edge = road.center + side * (road.half + 2.6)
                 let p = road.alongX ? P2(s, edge) : P2(edge, s)
-                if City.landmarks.contains(where: { $0.contains(p.x, p.y) }) { continue }
+                if city.town.taken(p.x, p.y) || city.town.sea?(p.x, p.y) == true { continue }
                 let yaw: Float = road.alongX ? (side > 0 ? 0 : .pi) : (side > 0 ? -.pi / 2 : .pi / 2)
                 put(Self.ants[Int(t * 5 + Float(k)) & 1], Instance(p.x, 0.14, p.y, yaw: yaw, tint: Self.inks[[1, 5, 2, 3][n % 4]], scale: 1.5))
             }

@@ -31,12 +31,14 @@ final class Traffic {
         var phase, speed: Float
         var prop: Prop
         var tint: P3
+        var lit: Bool
     }
 
     private var lanes: [Lane] = []
     private var riders: [Rider] = []
     private var routes: [(points: [P3], runs: [Float])] = []
     private let signals: [Instance]
+    private let town: Town
     private var clock: Double = 0
     private static let step = 1.0 / 30
 
@@ -44,6 +46,7 @@ final class Traffic {
 
     init(_ city: City) {
         var random = Random(462)
+        town = city.town
         signals = city.props[.signal] ?? []
 
         for road in city.roads {
@@ -51,7 +54,7 @@ final class Traffic {
             for other in city.roads where other.alongX != road.alongX {
                 if other.center > road.from && other.center < road.to && road.center > other.from - 2 && road.center < other.to + 2 { crossings.append((other.center, other.half)) }
             }
-            let count = road.major ? max(1, Int((road.half - 0.8) / 1.12)) : 1
+            let count = road.lanes
             for dir in [-1, 1] as [Float] {
                 let side = road.alongX ? dir : -dir
                 let start = dir > 0 ? road.from : road.to
@@ -61,7 +64,7 @@ final class Traffic {
                     lanes.append(Lane(alongX: road.alongX, offset: road.center + side * offset, start: start, dir: dir, length: length, stops: stops, cars: cars))
                 }
                 for k in 0..<count {
-                    let offset = road.major ? (road.half >= 7 ? 0.8 : 0.3) + (Float(k) + 0.5) * 1.12 : 0.76
+                    let offset = road.major ? road.median + (Float(k) + 0.5) * 1.12 : 0.76
                     var cars: [Car] = []
                     var s = length - random.range(1, 6)
                     while s > 3 {
@@ -81,7 +84,7 @@ final class Traffic {
                         cars.append(Car(s: s, v: 0, length: 0.5, wish: random.range(5.4, 7.4), prop: .moto, tint: hex(random.pick([0xC8281E, 0x1C1E20, 0x1F5FA8, 0xE8B04A]))))
                         s -= random.range(9, 30)
                     }
-                    lane((road.half >= 7 ? 0.8 : 0.3) + 1.12, cars)
+                    lane(road.median + 1.12, cars)
                 }
             }
         }
@@ -94,7 +97,7 @@ final class Traffic {
             let n = Int(total * route.traffic)
             for k in 0..<n {
                 let bus = route.buses && random.chance(0.12)
-                riders.append(Rider(route: i, phase: (Float(k) + random.range(0, 0.55)) / Float(n) * total, speed: 5.2, prop: bus ? .bus : .car, tint: hex(random.pick(bus ? Traffic.fleets : Traffic.colors))))
+                riders.append(Rider(route: i, phase: (Float(k) + random.range(0, 0.55)) / Float(n) * total, speed: route.speed, prop: bus ? .bus : route.prop, tint: hex(random.pick(route.colors ?? (bus ? Traffic.fleets : Traffic.colors))), lit: route.prop == .car))
             }
         }
     }
@@ -191,34 +194,30 @@ final class Traffic {
             let yaw = atan2f(-d.z, d.x)
             let fade = smooth(0, 1.6, min(s, total - s))
             put(rider.prop, Instance(p.x, p.y + 0.03, p.z, yaw: yaw, tint: rider.tint, scale: fade, extra: P4(0, rider.phase, 1, 0)))
-            if fade > 0.9 { beam(p + d * 0.6 + P3(0, 0.05, 0), yaw, 1) }
+            if rider.lit && fade > 0.9 { beam(p + d * 0.6 + P3(0, 0.05, 0), yaw, 1) }
         }
         trains(t, put, beam)
         let s = wrap(t + 34, 78) * 13.5 - 340
         if s < 340 { put(.plane, Instance(s, 60 - s * 0.028, 44 + s * 0.3, yaw: atan2f(-0.3, 1), scale: 1.15)) }
-        for k in 0..<7 {
+        for k in 0..<(town.thermals.count > 1 ? 7 : 0) {
             let a = t * 0.24 + Float(k) * 1.31
             let r = 7 + Float(k % 3) * 2.6
-            let c = k < 4 ? P3(30, 27, 172) : P3(-196, 24, -60)
+            let c = town.thermals[k < 4 ? 0 : 1]
             put(.vulture, Instance(c.x + cosf(a) * r, c.y + sinf(a * 0.7) * 1.5, c.z + sinf(a) * r, yaw: -a - .pi / 2, scale: 1.5))
         }
     }
 
     private func trains(_ t: Float, _ put: (Prop, Instance) -> Void, _ beam: (P3, Float, Float) -> Void) {
-        let lines: [(Float, Float, Float, Float, Int, Int)] = [
-            (156.4, 0.13, 1, 0, 8, 0xC8281E), (157.8, 0.13, -1, 31, 8, 0xC8281E), (-176.7, -2.14, 1, 12, 7, 0x1F5FA8), (-179.3, -2.14, -1, 40, 7, 0xC8281E),
-        ]
-        for (z, y, dir, phase, cars, color) in lines {
-            let low: Float = y < 0 ? -196 : -250
-            let span: Float = 290 - low + 60
-            let head = wrap(t * 13 + phase * 7, span)
-            for k in 0..<cars {
+        for line in town.trains {
+            let run = line.to - line.from
+            let head = wrap(t * 13 + line.phase * 7, run + 60)
+            for k in 0..<line.cars {
                 let s = head - Float(k) * 4.9
-                if s < 0 || s > 290 - low { continue }
-                let x = dir > 0 ? low + s : 290 - s
-                let fade = smooth(0, 3, min(s, 290 - low - s))
-                put(.train, Instance(x, y, z, yaw: dir > 0 ? 0 : .pi, tint: hex(color), scale: max(0.02, fade)))
-                if k == 0 { beam(P3(x + dir * 2.4, y + 0.1, z), dir > 0 ? 0 : .pi, 2) }
+                if s < 0 || s > run { continue }
+                let x = line.way > 0 ? line.from + s : line.to - s
+                let fade = smooth(0, 3, min(s, run - s))
+                put(.train, Instance(x, line.y, line.z, yaw: line.way > 0 ? 0 : .pi, tint: hex(line.color), scale: max(0.02, fade)))
+                if k == 0 { beam(P3(x + line.way * 2.4, line.y + 0.1, line.z), line.way > 0 ? 0 : .pi, 2) }
             }
         }
     }
@@ -253,9 +252,9 @@ final class Life {
             walkers.append(Walker(points: points, speed: speed, phase: random.range(0, 400), total: max(total, 0.01), tint: hex(random.pick(Life.clothes)), umbrella: random.chance(0.62), shade: shade))
         }
         for (a, c) in city.walks {
-            let paulista = abs(a.z) < 9 && abs(c.z) < 9 && a.x != c.x
+            let busy = a.x != c.x && city.town.busy.contains { $0.contains(a.x, a.z) && $0.contains(c.x, c.z) }
             let length = simd_distance(a, c)
-            for _ in 0..<max(1, Int(length * (paulista ? 0.8 : 0.1))) {
+            for _ in 0..<max(1, Int(length * (busy ? 0.8 : 0.1))) {
                 let side = simd_normalize(P3(-(c - a).z, 0, (c - a).x)) * random.range(-0.45, 0.45)
                 let (s, t) = (random.unit(), random.unit())
                 walker([mix(a, c, s) + side, mix(a, c, t) + side], random.range(0.22, 0.42))

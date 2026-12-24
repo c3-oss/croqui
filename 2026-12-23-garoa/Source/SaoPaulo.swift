@@ -1,6 +1,132 @@
 import Foundation
 import simd
 
+extension Town {
+    fileprivate static let (river, tiete) = (Rect(-300, 161, 300, 179), Rect(-232, -300, -214, 179))
+    fileprivate static let valley = Rect(12, -166, 34, -74)
+    fileprivate static let rail = Rect(-202, -181.5, 300, -174.5)
+
+    static let saoPaulo = Town(
+        "São Paulo", "terra da garoa", latitude: -23.55,
+        avenues: [
+            Road.avenues([(-204, 4), (-100, 4.5), (-44, 4), (0, 7), (60, 4), (120, 5), (151, 4), (187, 3.5), (240, 4)]),
+            Road.avenues([(-240, 4), (-206, 4), (-100, 4.5), (-26, 4), (23, 5), (66, 5), (128, 4), (186, 4), (240, 4)], alongX: false),
+        ].flatMap { $0 },
+        landmarks: [
+            Rect(-13, -27, 13, -7), Rect(-14, 7, 14, 30), Rect(31, -24, 51, -7), Rect(-62, 7, -36, 28),
+            Rect(74, -25, 94, -7), Rect(103, -23, 119, -7), Rect(-86, -24, -64, -7), Rect(-64, -95.5, -31, -60),
+            Rect(-53, -123, -33, -104.5), Rect(-86, -127, -58, -104.5), Rect(-20, -131, 7, -104.5), Rect(38, -146, 57, -126),
+            Rect(38, -122, 58, -104.5), Rect(71, -95, 101, -48), Rect(104, -95, 124, -48), Rect(-82, -200, -30, -157),
+            Rect(72, -169, 110, -139), Rect(-162, -140, -124, -108), Rect(-160, -40, -110, -7), Rect(-201, -40, -167, -7),
+            Rect(-152, 34, -132, 56), Rect(-142, 69, -114, 93), Rect(33, 65, 61, 90), Rect(73, 36, 181, 126),
+            Rect(84, 128, 92, 147), Rect(148, 128, 156, 147), Rect(84, 183, 92, 206), Rect(148, 183, 156, 206),
+            Rect(160, 191, 236, 236), Rect(134, 208, 157, 236), Rect(-182, 191, -105, 206), Rect(-182, 208, -105, 236),
+            Rect(134, -67, 182, -7), Rect(10, -168, 36, -72),
+        ],
+        places: [
+            Place(name: "MASP", note: "Lina Bo Bardi · 1968", x: 1, z: -12, zoom: 46),
+            Place(name: "Avenida Paulista", note: "Conjunto Nacional · 1956", x: -46, z: 3, zoom: 66),
+            Place(name: "Edifício Fiesp", note: "Rino Levi · 1979", x: 38, z: -18, zoom: 58),
+            Place(name: "Torre da Gazeta", note: "Avenida Paulista", x: 77, z: -26, zoom: 78),
+            Place(name: "Edifício Copan", note: "Oscar Niemeyer · 1966", x: -51, z: -82, zoom: 58),
+            Place(name: "Edifício Itália", note: "Franz Heep · 1965", x: -53, z: -121, zoom: 66),
+            Place(name: "Theatro Municipal", note: "Ramos de Azevedo · 1911", x: -6, z: -116, zoom: 46),
+            Place(name: "Vale do Anhangabaú", note: "Viaduto do Chá · Santa Ifigênia", x: 23, z: -124, zoom: 62),
+            Place(name: "Altino Arantes", note: "O antigo Banespão · 1947", x: 39, z: -138, zoom: 74),
+            Place(name: "Catedral da Sé", note: "Marco zero da cidade", x: 82, z: -74, zoom: 58),
+            Place(name: "Liberdade", note: "Rua Galvão Bueno", x: 113, z: -68, zoom: 40),
+            Place(name: "Estação da Luz", note: "Inaugurada em 1901", x: -58, z: -174, zoom: 56),
+            Place(name: "Mercadão", note: "Mercado Municipal · 1933", x: 89, z: -153, zoom: 48),
+            Place(name: "Minhocão", note: "Elevado João Goulart · 1971", x: -112, z: -98, zoom: 54),
+            Place(name: "Memorial da América Latina", note: "Oscar Niemeyer · 1989", x: -142, z: -123, zoom: 50),
+            Place(name: "Sesc Pompeia", note: "Lina Bo Bardi · 1982", x: -189, z: -30, zoom: 60),
+            Place(name: "Pacaembu", note: "Inaugurado em 1940", x: -135, z: -23, zoom: 50),
+            Place(name: "Feira livre", note: "Vila Madalena", x: -139, z: 42, zoom: 28),
+            Place(name: "Instituto Tomie Ohtake", note: "Ruy Ohtake · 2001", x: -133, z: 77, zoom: 56),
+            Place(name: "Hotel Unique", note: "Ruy Ohtake · 2002", x: 46, z: 74, zoom: 42),
+            Place(name: "Parque Ibirapuera", note: "Inaugurado em 1954", x: 124, z: 80, zoom: 92),
+            Place(name: "Museu do Ipiranga", note: "Tommaso Bezzi · 1895", x: 158, z: -38, zoom: 58),
+            Place(name: "Ponte Estaiada", note: "Octávio Frias de Oliveira · 2008", x: 112, z: 152, zoom: 82),
+            Place(name: "Paraisópolis", note: "Zona sul", x: 184, z: 214, zoom: 58),
+            Place(name: "Raia Olímpica", note: "Cidade Universitária", x: -140, z: 208, zoom: 64),
+            Place(name: "Pico do Jaraguá", note: "1.135 metros", x: -256, z: -72, zoom: 90),
+        ],
+        day: [
+            .over(10, -40, 190, 5.55, garoa: 0.2, hold: 6.5, drift: P3(-0.9, -0.9, -0.012)),
+            .at("Estação da Luz", 6.5, garoa: 0.12, drift: P3(0.6, 0, -0.012)),
+            .at("Mercadão", 7.2, drift: P3(-0.4, 0.4, -0.012)),
+            .at("Altino Arantes", 7.8, drift: P3(0.3, 0.3, 0)),
+            .at("Vale do Anhangabaú", 8.3, drift: P3(0, 1.4, 0)),
+            .at("Catedral da Sé", 8.9, drift: P3(0, -0.5, -0.014)),
+            .at("Edifício Copan", 9.6, drift: P3(0.7, 0, -0.01)),
+            .at("Minhocão", 10.2, hold: 5, drift: P3(-2.6, 0, 0)),
+            .at("Sesc Pompeia", 10.9, drift: P3(0.4, 0.2, -0.012)),
+            .at("Pacaembu", 13.4, drift: P3(0.4, 0.4, -0.01)),
+            .at("Feira livre", 14.1, garoa: 0.1, hold: 4.6, drift: P3(0, 0.7, -0.01)),
+            .at("MASP", 14.9, garoa: 1, hold: 7, drift: P3(0.35, 0, -0.016)),
+            .at("Avenida Paulista", 15.6, garoa: 0.55, hold: 4.8, drift: P3(-1.4, 0, 0)),
+            .at("Parque Ibirapuera", 16.4, hold: 6.4, drift: P3(1, 0.2, -0.014)),
+            .at("Museu do Ipiranga", 17.1, hold: 5, drift: P3(0, 0.6, -0.008)),
+            .at("Paraisópolis", 17.7, hold: 5.4, drift: P3(-0.9, 0, 0)),
+            .at("Ponte Estaiada", 18.5, hold: 6.6, drift: P3(0.5, -0.2, -0.014)),
+            .at("Hotel Unique", 19.4, hold: 4.8, drift: P3(0.3, 0.1, -0.014)),
+            .at("Edifício Fiesp", 20.1, hold: 5.2, drift: P3(0.7, 0, 0.004)),
+            .at("MASP", 20.8, hold: 5.4, drift: P3(-0.4, 0, -0.012), turn: 0),
+            .at("Liberdade", 21.7, garoa: 0.2, hold: 5.4, drift: P3(0, -0.8, -0.006)),
+            .at("Edifício Copan", 23.2, garoa: 0.85, hold: 6, drift: P3(0.6, 0, -0.01)),
+            .over(30, -60, 150, 26.6, garoa: 0.5, hold: 4.5, drift: P3(-0.8, -0.6, 0.012)),
+        ],
+        district: { x, z in
+            if abs(x) > 246 || z > 250 || z < -212 { return .outskirts }
+            if x < -210 { return .outskirts }
+            if z > 183 { return x < -60 ? .butanta : .morumbi }
+            if abs(z) < 30 && x > -108 && x < 132 { return .paulista }
+            if z > 100 && x > -106 { return .faria }
+            if z > 60 && x > -100 { return .europa }
+            if z > 26 && x > -100 { return .jardins }
+            if x < -96 { return z > 4 ? .madalena : .pompeia }
+            if z < -130 && x > 58 { return .bras }
+            if x > 128 { return .ipiranga }
+            if x > 68 && z > -96 { return .liberdade }
+            return .center
+        },
+        build: { $0.saoPaulo() }
+    ) { town in
+        town.open = [river, tiete, valley, rail]
+        // Stretches of avenue carried over water, the valley and the railway.
+        town.bridges = [
+            Rect(-104.5, 154, -95.5, 184), Rect(18, 154, 28, 184), Rect(182, 154, 190, 184),
+            Rect(-237, -104.5, -209, -95.5), Rect(-237, -7, -209, 7), Rect(-237, 56, -209, 64),
+            Rect(12, -104.5, 34, -95.5),
+        ]
+            + [(-206, 4), (-100, 4.5), (-26, 4), (23, 5), (66, 5), (128, 4), (186, 4), (240, 4)].map { (c: Float, h: Float) in
+                Rect(c - h, -182, c + h, -174)
+            }
+        town.closed = [Rect(-244, 155, 300, 183.5), Rect(-236, -300, -210, 183), rail, valley]
+        town.clear = [Rect(-237, -300, -210, 184), Rect(-300, 155, 300, 183.5), rail.grown(0.8), valley.grown(2)]
+        town.views = [
+            (Rect(-13, -27, 13, -7), 5), (Rect(-64, -95.5, -31, -60), 8), (Rect(-20, -131, 7, -104.5), 4.5), (Rect(10, -168, 36, -72), 4),
+            (Rect(71, -95, 101, -48), 5), (Rect(104, -95, 124, -48), 3.5), (Rect(-82, -200, -30, -157), 5), (Rect(72, -169, 110, -139), 4.5),
+            (Rect(-162, -140, -124, -108), 5), (Rect(-196, -103.5, -70, -96.5), 6), (Rect(-160, -40, -110, -7), 5), (Rect(-201, -40, -167, -7), 5),
+            (Rect(-152, 34, -132, 56), 3.5), (Rect(33, 65, 61, 90), 5), (Rect(73, 36, 181, 126), 4), (Rect(134, -67, 182, -7), 5),
+        ]
+        town.busy = [Rect(-300, -9, 300, 9)]
+        town.trains = [
+            Line(z: 156.4, y: 0.13, way: 1, phase: 0, cars: 8, color: 0xC8281E), Line(z: 157.8, y: 0.13, way: -1, phase: 31, cars: 8, color: 0xC8281E),
+            Line(z: -176.7, y: -2.14, way: 1, phase: 12, cars: 7, color: 0x1F5FA8, from: -196, wrecked: true),
+            Line(z: -179.3, y: -2.14, way: -1, phase: 40, cars: 7, color: 0xC8281E, from: -196, wrecked: true),
+        ]
+        town.thermals = [P3(30, 27, 172), P3(-196, 24, -60)]
+        town.channel = (170, -1.35)
+        town.flights = [
+            (true, 2, 15, 1), (true, -3, 19, -1), (true, -100, 24, 1), (true, -98, 28, -1), (true, 60, 22, 1), (true, 122, 26, -1), (true, -44, 32, 1), (true, 151, 18, 1), (true, 240, 24, -1),
+            (false, 23, 21, 1), (false, 26, 26, -1), (false, -26, 23, 1), (false, 66, 29, -1), (false, -100, 20, 1), (false, 128, 25, -1), (false, 186, 21, 1), (false, -206, 26, 1),
+        ]
+        town.water = [river, tiete]
+        town.parks = [Rect(73, 36, 181, 126), Rect(-292, -120, -246, -24), valley, Rect(134, -67, 182, -7)]
+    }
+}
+
 private let white = hex(0xEDE9DF)
 private let stone = hex(0xCFC5B0)
 private let grey = hex(0xB3AEA4)
@@ -8,7 +134,7 @@ private let dark = hex(0x2E363A)
 private let copper = hex(0x7FA593)
 
 extension City {
-    func landmarks() {
+    fileprivate func saoPaulo() {
         masp()
         trianon()
         fiesp()
@@ -336,7 +462,7 @@ extension City {
     }
 
     private func anhangabau() {
-        let v = City.valley
+        let v = Town.valley
         let depth: Float = 4.2
         basin(v, depth, 2.4, Paint.grass * 0.95, Skin(.grass))
         b.slab(v.grown(-2.4), -depth, hex(0xC9C1B2), Skin(.paving))
@@ -1302,7 +1428,7 @@ extension City {
             }
         }
         for x in stride(from: Float(-200), to: 285, by: 5) {
-            if City.bridges.contains(where: { $0.grown(1).contains(x, 180) }) || (abs(x - 120) < 36) { continue }
+            if town.bridges.contains(where: { $0.grown(1).contains(x, 180) }) || (abs(x - 120) < 36) { continue }
             tree(x, 182.8, y: 0.05, size: 0.9)
             if random.chance(0.35) { palm(x + 2, 159.1, y: 0.05, size: 0.85) }
         }
@@ -1310,7 +1436,7 @@ extension City {
             let cx = random.pick([-60, 40, 92, 150, 226]) as Float
             add(.capybara, Instance(cx + random.range(-5, 5), 0.06, random.range(180, 182), yaw: random.range(0, tau), scale: random.range(0.8, 1.15)))
         }
-        for bridge in City.bridges where bridge.cz > 150 || bridge.x1 < -200 {
+        for bridge in town.bridges where bridge.cz > 150 || bridge.x1 < -200 {
             let across = bridge.cz > 150
             for s in [-1, 1] as [Float] {
                 if across { b.box(bridge.cx + s * (bridge.w / 2 - 0.15), 0, bridge.cz, 0.3, 0.6, bridge.d, hex(0xBDB6AA)) } else { b.box(bridge.cx, 0, bridge.cz + s * (bridge.d / 2 - 0.15), bridge.w, 0.6, 0.3, hex(0xBDB6AA)) }
@@ -1321,8 +1447,8 @@ extension City {
         }
 
         // Railway cutting
-        let cut = City.rail
-        for piece in [Rect(cut.x0, cut.z0, cut.x1, cut.z1)].minus(City.bridges) {
+        let cut = Town.rail
+        for piece in [Rect(cut.x0, cut.z0, cut.x1, cut.z1)].minus(town.bridges) {
             b.slab(piece, -2.2, hex(0x7D766C), Skin(.concrete))
             b.wall(P2(piece.x0, piece.z0), P2(piece.x1, piece.z0), -2.2, 0, hex(0xA39D91), Skin(.concrete))
             b.wall(P2(piece.x1, piece.z1), P2(piece.x0, piece.z1), -2.2, 0, hex(0xA39D91), Skin(.concrete))
@@ -1336,22 +1462,6 @@ extension City {
 
     private func jaragua() {
         // Pico do Jaraguá and the first ridge of the Cantareira
-        func hill(_ cx: Float, _ cz: Float, _ rx: Float, _ rz: Float, _ h: Float, _ seed: Float) {
-            let (n, rings) = (30, 9)
-            func p(_ i: Int, _ j: Int) -> P3 {
-                let a = -Float(i % n) / Float(n) * tau
-                let t = Float(j) / Float(rings)
-                let bump = 1 + 0.13 * sinf(a * 3 + seed) + 0.09 * sinf(a * 7 + seed * 2)
-                let y = h * (0.5 + 0.5 * cosf(t * .pi)) * (1 + 0.09 * sinf(a * 5 + t * 9 + seed)) * (1 - 0.16 * abs(sinf(a * 4 + seed)) * sinf(t * .pi))
-                return P3(cx + cosf(a) * rx * t * bump, t >= 1 ? -0.3 : y, cz + sinf(a) * rz * t * bump)
-            }
-            for j in 0..<rings {
-                for i in 0..<n {
-                    let color = hex(random.pick([0x4C6E3C, 0x557843, 0x466638]))
-                    b.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), color, Skin(.leaf))
-                }
-            }
-        }
         hill(-276, -82, 30, 38, 25, 1)
         hill(-282, -150, 34, 42, 16, 3)
         hill(-280, -18, 26, 34, 12, 5)

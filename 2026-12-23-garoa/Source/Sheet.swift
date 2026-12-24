@@ -76,7 +76,8 @@ enum Letters {
         return (points, max(0, x - 1))
     }
 
-    private static func base(_ letter: Character) -> Character { Character(String(letter).decomposedStringWithCanonicalMapping.unicodeScalars.first!) }
+    /// A letter without its accent.
+    static func base(_ letter: Character) -> Character { Character(String(letter).decomposedStringWithCanonicalMapping.unicodeScalars.first!) }
 
     private static func drawn(_ text: String, _ font: [Character: String]) -> Line {
         var points: [(x: Int, y: Int)] = []

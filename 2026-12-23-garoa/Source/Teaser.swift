@@ -105,7 +105,7 @@ struct Teaser {
             cues.append(Cue(style: style, start: start, end: clock, beat: beat))
         }
         func at(_ name: String, _ beats: Double, zoom: Float = 1, push: Float = 0.94, pan: P2 = .zero, shift: P2 = .zero, hour: Float? = nil, garoa: Float? = nil) -> Take {
-            let place = Place.named(name)
+            let place = Town.saoPaulo.place(name)
             return Take(beats: beats, camera: Camera(x: place.x + shift.x, z: place.z + shift.y, zoom: place.zoom * zoom), push: push, pan: pan, hour: hour, garoa: garoa, sign: place)
         }
         func view(_ x: Float, _ z: Float, _ zoom: Float, _ beats: Double, push: Float = 0.94, pan: P2 = .zero, hour: Float? = nil, garoa: Float? = nil) -> Take {

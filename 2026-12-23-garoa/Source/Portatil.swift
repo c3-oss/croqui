@@ -137,7 +137,7 @@ final class Portatil: Kit {
                 let z = road.center + side * (road.half - 0.25)
                 b.slab(road.alongX ? Rect(part.0, z - 0.16, part.1, z + 0.16) : Rect(z - 0.16, part.0, z + 0.16, part.1), 0.02, tone(road.major ? 1 : 2))
             }
-            if road.major { for a in stride(from: part.0 + 1, to: part.1 - 2, by: 4) { b.slab(road.alongX ? Rect(a, road.center - 0.2, a + 2, road.center + 0.2) : Rect(road.center - 0.2, a, road.center + 0.2, a + 2), 0.02, tone(2)) } }
+            if road.major { for a in stride(from: part.0 + 1, to: part.1 - 2, by: 4) { for z in road.ways { b.slab(road.alongX ? Rect(a, z - 0.2, a + 2, z + 0.2) : Rect(z - 0.2, a, z + 0.2, a + 2), 0.02, tone(2)) } } }
         }
         city.along(road, crossings, road.major ? 7 : 11) { p, q, yaw in
             switch city.random.unit() {
@@ -160,7 +160,7 @@ final class Portatil: Kit {
         if r.short < 5.5 { return rows(r.grown(-1.3), y) }
         if far && city.random.chance(0.35) { return rows(r.grown(-1.3), y) }
         if zone == .butanta || city.random.chance(0.09) { return meadow(r.grown(-0.6), y) }
-        if r.short > 14 && City.clearance(r) > 9 && city.random.chance(0.16) { return gym(r.grown(-1.4), y) }
+        if r.short > 14 && city.town.clearance(r) > 9 && city.random.chance(0.16) { return gym(r.grown(-1.4), y) }
         city.lots(r.grown(-0.5), max(8, City.lot(zone) * 1.2)) { lot in
             let (kind, height) = city.rise(lot, zone)
             let body = lot.grown(-0.7)

@@ -45,7 +45,7 @@ enum Hud {
             let lit = Control.all.map { state($0, s) }
             add("bar", size + " \(lit) \(s.style ?? -1) \(s.hovered ?? -1)") { bar(face, s, lit, width, height) }
             let frame = window(s)
-            add("map", size + " \(frame) \(Chart.quarter(s.camera.yaw)) \(Int(s.hour * 6)) \(Int(s.garoa * 5))") { map(face, s, frame, width) }
+            add("map", size + " \(s.town) \(frame) \(Chart.quarter(s.camera.yaw)) \(Int(s.hour * 6)) \(Int(s.garoa * 5))") { map(face, s, frame, width) }
             if let hovered = s.hovered {
                 let cartridge = Cartridge.all[hovered]
                 add("note", size + " \(hovered)") { note(face, cartridge.name, cartridge.note, hovered, width, height) }
@@ -202,7 +202,7 @@ enum Hud {
         let c = Sheet(Chart.width + e * 2, Chart.height + 17 + e * 2)
         face.panel(c, c.box)
         let chart = Box(e, e, Chart.width, Chart.height)
-        face.map(c, chart, Chart.read(Chart.quarter(s.camera.yaw)))
+        face.map(c, chart, Chart.read(s.town, Chart.quarter(s.camera.yaw)))
         let (left, top) = (max(0, frame.x), max(0, frame.y))
         let view = Box(e + left, e + top, min(Chart.width, frame.right) - left, min(Chart.height, frame.bottom) - top)
         if view.w > 2 && view.h > 2 {
@@ -259,9 +259,10 @@ enum Hud {
 
         init(_ face: Face, _ menu: Menu, _ width: Int, _ height: Int) {
             labels = menu.items.map { face.loud.width(Menu.label($0)) }.max()!
-            values = max(Menu.steps * 5 - 1, Cartridge.all.map { face.letters.width($0.name) }.max()!) + 20
+            values = max(Menu.steps * 5 - 1, (Cartridge.all.map(\.name) + Town.all.map(\.name)).map { face.letters.width($0) }.max()!) + 20
             let logo = Logo.shared
-            let w = 8 + labels + 12 + values + 2 + face.edge * 2
+            let least = 8 + labels + values + 2 + face.edge * 2
+            let w = least + max(4, min(12, width - 8 - least))
             let h = menu.items.count * Opening.line + face.edge * 2 + max(0, face.head - face.edge + 3)
             let low = 10 + face.edge * 2
             let tall = logo.height + 2 + h + 4 + low
@@ -290,14 +291,14 @@ enum Hud {
             let ink = face.line(c, line, chosen: chosen)
             face.word(c, Menu.label(item), line.x + 8, line.y + 3, ink, bold: true)
             let (left, right) = (line.right - place.values, line.right - 2)
-            if [.style, .music, .ambience].contains(item) {
+            if [.town, .style, .music, .ambience].contains(item) {
                 c.text("‹", left + 2, line.y + 3, .plain, chosen ? ink : face.faint)
                 c.text("›", right - 5, line.y + 3, .plain, chosen ? ink : face.faint)
                 areas.append((Box(left - 2, line.y, 12, line.h), .change(i, -1)))
                 areas.append((Box(right - 10, line.y, 12, line.h), .change(i, 1)))
                 let middle = (left + right) / 2
-                if item == .style {
-                    let name = Cartridge.all[menu.style].name
+                if item == .style || item == .town {
+                    let name = item == .town ? Town.all[menu.town].name : Cartridge.all[menu.style].name
                     face.word(c, name, middle - face.letters.width(name) / 2, line.y + 3, ink)
                 } else {
                     let value = item == .music ? menu.music : menu.ambience

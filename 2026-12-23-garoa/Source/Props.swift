@@ -89,6 +89,27 @@ enum Props {
         case .rotor:
             for k in 0..<4 { b.at(0, 0, 0, yaw: Float(k) * .pi / 2) { b.box(0.72, 0.92, 0, 1.4, 0.02, 0.09, hex(0x25282A), under: true) } }
         case .plane: plane(b)
+        case .sail:
+            b.taper(Rect(-1.1, -0.24, 1.1, 0.24), Rect(-1.4, -0.36, 1.5, 0.36), 0, 0.34, P3(1, 1, 1), Skin(.paint), top: hex(0x9A7A54))
+            b.beam(P3(0.15, 0.3, 0), P3(0.15, 3.5, 0), 0.07, hex(0x8A7A64))
+            for z in [0.02, -0.02] as [Float] {
+                let q = [P3(0.1, 0.62, z), P3(-1.35, 0.7, z), P3(0.1, 3.4, z), P3(1.4, 0.55, z)]
+                if z > 0 { b.tri(q[1], q[0], q[2], hex(0xF6F3EA)); b.tri(q[0], q[3], q[2], hex(0xEDE8DA)) } else { b.tri(q[0], q[1], q[2], hex(0xF6F3EA)); b.tri(q[3], q[0], q[2], hex(0xEDE8DA)) }
+            }
+        case .ferry:
+            b.taper(Rect(-3.4, -0.9, 3.2, 0.9), Rect(-3.8, -1.1, 4, 1.1), 0, 0.7, P3(1, 1, 1), Skin(.paint), top: hex(0xB9B4A6))
+            b.box(-0.2, 0.7, 0, 5.8, 0.8, 1.8, hex(0xF1EFE8), Skin(.ribbon, 0.5, 0.8, seed: 7), under: true)
+            b.box(-0.2, 1.5, 0, 6.2, 0.1, 2, hex(0xD8D5CC), under: true)
+            b.box(1.7, 1.6, 0, 1.2, 0.6, 1.2, hex(0xF1EFE8), Skin(.ribbon, 0.5, 0.6, seed: 7))
+            b.cylinder(-1.4, 1.6, 0, 0.3, 0.26, 0.9, P3(1, 1, 1), Skin(.paint), n: 10, top: hex(0x26282A))
+        case .cabin:
+            b.beam(P3(0, 0, 0), P3(0, -1, 0), 0.08, hex(0x4A5052))
+            b.box(0, -2, 0, 2, 1, 1.1, hex(0x3E5A66), Skin(.curtain, 0.5, 1, seed: 5), top: P3(1, 1, 1), roof: Skin(.paint), under: true)
+            b.box(0, -2.05, 0, 2.06, 0.3, 1.16, P3(1, 1, 1), Skin(.paint), under: true)
+        case .parasol:
+            b.beam(P3(0, 0, 0), P3(0, 0.62, 0), 0.03, hex(0xE8E4DA))
+            b.cylinder(0, 0.5, 0, 0.48, 0.02, 0.2, P3(1, 1, 1), Skin(.paint), n: 10)
+            b.box(0.5, 0.03, 0.2, 0.62, 0.05, 0.24, hex(0xEDE9DF))
         default: break
         }
         return b

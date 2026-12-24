@@ -3,7 +3,7 @@ import Foundation
 /// Everything a key, a click or a menu can ask for.
 enum Command: Equatable {
     case menu, tour, garoa, smooth, lens, signs, sound, record, full, hide
-    case style(Int), nextStyle(Int), turn(Int), place(Int), hour(Float), nextHour(Int), fly(Float, Float)
+    case style(Int), nextStyle(Int), town(Int), nextTown(Int), turn(Int), place(Int), hour(Float), nextHour(Int), fly(Float, Float)
     /// A line of the opening menu: point at it, press it, or move its value.
     case point(Int), press(Int), change(Int, Int)
 }
@@ -16,7 +16,7 @@ struct Control {
     nonisolated(unsafe) static var all = [
         Control(key: "espaço", label: "passeio", command: .tour), Control(key: "WASD", label: "mover"), Control(key: "+ −", label: "zoom"), Control(key: "Q E", label: "girar", command: .turn(1)),
         Control(key: "[ ]", label: "lugares", command: .place(1)), Control(key: "1-5", label: "hora"), Control(key: ", .", label: "relógio"), Control(key: "G", label: "garoa", command: .garoa),
-        Control(key: "P", label: "mapa", command: .nextStyle(1)), Control(key: "M", label: "maquete", command: .smooth), Control(key: "T", label: "tubo", command: .lens), Control(key: "L", label: "placas", command: .signs),
+        Control(key: "C", label: "cidade", command: .nextTown(1)), Control(key: "P", label: "mapa", command: .nextStyle(1)), Control(key: "M", label: "maquete", command: .smooth), Control(key: "T", label: "tubo", command: .lens), Control(key: "L", label: "placas", command: .signs),
         Control(key: "N", label: "som", command: .sound), Control(key: "R", label: "gravar", command: .record), Control(key: "F", label: "tela", command: .full), Control(key: "H", label: "ocultar", command: .hide),
         Control(key: "esc", label: "menu", command: .menu),
     ]
@@ -34,7 +34,7 @@ struct Control {
 
 /// The menu that opens the piece and that Esc brings back.
 struct Menu: Equatable {
-    enum Item: Equatable { case resume, explore, tour, style, music, ambience, quit }
+    enum Item: Equatable { case resume, explore, tour, town, style, music, ambience, quit }
 
     static let steps = 8
     #if os(WASI) || os(iOS)
@@ -45,14 +45,14 @@ struct Menu: Equatable {
     #endif
     var items: [Item]
     var chosen = 0
-    var style: Int
+    var style, town: Int
     /// From zero to `steps`.
     var music, ambience: Int
 
     /// `paused` puts "continuar" on top.
-    init(paused: Bool, style: Int, music: Int, ambience: Int) {
-        items = (paused ? [.resume] : []) + [.explore, .tour, .style, .music, .ambience] + Menu.last
-        (self.style, self.music, self.ambience) = (style, music, ambience)
+    init(paused: Bool, style: Int, town: Int = 0, music: Int, ambience: Int) {
+        items = (paused ? [.resume] : []) + [.explore, .tour, .town, .style, .music, .ambience] + Menu.last
+        (self.style, self.town, self.music, self.ambience) = (style, town, music, ambience)
     }
 
     static func label(_ item: Item) -> String {
@@ -60,6 +60,7 @@ struct Menu: Equatable {
         case .resume: "continuar"
         case .explore: "explorar"
         case .tour: "passeio"
+        case .town: "cidade"
         case .style: "mapa"
         case .music: "música"
         case .ambience: "ambiente"
@@ -72,6 +73,7 @@ struct Menu: Equatable {
     /// Changes the value of a line. Returns false on those that have none.
     mutating func change(_ line: Int, _ by: Int) -> Bool {
         switch items[line] {
+        case .town: town = (town + by + Town.all.count) % Town.all.count
         case .style: style = (style + by + Cartridge.all.count) % Cartridge.all.count
         case .music: music = min(Menu.steps, max(0, music + by))
         case .ambience: ambience = min(Menu.steps, max(0, ambience + by))
@@ -85,6 +87,7 @@ struct Menu: Equatable {
 struct Status: Equatable {
     /// Without one the city is the smooth miniature, which borrows the controls of the first style.
     var style: Int? = 0
+    var town = 0
     var hour: Float = 16.2
     var garoa: Float = 0
     var camera = Camera(x: 0, z: 0, zoom: 100)

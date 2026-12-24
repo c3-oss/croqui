@@ -1,17 +1,17 @@
 import Foundation
 import simd
 
-/// One visit to the city: where the view is, what time it is there, and what keys, clicks and menus do about it.
+/// One visit to the cities: where the view is, what time it is there, and what keys, clicks and menus do about it.
 final class Visit {
-    let tour = Tour()
+    private(set) var town: Int
+    private var tour: Tour
     private(set) var touring: Bool
     private(set) var time = 40.0
 
     /// Dawn, morning, midday, late afternoon and night.
     private static let hours: [Float] = [5.6, 9, 12.5, 17.8, 21]
 
-    private var camera = Place.named("MASP").camera
-    private var goal = Place.named("MASP").camera
+    private var camera, goal: Camera
     private var glide: (from: Camera, to: Camera, start: Double, length: Double)?
     private var velocity = P2.zero
     private var hour: Float = 16.2
@@ -35,7 +35,7 @@ final class Visit {
 
     private var tourTime: Float = 0
     private var handoff: (scene: Scene, start: Double)?
-    private var current: Scene
+    private(set) var current: Scene
     private var keys = Set<String>()
     private var dragging = false
     private var turning = false
@@ -46,6 +46,7 @@ final class Visit {
     var size = P2(16, 9)
     /// What only the window can do.
     var onStyle: () -> Void = {}
+    var onTown: () -> Void = {}
     var toggleFull: () -> Void = {}
     var toggleRecording: () -> Void = {}
     var leave: () -> Void = {}
@@ -54,16 +55,22 @@ final class Visit {
     /// Remembers a choice for the next visit.
     var keep: (String, Any) -> Void = { _, _ in }
 
-    init(touring: Bool, look: Look, sound: Sound?) {
+    init(touring: Bool, look: Look, town: Int = 0, sound: Sound?) {
         self.touring = touring
         self.look = look
+        self.town = town
+        tour = Tour(town)
+        camera = Town.all[town].places[0].camera
+        goal = camera
         self.sound = sound
         started = touring
         tubeGoal = look.tube
-        current = Scene(camera: Place.named("MASP").camera, hour: 16.2, garoa: 0, tilt: 0.3)
+        current = Scene(town: town, camera: camera, hour: 16.2, garoa: 0, tilt: 0.3)
         sound?.play(look.style ?? 0)
-        if !touring { lobby = Menu(paused: false, style: look.style ?? 0, music: volume(sound?.music), ambience: volume(sound?.ambience)) }
+        if !touring { lobby = Menu(paused: false, style: look.style ?? 0, town: town, music: volume(sound?.music), ambience: volume(sound?.ambience)) }
     }
+
+    private var places: [Place] { Town.all[town].places }
 
     private func volume(_ level: Float?) -> Int { Int(((level ?? 0) * Float(Menu.steps)).rounded()) }
 
@@ -82,13 +89,13 @@ final class Visit {
         if look.tube < 0.01 && tubeGoal == 0 { look.tube = 0 }
         if lobby != nil {
             if started { return current }
-            // Behind the opening menu the view strolls around the MASP.
+            // Behind the opening menu the view strolls around the first place.
             let t = Float(time - 40)
-            var camera = Place.named("MASP").camera
+            var camera = places[0].camera
             camera.x += 15 * sinf(t * 0.05)
             camera.z += 11 * sinf(t * 0.037)
             camera.zoom = 62
-            current = Scene(camera: camera, hour: 17.3, garoa: 0, tilt: 0.3)
+            current = Scene(town: town, camera: camera, hour: 17.3, garoa: 0, tilt: 0.3)
             return current
         }
         if touring {
@@ -116,12 +123,12 @@ final class Visit {
         garoa += (garoaGoal - garoa) * (1 - expf(-dt * 1.2))
         tilt += (tiltGoal - tilt) * ease
 
-        let near = Place.all.filter { hypotf($0.x - camera.x, $0.z - camera.z) < max(9, camera.zoom * 0.24) && camera.zoom < $0.zoom * 1.9 }
+        let near = places.filter { hypotf($0.x - camera.x, $0.z - camera.z) < max(9, camera.zoom * 0.24) && camera.zoom < $0.zoom * 1.9 }
             .min { hypotf($0.x - camera.x, $0.z - camera.z) < hypotf($1.x - camera.x, $1.z - camera.z) }
         let showing = near != nil && near?.name == caption?.name
         captionOpacity = clamp(captionOpacity + (showing ? dt * 2.4 : -dt * 3.4))
         if captionOpacity == 0 { caption = near }
-        current = Scene(camera: camera, hour: hour, garoa: garoa, tilt: tilt, caption: caption, opacity: smooth(0, 1, captionOpacity))
+        current = Scene(town: town, camera: camera, hour: hour, garoa: garoa, tilt: tilt, caption: caption, opacity: smooth(0, 1, captionOpacity))
         return current
     }
 
@@ -163,8 +170,9 @@ final class Visit {
 
     private func limit() {
         goal.zoom = clamp(goal.zoom, 14, 300)
-        goal.x = clamp(goal.x, -262, 244)
-        goal.z = clamp(goal.z, -212, 244)
+        let reach = Town.all[town].reach
+        goal.x = clamp(goal.x, reach.x0, reach.x1)
+        goal.z = clamp(goal.z, reach.z0, reach.z1)
     }
 
     // MARK: Commands
@@ -208,9 +216,9 @@ final class Visit {
     }
 
     private func step(_ by: Int) {
-        let i = Place.all.firstIndex { $0.name == (glide.map { g in Place.all.first { $0.x == g.to.x && $0.z == g.to.z }?.name } ?? caption?.name) }
-        let n = Place.all.count
-        go(to: Place.all[((i ?? (by > 0 ? -1 : 0)) + by + n) % n])
+        let i = places.firstIndex { $0.name == (glide.map { g in places.first { $0.x == g.to.x && $0.z == g.to.z }?.name } ?? caption?.name) }
+        let n = places.count
+        go(to: places[((i ?? (by > 0 ? -1 : 0)) + by + n) % n])
     }
 
     private func set(hour: Float) {
@@ -236,6 +244,26 @@ final class Visit {
         sound?.play(style ?? 0)
         keep("style", (style ?? 0) + 1)
         if lobby == nil { say(style.map { Cartridge.all[$0].name + " · " + Cartridge.all[$0].note } ?? Cartridge.name(nil)) }
+    }
+
+    /// Travels to another city: a tour starts its day there, a visitor comes down over its first place.
+    private func set(town: Int) {
+        guard town != self.town else { return }
+        self.town = town
+        tour = Tour(town)
+        lobby?.town = town
+        keep("town", town + 1)
+        (tourTime, handoff, caption, captionOpacity, velocity) = (0, nil, nil, 0, .zero)
+        let home = places[0].camera
+        camera = home
+        if started && !touring {
+            camera.zoom = min(300, home.zoom * 2.6)
+            glide = (camera, home, time, 4.5)
+        }
+        goal = home
+        current = Scene(town: town, camera: home, hour: current.hour, garoa: current.garoa, tilt: current.tilt)
+        if lobby == nil { say(Town.all[town].name + " · " + Town.all[town].note) }
+        onTown()
     }
 
     /// Shows a few words for a moment.
@@ -296,12 +324,12 @@ final class Visit {
         case .explore:
             let first = !started
             close()
-            if first { go(to: Place.named("MASP"), length: 3) } else { takeOver() }
+            if first { go(to: places[0], length: 3) } else { takeOver() }
         case .tour:
             close()
             if !touring { toggleTour() }
         case .quit: leave()
-        case .style, .music, .ambience: return change(line, 1)
+        case .town, .style, .music, .ambience: return change(line, 1)
         }
         tick(.press)
     }
@@ -311,6 +339,7 @@ final class Visit {
         lobby?.chosen = line
         guard lobby?.change(line, by) == true, let now = lobby else { return }
         if now.style != open.style { set(style: now.style) }
+        if now.town != open.town { set(town: now.town) }
         sound?.music = Float(now.music) / Float(Menu.steps)
         sound?.ambience = Float(now.ambience) / Float(Menu.steps)
         keep("music", Float(now.music) / Float(Menu.steps))
@@ -322,7 +351,7 @@ final class Visit {
         if lobby == nil {
             releaseKeys()
             glide = nil
-            lobby = Menu(paused: true, style: look.style ?? 0, music: volume(sound?.music), ambience: volume(sound?.ambience))
+            lobby = Menu(paused: true, style: look.style ?? 0, town: town, music: volume(sound?.music), ambience: volume(sound?.ambience))
             tick(.back)
         } else if started {
             close()
@@ -344,6 +373,8 @@ final class Visit {
         case .menu: return toggleMenu()
         case .style(let i): set(style: i)
         case .nextStyle(let by): step(style: by)
+        case .town(let i): set(town: i)
+        case .nextTown(let by): set(town: (town + by + Town.all.count) % Town.all.count)
         case .full: toggleFull()
         case .hide:
             bare.toggle()
@@ -386,7 +417,7 @@ final class Visit {
 
     var status: Status {
         var s = Status()
-        s.style = look.style
+        (s.style, s.town) = (look.style, town)
         (s.hour, s.garoa, s.camera) = (current.hour, current.garoa, current.camera)
         s.aspect = size.x / max(1, size.y)
         (s.touring, s.tube, s.signs, s.sound) = (touring, look.style == nil ? tiltGoal > 0.1 : tubeGoal > 0.5, captions, sound?.on ?? false)
@@ -412,6 +443,7 @@ final class Visit {
             case "f": perform(.full)
             case "n": perform(.sound)
             case "p": perform(.nextStyle(shift ? -1 : 1))
+            case "c": perform(.nextTown(shift ? -1 : 1))
             default: return false
             }
             return true
@@ -433,6 +465,7 @@ final class Visit {
         case "]": perform(.place(1))
         case "g": perform(.garoa)
         case "p": perform(.nextStyle(shift ? -1 : 1))
+        case "c": if !command { perform(.nextTown(shift ? -1 : 1)) }
         case "m": perform(.smooth)
         case "t": perform(.lens)
         case "l": perform(.signs)

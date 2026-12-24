@@ -121,8 +121,8 @@ final class Metropole: Kit {
         let yellow = hex(0xF0D040)
         for part in cutInterval(road.from, road.to, crossings.map { ($0.0 - $0.1 - 0.6, $0.0 + $0.1 + 0.6) }) where part.1 - part.0 > 3 {
             for a in stride(from: part.0 + 0.5, to: part.1 - 1, by: 2.6) {
-                for lane in road.major ? [-0.12, 0.12] : [0] as [Float] {
-                    let (z, w) = (road.center + lane * (road.half > 5 ? 8 : 1), Float(0.14))
+                for lane in road.split ? road.ways : road.major ? [-0.12, 0.12] : [0] as [Float] {
+                    let (z, w) = (road.split ? lane : road.center + lane * (road.half > 5 ? 8 : 1), Float(0.14))
                     b.slab(road.alongX ? Rect(a, z - w / 2, a + 1.4, z + w / 2) : Rect(z - w / 2, a, z + w / 2, a + 1.4), 0.02, road.half > 5 ? white : yellow)
                 }
             }
@@ -141,7 +141,7 @@ final class Metropole: Kit {
         var last: P3?
         for a in stride(from: road.from + 4, to: road.to - 2, by: 12.5) {
             let p = road.alongX ? P3(a, 0.14, edge) : P3(edge, 0.14, a)
-            if City.landmarks.contains(where: { $0.contains(p.x, p.z) }) || crossings.contains(where: { abs($0.0 - a) < $0.1 + 0.4 }) { continue }
+            if city.town.taken(p.x, p.z) || crossings.contains(where: { abs($0.0 - a) < $0.1 + 0.4 }) { continue }
             plant(Self.pylon, p.x, p.z, y: 0.14, yaw: road.alongX ? 0 : .pi / 2)
             if let q = last, simd_distance(p, q) < 28 {
                 for side in [-0.75, 0.75] as [Float] {
@@ -161,7 +161,7 @@ final class Metropole: Kit {
     override func block(_ r: Rect, _ zone: District, _ far: Bool) {
         b.box(r.cx, 0, r.cz, r.w, 0.14, r.d, hex(0x7A5230), roof: .tile(Art.earth.rawValue, 4))
         if r.short < 5.5 { return scatter(r.grown(-0.8), Int(r.w * r.d * 0.05)) { x, z in plant(Self.pines, x, z, y: 0.14, scale: city.random.range(0.8, 1.2)) } }
-        let limit = City.clearance(r)
+        let limit = city.town.clearance(r)
         let remote = far || zone == .outskirts || zone == .butanta || zone == .morumbi
         if limit > 26 && r.short > 13 && (remote || zone == .bras) && city.random.chance(0.34) {
             special += 1
@@ -412,7 +412,7 @@ final class Metropole: Kit {
     }
 
     override func finish() {
-        for p in [P2(-88, 45), P2(140, -120), P2(-120, 140), P2(170, 20)] where !City.landmarks.contains(where: { $0.contains(p.x, p.y) }) { plant(Self.tank, p.x, p.y, scale: 1.3) }
+        for p in [P2(-88, 45), P2(140, -120), P2(-120, 140), P2(170, 20)] where !city.town.taken(p.x, p.y) && city.town.dry(p.x, p.y) { plant(Self.tank, p.x, p.y, scale: 1.3) }
     }
 
     // MARK: Motion

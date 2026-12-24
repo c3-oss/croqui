@@ -10,6 +10,8 @@ enum Style: UInt8, CaseIterable {
     case brickhome, pool, flower
     /// Painted tile, the same without a shadow, and a standing picture that faces the view.
     case sheet, paper, sprite
+    /// Beach, waves that break on it and the paving of Copacabana. Their coordinates run along the shore and across it.
+    case sand, surf, waves
 
     var painted: Bool { self == .sheet || self == .paper }
     /// Walls whose texture coordinates count windows.

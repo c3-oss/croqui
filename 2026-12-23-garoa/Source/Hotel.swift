@@ -164,7 +164,7 @@ final class Hotel: Kit {
         for part in cutInterval(road.from, road.to, crossings.map { ($0.0 - $0.1, $0.0 + $0.1) }) where part.1 - part.0 > 3 {
             func strip(_ a: Float, _ c: Float, _ y: Float, _ color: P3) { b.slab(road.alongX ? Rect(part.0 + 0.4, road.center + a, part.1 - 0.4, road.center + c) : Rect(road.center + a, part.0 + 0.4, road.center + c, part.1 - 0.4), y, color) }
             let w = road.half - (road.major ? 0.9 : 0.7)
-            strip(-w, w, 0.02, road.major ? red : hex(0x7868B8))
+            for part in road.split ? [(-w, -road.median), (road.median, w)] : [(-w, w)] { strip(part.0, part.1, 0.02, road.major ? red : hex(0x7868B8)) }
             for side in [-1, 1] as [Float] { strip(side * (w - 0.35) - 0.12, side * (w - 0.35) + 0.12, 0.035, road.major ? gold : hex(0xC8B8F0)) }
         }
         city.along(road, crossings, road.major ? 4.8 : 9) { p, q, yaw in

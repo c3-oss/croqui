@@ -158,7 +158,7 @@ final class Neon: Kit {
                 let r = road.alongX ? Rect(part.0, z - 0.07, part.1, z + 0.07) : Rect(z - 0.07, part.0, z + 0.07, part.1)
                 b.slab(r, 0.03, side > 0 ? one : two, Skin(.neon))
             }
-            if road.major { for a in stride(from: part.0 + 1, to: part.1 - 1, by: 3) { b.slab(road.alongX ? Rect(a, road.center - 0.06, a + 1.2, road.center + 0.06) : Rect(road.center - 0.06, a, road.center + 0.06, a + 1.2), 0.03, hex(0xFFE0A0), Skin(.neon)) } }
+            if road.major { for a in stride(from: part.0 + 1, to: part.1 - 1, by: 3) { for z in road.ways { b.slab(road.alongX ? Rect(a, z - 0.06, a + 1.2, z + 0.06) : Rect(z - 0.06, a, z + 0.06, a + 1.2), 0.03, hex(0xFFE0A0), Skin(.neon)) } } }
         }
         city.along(road, crossings, road.major ? 9 : 12) { p, q, yaw in
             plant(.lamp, p.x, p.y, yaw: yaw, tint: tube())
@@ -173,7 +173,7 @@ final class Neon: Kit {
     override func block(_ r: Rect, _ zone: District, _ far: Bool) {
         b.box(r.cx, 0, r.cz, r.w, 0.14, r.d, hex(0x3A3C4C), roof: skin(.deck, 5))
         if r.short < 5.5 { return market(r.grown(-0.6), 0.14) }
-        let limit = City.clearance(r)
+        let limit = city.town.clearance(r)
         if limit > 30 && r.short > 14 && city.random.chance(0.16) {
             special += 1
             return special % 3 == 0 ? refinery(r) : pyramid(r)
@@ -182,9 +182,9 @@ final class Neon: Kit {
         if zone == .butanta || city.random.chance(0.06) { return market(inner, 0.14) }
         city.lots(inner, City.lot(zone) * 1.15) { lot in
             let (kind, height) = city.rise(lot, zone)
-            let h = min(max(height * 1.45, height + 2), max(height, City.clearance(lot) * 1.05))
+            let h = min(max(height * 1.45, height + 2), max(height, city.town.clearance(lot) * 1.05))
             switch kind {
-            case .house, .shop, .brick, .shed: h > 9 ? hive(lot, h) : city.random.chance(0.35) ? market(lot, 0.17) : hive(lot, min(max(h, 4), max(3, City.clearance(lot))))
+            case .house, .shop, .brick, .shed: h > 9 ? hive(lot, h) : city.random.chance(0.35) ? market(lot, 0.17) : hive(lot, min(max(h, 4), max(3, city.town.clearance(lot))))
             case .parking: market(lot, 0.17)
             case .old, .home: city.random.chance(0.5) ? hive(lot, h) : mega(lot, h)
             default: mega(lot, h)
@@ -350,7 +350,7 @@ final class Neon: Kit {
                 let level = min(h, k) * city.random.range(0.45, 0.8)
                 let span: Rect
                 if x1 - x0 > 1.8 && z0 - z1 > 0.8 && z0 - z1 < 11 { span = Rect((x0 + x1) / 2 - 0.7, z1 - 0.3, (x0 + x1) / 2 + 0.7, z0 + 0.3) } else if z1 - z0 > 1.8 && x0 - x1 > 0.8 && x0 - x1 < 11 { span = Rect(x1 - 0.3, (z0 + z1) / 2 - 0.7, x0 + 0.3, (z0 + z1) / 2 + 0.7) } else { continue }
-                if city.random.chance(0.45) || City.landmarks.contains(where: { $0.hits(span) }) { continue }
+                if city.random.chance(0.45) || city.town.landmarks.contains(where: { $0.hits(span) }) { continue }
                 b.box(span.cx, level, span.cz, span.w, 1.1, span.d, white, skin(.columns, 6), top: hex(0x34364A), under: true)
                 b.box(span.cx, level - 0.12, span.cz, span.w, 0.12, span.d, hex(0x20E8F0), Skin(.neon), under: true)
                 built += 1
@@ -362,11 +362,7 @@ final class Neon: Kit {
     // MARK: Motion
 
     override func emit(_ t: Float, _ put: (Prop, Instance) -> Void) {
-        let lanes: [(Bool, Float, Float, Float)] = [
-            (true, 2, 15, 1), (true, -3, 19, -1), (true, -100, 24, 1), (true, -98, 28, -1), (true, 60, 22, 1), (true, 122, 26, -1), (true, -44, 32, 1), (true, 151, 18, 1), (true, 240, 24, -1),
-            (false, 23, 21, 1), (false, 26, 26, -1), (false, -26, 23, 1), (false, 66, 29, -1), (false, -100, 20, 1), (false, 128, 25, -1), (false, 186, 21, 1), (false, -206, 26, 1),
-        ]
-        for (n, (alongX, at, y, way)) in lanes.enumerated() {
+        for (n, (alongX, at, y, way)) in city.town.flights.enumerated() {
             for k in 0..<34 {
                 let gap = Float((k * 37 + n * 11) % 17) * 0.55
                 let s = wrap(t * (13 + Float(n % 4) * 1.6) * way + Float(k) * 17.6 + gap, 600) - 300

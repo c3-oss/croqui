@@ -366,6 +366,18 @@ fragment Surface surfaceFS(Solid in [[stage_in]], bool front [[front_facing]], c
         glow += mix(f.fog.rgb, f.sky.rgb, .4) * (st == S_water ? .2 : .08) + f.sunColor.rgb * pow(max(dot(R, f.sun.xyz), 0.), 180) * 1.4 * sh;
         if (st == S_pool) glow += in.color * (night * .6 + .12 * smoothstep(.62, .8, a) * f.sunColor.rgb);
         mirror = st == S_water ? .75 : .25;
+    } else if (st == S_sand) {
+        base *= .84 + .2 * vnoise(ground * .5) + .12 * vnoise(ground * 2.6) * (1 - smoothstep(.1, .6, ppu));
+    } else if (st == S_surf) {
+        float curl = vnoise(float2(uv.x * .11, 7)) * .7 + vnoise(float2(uv.x * .6, t * .2)) * .12, run = fract(uv.y * 1.6 + t * .06 + curl);
+        float crest = smoothstep(.72, .9, run) * (1 - smoothstep(.93, 1., run)) * (1 - smoothstep(.5, .95, uv.y));
+        float rim = 1 - smoothstep(.02, .1, abs(uv.y - .1 - .07 * sin(t * .4 + curl * 9)));
+        base = mix(base * (.75 + .4 * vnoise(ground * .8 + t * .5)), float3(.86), saturate(crest + rim * .8));
+        glow += mix(f.fog.rgb, f.sky.rgb, .4) * .16;
+        mirror = .3;
+    } else if (st == S_waves) {
+        float a = uv.y * 3 + .42 * sin(uv.x * 1.9), k = fract(a), soft = w.y * 3 + w.x * .8;
+        base = mix(mix(float3(.035), float3(.66), smoothstep(-soft, soft, min(k, 1 - k) - .25)), float3(.33), smoothstep(.35, .9, soft));
     } else if (st == S_neon) { glow += in.color * (.12 + 2.6 * night);
     } else if (st == S_flood) { glow += in.color * .42 * night; base *= .92 + .1 * vnoise(in.world.xy * 1.3 + in.world.z);
     } else if (st == S_beacon) { glow += float3(1, .02, .01) * (.25 + 7 * pow(.5 + .5 * sin(t * 2.4 + in.world.x), 8)) * (.25 + night);

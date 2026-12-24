@@ -7,7 +7,7 @@ struct Chart {
 
     static let (width, height) = (80, 40)
     private static let scale: Float = Float(width) / 2 / (City.extent * Float(2).squareRoot())
-    nonisolated(unsafe) private static var made: [Int: [Ground]] = [:]
+    nonisolated(unsafe) private static var made: [SIMD2<Int>: [Ground]] = [:]
 
     /// Point of the chart where a place of the city falls, for a view turned by quarters.
     static func place(_ x: Float, _ z: Float, _ quarter: Int) -> P2 {
@@ -26,15 +26,15 @@ struct Chart {
     static func quarter(_ yaw: Float) -> Int { ((Int(((yaw - .pi / 4) / (.pi / 2)).rounded()) % 4) + 4) % 4 }
 
     /// What each point of the chart shows, row by row.
-    static func read(_ quarter: Int) -> [Ground] {
-        if let ready = made[quarter] { return ready }
-        let parks = [Rect(73, 36, 181, 126), Rect(-292, -120, -246, -24), City.valley, Rect(134, -67, 182, -7)]
+    static func read(_ index: Int, _ quarter: Int) -> [Ground] {
+        if let ready = made[SIMD2(index, quarter)] { return ready }
+        let town = Town.all[index]
         var out = [Ground](repeating: .none, count: width * height)
         for y in 0..<height {
             for x in 0..<width {
                 guard let p = ground(Float(x) + 0.5, Float(y) + 0.5, quarter) else { continue }
-                let water = [City.river, City.tiete].contains { $0.grown(5).contains(p.x, p.y) }
-                out[y * width + x] = water ? .water : parks.contains { $0.contains(p.x, p.y) } ? .park : .land
+                let water = town.sea?(p.x, p.y) == true || town.water.contains { $0.grown(5).contains(p.x, p.y) }
+                out[y * width + x] = water ? .water : town.parks.contains { $0.contains(p.x, p.y) } ? .park : .land
             }
         }
         func mark(_ x: Float, _ z: Float, _ kind: Ground) {
@@ -42,11 +42,14 @@ struct Chart {
             let (i, j) = (Int(p.x), Int(p.y))
             if i >= 0, j >= 0, i < width, j < height, out[j * width + i] != .none { out[j * width + i] = kind }
         }
-        for road in City.avenues where road.half >= 4.5 && road.center < 125 {
-            for k in stride(from: -City.extent, through: City.extent, by: 3) { if road.alongX { mark(k, road.center, .road) } else { mark(road.center, k, .road) } }
+        for road in town.avenues where road.half >= 4.5 {
+            for k in stride(from: -City.extent, through: City.extent, by: 3) {
+                let p = road.alongX ? P2(k, road.center) : P2(road.center, k)
+                if town.sea?(p.x, p.y) != true { mark(p.x, p.y, .road) }
+            }
         }
-        for place in Place.all { mark(place.x, place.z, .landmark) }
-        made[quarter] = out
+        for place in town.places { mark(place.x, place.z, .landmark) }
+        made[SIMD2(index, quarter)] = out
         return out
     }
 }

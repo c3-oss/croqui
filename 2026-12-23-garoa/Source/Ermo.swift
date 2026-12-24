@@ -175,7 +175,7 @@ final class Ermo: Kit {
             default: plant(Self.scrub, p.x, p.y, y: 0.02, yaw: turn)
             }
         }
-        if road.half >= 7 {
+        if road.half >= 7 && !road.split {
             b.box((road.from + road.to) / 2, 0, road.center, road.to - road.from, 0.12, 1.2, hex(0x8A7E6C), roof: skin(.sand, 9))
         }
         if road.major && road.half < 7 { city.sidewalks(road) }
@@ -192,7 +192,7 @@ final class Ermo: Kit {
         b.box(r.cx, 0, r.cz, r.w, 0.14, r.d, hex(0x8A7E6C), roof: skin(.sand, 9))
         scatter(r, Int(r.w * r.d * 0.022)) { x, z in plant(city.random.pick([Self.scrub, Self.scrub, .tallTree, Self.bones, Self.cactus]), x, z, y: 0.14, yaw: turn) }
         if r.short < 5.5 { return }
-        let limit = City.clearance(r)
+        let limit = city.town.clearance(r)
         if crashed < 3 && r.short > 14 && limit > 8 && city.random.chance(0.07) { return wreckedPlane(r) }
         if zone == .butanta || city.random.chance(0.09) { return farm(r.grown(-0.8)) }
         if city.random.chance(far ? 0.3 : 0.15) { return camp(r.grown(-0.8)) }
@@ -378,12 +378,13 @@ final class Ermo: Kit {
     }
 
     override func finish() {
-        for x in stride(from: Float(-190), to: 280, by: 9) where city.random.chance(0.7) {
-            for z in [-176.7, -179.3] as [Float] where city.random.chance(0.6) { plant(.train, x + city.random.range(-2, 2), z, y: -2.14, yaw: city.random.range(-0.16, 0.16), tint: hex(0x8A4A2C)) }
+        let rails = city.town.trains.filter(\.wrecked)
+        for x in stride(from: (rails.first?.from ?? 0) + 6, to: (rails.first?.to ?? 0) - 10, by: 9) where city.random.chance(0.7) {
+            for line in rails where city.random.chance(0.6) { plant(.train, x + city.random.range(-2, 2), line.z, y: line.y, yaw: city.random.range(-0.16, 0.16), tint: hex(0x8A4A2C)) }
         }
         for _ in 0..<130 {
             let (x, z) = (city.random.range(-280, 280), city.random.range(-240, 280))
-            if !City.landmarks.contains(where: { $0.grown(3).contains(x, z) }) && !City.river.grown(5).contains(x, z) && !City.tiete.grown(5).contains(x, z) && !City.rail.grown(5).contains(x, z) { dune(x, z, city.random.range(1.8, 4.5)) }
+            if !city.town.taken(x, z, 3) && city.town.dry(x, z, 5) { dune(x, z, city.random.range(1.8, 4.5)) }
         }
     }
 
@@ -402,6 +403,7 @@ final class Ermo: Kit {
         }
         for k in 0..<26 {
             let s = wrap(t * 2.6 + Float(k) * 23, 560) - 280
+            if city.town.sea?(s, Float(k * 97 % 420) - 190) == true { continue }
             put(Self.wheel, Instance(s, 0.35 + abs(sinf(t * 2.4 + Float(k))) * 0.5, Float(k * 97 % 420) - 190, yaw: t * 2 + Float(k)))
         }
     }

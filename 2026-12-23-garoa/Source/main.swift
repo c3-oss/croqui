@@ -12,6 +12,7 @@ struct Options {
         return words[i + 1]
     }
     func number(_ name: String) -> Float? { text(name).flatMap(Float.init) }
+    var town: Int { text("--city").flatMap(Town.find) ?? 0 }
     /// A style by number or name. Zero is the smooth miniature.
     var look: Look {
         look(text("--style") ?? "1")
@@ -56,7 +57,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
         var look = options.has("--style") || kept.integer(forKey: "style") == 0 ? options.look : options.look("\(kept.integer(forKey: "style"))")
         if kept.object(forKey: "tube") as? Bool == false { look.tube = 0 }
         self.sound = sound
-        do { stage = try Stage(gpu, resources, rect, touring: options.has("--tour"), look: look, sound: sound) } catch {
+        let town = options.has("--city") ? options.town : min(Town.all.count, max(1, kept.integer(forKey: "town"))) - 1
+        do { stage = try Stage(gpu, resources, rect, touring: options.has("--tour"), look: look, town: town, sound: sound) } catch {
             NSAlert(error: error).runModal()
             return NSApp.terminate(nil)
         }
@@ -66,6 +68,7 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
         stage.saved = { NSWorkspace.shared.activateFileViewerSelecting([$0]) }
         stage.failed = { NSAlert(error: $0).runModal() }
         stage.visit.toggleFull = { [unowned self] in window.toggleFullScreen(nil) }
+        stage.visit.onTown = { [unowned self] in NSApp.mainMenu = menu() }
         stage.visit.leave = { NSApp.terminate(nil) }
         desk = Desk(stage)
         window = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -113,7 +116,8 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
             item("Iniciar ou pausar (espaço)", #selector(toggleTour)), item("Recomeçar do amanhecer", #selector(restartTour)), .separator(),
             item("Gravar ou encerrar gravação (R)", #selector(record)), item("Som (N)", #selector(hush)),
         ])
-        section("Lugares", Place.all.enumerated().map { item($1.name, #selector(visit(_:)), tag: $0) })
+        section("Cidade", Town.all.enumerated().map { item($1.name, #selector(travel(_:)), tag: $0) } + [.separator(), item("Próxima (C)", #selector(next))])
+        section("Lugares", Town.all[stage.visit.town].places.enumerated().map { item($1.name, #selector(visit(_:)), tag: $0) })
         section("Tempo", [
             item("Amanhecer (1)", #selector(clock(_:)), tag: 56), item("Manhã (2)", #selector(clock(_:)), tag: 90), item("Meio-dia (3)", #selector(clock(_:)), tag: 125),
             item("Fim de tarde (4)", #selector(clock(_:)), tag: 178), item("Noite (5)", #selector(clock(_:)), tag: 210), .separator(), item("Garoa (G)", #selector(rain)),
@@ -132,18 +136,21 @@ final class App: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemVa
         if item.action == #selector(toggleTour) { item.state = stage.touring ? .on : .off }
         if item.action == #selector(hush) { item.state = sound?.on == true ? .on : .off }
         if item.action == #selector(record) { item.state = stage.movie != nil ? .on : .off }
+        if item.action == #selector(travel(_:)) { item.state = stage.visit.town == item.tag ? .on : .off }
         if item.action == #selector(paint(_:)) { item.state = (stage.look.style ?? -1) == item.tag ? .on : .off }
         return true
     }
 
     @objc private func paint(_ sender: NSMenuItem) { if sender.tag < 0 { stage.perform(.smooth) } else { stage.perform(.style(sender.tag)) } }
+    @objc private func travel(_ sender: NSMenuItem) { stage.perform(.town(sender.tag)) }
+    @objc private func next() { stage.perform(.nextTown(1)) }
     @objc private func lens() { stage.perform(.lens) }
     @objc private func toggleTour() { stage.perform(.tour) }
     @objc private func restartTour() { stage.visit.restartTour() }
     @objc private func record() { stage.perform(.record) }
     @objc private func rain() { stage.perform(.garoa) }
     @objc private func hush() { stage.perform(.sound) }
-    @objc private func visit(_ sender: NSMenuItem) { stage.visit.go(to: Place.all[sender.tag]) }
+    @objc private func visit(_ sender: NSMenuItem) { stage.visit.go(to: Town.all[stage.visit.town].places[sender.tag]) }
     @objc private func clock(_ sender: NSMenuItem) { stage.perform(.hour(Float(sender.tag) / 10)) }
 }
 
@@ -170,11 +177,11 @@ extension Hud {
     }
 }
 
-/// Still from the tour or the teaser (--at) or from a chosen view (--place, --view, --hour, --garoa).
+/// Still from the tour of a city (--city) or the teaser (--at) or from a chosen view (--place, --view, --hour, --garoa).
 func still(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     let (w, h) = o.size((1920, 1080))
     let renderer = try Renderer(gpu, resources)
-    let tour = Tour()
+    let (tour, town) = (Tour(o.town), Town.all[o.town])
     let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false)
     spec.usage = [.renderTarget, .shaderRead]
     spec.storageMode = .shared
@@ -182,15 +189,15 @@ func still(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     var scene = tour.scene(at: o.number("--at") ?? 0, steady: o.look.style != nil)
     var clock = 60 + Double(o.number("--at") ?? 0)
     if o.number("--at") == nil {
-        var camera = Place.named(o.text("--place") ?? "MASP").camera
+        var camera = (o.text("--place").map(town.place) ?? town.places[0]).camera
         let view = (o.text("--view") ?? "").split(separator: ",").compactMap { Float($0) }
         if view.count >= 3 { camera = Camera(x: view[0], z: view[1], zoom: view[2]) }
         if view.count == 4 { camera.yaw += view[3] * .pi / 2 }
-        scene = Scene(camera: camera, hour: o.number("--hour") ?? 16.2, garoa: o.number("--garoa") ?? 0, tilt: o.number("--tilt") ?? 0)
-        if o.has("--caption"), let name = o.text("--place") { (scene.caption, scene.opacity) = (Place.named(name), 1) }
+        scene = Scene(town: o.town, camera: camera, hour: o.number("--hour") ?? 16.2, garoa: o.number("--garoa") ?? 0, tilt: o.number("--tilt") ?? 0)
+        if o.has("--caption"), let name = o.text("--place") { (scene.caption, scene.opacity) = (town.place(name), 1) }
         clock = Double(o.number("--clock") ?? 60)
     }
-    renderer.traffic.warm(50, before: clock)
+    renderer.warm(o.town, before: clock)
     if o.has("--teaser") {
         let t = Double(o.number("--at") ?? 0)
         for command in try Projector(renderer).draw(Teaser().picture(at: t, width: w, height: h), time: clock, tube: o.look.tube, into: target) { command.waitUntilCompleted() }
@@ -202,9 +209,9 @@ func still(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     if let error = command.error { throw error }
     var image = target.image
     if o.has("--controls") || o.has("--menu") {
-        var status = Status(style: o.look.style, hour: scene.hour, garoa: scene.garoa, camera: scene.camera, aspect: Float(w) / Float(h))
+        var status = Status(style: o.look.style, town: o.town, hour: scene.hour, garoa: scene.garoa, camera: scene.camera, aspect: Float(w) / Float(h))
         status.tube = o.look.tube > 0
-        if o.has("--menu") { status.menu = Menu(paused: false, style: o.look.style ?? 0, music: 6, ambience: 6) }
+        if o.has("--menu") { status.menu = Menu(paused: false, style: o.look.style ?? 0, town: o.town, music: 6, ambience: 6) }
         image = Hud.over(image, status)
     }
     try write(image, to: URL(fileURLWithPath: o.text("--still")!))
@@ -214,7 +221,7 @@ func still(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
 func render(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     let (w, h) = o.size((3840, 2160))
     let fps = Int(o.number("--fps") ?? 60)
-    let tour = Tour()
+    let tour = Tour(o.town)
     let from = o.number("--from") ?? 0
     let to = min(o.number("--to") ?? tour.duration, from + tour.duration)
     let renderer = try Renderer(gpu, resources)
@@ -224,7 +231,7 @@ func render(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     let movie = try Movie(url, gpu, width: w, height: h, fps: fps, live: false, sound: sound != nil)
     let count = Int((to - from) * Float(fps))
     let origin = 60 + Double(from)
-    renderer.traffic.warm(50, before: origin)
+    renderer.warm(o.town, before: origin)
     let whole = from == 0 && o.number("--to") == nil
     if let sound {
         let seconds = Float(count) / Float(fps)
@@ -234,7 +241,7 @@ func render(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
         }
     }
     try roll(movie, count, fps) { t, texture in
-        renderer.traffic.advance(to: origin + t)
+        renderer.advance(o.town, to: origin + t)
         let left = Float(Double(count) / Double(fps) - t)
         let fade = whole ? 1 : smooth(0, 0.5, Float(t)) * smooth(0, 0.5, left)
         let scene = tour.scene(at: from + Float(t), steady: o.look.style != nil)
@@ -289,9 +296,9 @@ func trailer(_ gpu: MTLDevice, _ resources: URL, _ o: Options) throws {
     }
     renderer.prepare()
     let origin = 60 + from
-    renderer.traffic.warm(50, before: origin)
+    renderer.warm(0, before: origin)
     try roll(movie, count, fps) { t, texture in
-        renderer.traffic.advance(to: origin + t)
+        renderer.advance(0, to: origin + t)
         return projector.draw(teaser.picture(at: from + t, width: w, height: h), time: origin + t, tube: o.look.tube, into: texture)
     }
     fputs("\n\(url.path)\n", stderr)
@@ -303,7 +310,7 @@ let resources = options.text("--resources").map { URL(fileURLWithPath: $0) } ?? 
 
 do {
     if options.has("--cues") {
-        let tour = Tour()
+        let tour = Tour(options.town)
         for cue in tour.cues { print(String(format: "%6.1f  ", cue.time) + cue.name) }
         print(String(format: "%6.1f  fim", tour.duration))
     } else if options.text("--still") != nil {

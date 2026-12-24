@@ -63,7 +63,7 @@ private final class Canvas {
 
 /// A pixel-art picture: its style, the grid it is drawn on and the side it shows.
 private struct Layer: Equatable {
-    var style: Int
+    var town, style: Int
     var grid: Grid
     var yaw: Float
 }
@@ -90,6 +90,9 @@ final class View {
     fileprivate var back: Layer?
     fileprivate var swapped = 0.0
     fileprivate var latest = 0.0
+    /// The city on the screen and when it came into view.
+    fileprivate var town: Int?
+    fileprivate var arrival = -10.0
 
     /// The next picture starts afresh.
     func cut() { (front, back) = (nil, nil) }
@@ -102,19 +105,27 @@ final class Renderer {
     let device: MTLDevice
     let queue: MTLCommandQueue
     let library: MTLLibrary
-    /// Vehicles on the streets, which every style shares.
-    let traffic: Traffic
+    /// Vehicles on the streets of each city, which every style shares.
+    private var fleets: [Int: Traffic] = [:]
 
     private let ground, props, worldShadow, propShadow, pools: MTLRenderPipelineState
     private let occlusion, mirror, composite, down, up, finish: MTLRenderPipelineState
     private let pixelWorld, pixelProps, pixelPools, pixelOcclusion, bounce, pixelComposite, blocks, reduce, screen: MTLRenderPipelineState
     private let writeDepth, readDepth: MTLDepthStencilState
-    private var worlds: [World?]
-    /// How many cities stay built once they are out of sight, and the order they were last seen in.
+    /// A city in a style. The smooth miniature shows the first one.
+    private struct Site: Hashable {
+        var town, style: Int
+
+        init(_ town: Int, _ style: Int?) { (self.town, self.style) = (town, style ?? 0) }
+
+        func built(_ gpu: MTLDevice) -> World { World(Cartridge.all[style].kit.init(), Town.all[town], gpu) }
+    }
+    private var worlds: [Site: World] = [:]
+    /// How many stay built once they are out of sight, and the order they were last seen in.
     var room = Int.max
-    private var recent = [0]
-    /// The city under construction for `ready`.
-    private var building: Int?
+    private var recent: [Site] = []
+    /// The one under construction for `ready`.
+    private var building: Site?
     /// For live views. What lies beyond the screen stays rough, and bounced light takes four pictures to go round.
     var thrifty = false
     private var moving: [MTLBuffer] = []
@@ -132,7 +143,7 @@ final class Renderer {
 
     private var signs: [String: MTLTexture] = [:]
     private var signUnit: CGFloat = 0
-    /// Pixels at the bottom that the controls cover.
+    /// Pixels that the controls cover at the bottom.
     var foot = 0
     private var frameCount: Float = 0
 
@@ -143,9 +154,6 @@ final class Renderer {
         self.library = library
         self.slots = slots
         queue = gpu.makeCommandQueue()!
-        let first = World(Cartridge.all[0].kit.init(), gpu)
-        worlds = [first] + Array(repeating: nil, count: Cartridge.all.count - 1)
-        traffic = Traffic(first.city)
 
         func pipeline(_ vs: String, _ fs: String?, _ colors: [MTLPixelFormat], depth: Bool = false, samples: Int = 1, add: Bool = false, pixel: Bool = false) throws -> MTLRenderPipelineState {
             let spec = MTLRenderPipelineDescriptor()
@@ -210,51 +218,72 @@ final class Renderer {
         cubes = Cartridge.all.map { Palette.cube($0.colors, gpu) }
     }
 
-    /// Whether the city of a style is already built.
-    func holds(_ style: Int?) -> Bool { worlds[style ?? 0] != nil }
+    /// Whether a city is already built in a style.
+    func holds(_ town: Int, _ style: Int?) -> Bool { worlds[Site(town, style)] != nil }
 
-    /// The city of a style, built the first time it is seen. The smooth miniature shows the first one.
-    func world(_ style: Int?) -> World {
-        let i = style ?? 0
-        if recent.last != i { recent = recent.filter { $0 != i } + [i] }
+    /// A city in a style, built the first time it is seen.
+    func world(_ town: Int, _ style: Int?) -> World {
+        let site = Site(town, style)
+        if recent.last != site { recent = recent.filter { $0 != site } + [site] }
         while recent.count > room { worlds[recent.removeFirst()] = nil }
-        if let ready = worlds[i] { return ready }
-        let made = World(Cartridge.all[i].kit.init(), device)
-        worlds[i] = made
+        if let ready = worlds[site] { return ready }
+        let made = site.built(device)
+        worlds[site] = made
         return made
     }
 
+    // MARK: Traffic
+
+    private static func fleet(_ town: Int, at time: Double) -> Traffic {
+        let made = Traffic(City(Bare(), Town.all[town]))
+        made.warm(50, before: time)
+        return made
+    }
+
+    /// Fills the streets of a city as they are at a given second.
+    func warm(_ town: Int, before time: Double) { fleets[town] = Renderer.fleet(town, at: time) }
+
+    /// Moves the vehicles of a city.
+    func advance(_ town: Int, to time: Double) {
+        if fleets[town] == nil { warm(town, before: time) }
+        fleets[town]!.advance(to: time)
+    }
+
     #if !os(WASI)
-    /// Whether the city of a style is built. If not, it starts to be, away from the main thread.
-    func ready(_ style: Int?) -> Bool {
-        let i = style ?? 0
-        if worlds[i] != nil { return true }
+    /// Whether a city is built in a style and has its vehicles. If not, it starts to be, away from the main thread.
+    func ready(_ town: Int, _ style: Int?, at time: Double) -> Bool {
+        let site = Site(town, style)
+        if worlds[site] != nil && fleets[town] != nil { return true }
         if building != nil { return false }
-        building = i
-        let gpu = device
+        building = site
+        let (gpu, empty) = (device, fleets[town] == nil)
+        let old = worlds[site]
         DispatchQueue.global(qos: .userInitiated).async {
-            let made = World(Cartridge.all[i].kit.init(), gpu)
+            nonisolated(unsafe) let fleet = empty ? Renderer.fleet(town, at: time) : nil
+            let made = old ?? site.built(gpu)
             DispatchQueue.main.async { [self] in
-                (worlds[i], building) = (made, nil)
+                (worlds[site], building) = (made, nil)
+                if let fleet { fleets[town] = fleet }
                 // It is the first to go if nobody wants it any more.
-                if !recent.contains(i) { recent.insert(i, at: 0) }
+                if !recent.contains(site) { recent.insert(site, at: 0) }
             }
         }
         return false
     }
     #endif
 
-    /// Builds the cities of all styles at once.
-    func prepare() {
+    /// Builds a city in all styles at once.
+    func prepare(_ town: Int = 0) {
         let gpu = device
-        nonisolated(unsafe) var made = worlds
+        let sites = Cartridge.all.indices.map { Site(town, $0) }.filter { worlds[$0] == nil }
+        nonisolated(unsafe) var made: [Site: World] = [:]
         let lock = NSLock()
-        DispatchQueue.concurrentPerform(iterations: made.count) { i in
-            if lock.withLock({ made[i] != nil }) { return }
-            let world = World(Cartridge.all[i].kit.init(), gpu)
-            lock.withLock { made[i] = world }
+        DispatchQueue.concurrentPerform(iterations: sites.count) { i in
+            let world = sites[i].built(gpu)
+            lock.withLock { made[sites[i]] = world }
         }
-        worlds = made
+        worlds.merge(made) { $1 }
+        recent += sites
     }
 
     // MARK: Captions
@@ -264,14 +293,15 @@ final class Renderer {
             signs.removeAll()
             signUnit = unit
         }
-        if let ready = signs[place.name] { return ready }
+        let key = place.name + place.note
+        if let ready = signs[key] { return ready }
         let made = Plate.texture(Plate.sign(place.name, place.note, unit: unit), device)
-        signs[place.name] = made
+        signs[key] = made
         return made
     }
 
     private func pixelSign(_ place: Place, _ style: Int) -> MTLTexture {
-        let key = "\(style) \(place.name)"
+        let key = "\(style) \(place.name) \(place.note)"
         if let ready = signs[key] { return ready }
         let made = Plate.texture(Hud.sign(place.name, place.note, style: style), device)
         signs[key] = made
@@ -307,7 +337,7 @@ final class Renderer {
         return true
     }
 
-    private static let lap = Double(Tour().duration)
+    private static let laps = Town.all.indices.map { Double(Tour($0).duration) }
 
     /// Everything one picture of the city needs to be drawn.
     private struct Shot {
@@ -336,7 +366,11 @@ final class Renderer {
         frameCount += 1
         var camera = scene.camera
         let half = camera.half(aspect)
-        var air = Atmosphere(hour: scene.hour, garoa: scene.garoa)
+        let town = Town.all[scene.town]
+        var air = Atmosphere(hour: scene.hour, garoa: scene.garoa, over: town)
+        // Another city comes up from black.
+        if view.town != scene.town { (view.town, view.arrival, view.front, view.back) = (scene.town, view.town == nil ? -10 : time, nil, nil) }
+        let fade = time < view.arrival ? fade : fade * smooth(0, 0.7, Float(time - view.arrival))
 
         guard let style = look.style else {
             view.cut()
@@ -358,7 +392,7 @@ final class Renderer {
         let lines = Cartridge.all[style].lines
         // A jump in time starts afresh, a running view dissolves into its next grid or style.
         let running = elapsed > 0 && elapsed < 0.5
-        let next = Layer(style: style, grid: Grid(short: short, lines: lines, keeping: running && view.front?.style == style ? view.front?.grid : nil), yaw: camera.yaw)
+        let next = Layer(town: scene.town, style: style, grid: Grid(short: short, lines: lines, keeping: running && view.front?.style == style ? view.front?.grid : nil), yaw: camera.yaw)
         if view.front != next {
             if running, let front = view.front, front.style != style || front.grid != next.grid || abs(front.yaw - next.yaw) > 0.2 {
                 view.back = front
@@ -399,7 +433,7 @@ final class Renderer {
                 let ahead = P3(camera.forward.x, 0, camera.forward.z) / cosf(camera.pitch)
                 let shift = (anchor - at) * cell
                 let center = P3(camera.x, 0, camera.z) + camera.right * shift.x + ahead * (shift.y / sinf(camera.pitch))
-                air = Atmosphere(hour: scene.hour, garoa: scene.garoa)
+                air = Atmosphere(hour: scene.hour, garoa: scene.garoa, over: town)
                 cartridge.weather(&air)
                 let extent = P2(Float(size.x), Float(size.y)) * cell / 2
                 let last = thrifty && running ? view.painted[i].flatMap { $0.shares(next) ? $0 : nil } : nil
@@ -472,7 +506,7 @@ final class Renderer {
         let (w, h) = (canvas.width, canvas.height)
         let grid = shot.layer?.grid
         let art = grid != nil
-        let world = world(shot.layer?.style)
+        let world = world(shot.scene.town, shot.layer?.style)
         let kit = world.city.kit
         var guise = shot.layer.map { Cartridge.all[$0.style].guise } ?? Guise()
         slot = (slot + 1) % slots
@@ -518,7 +552,7 @@ final class Renderer {
             post: P4(mix(0.05, 0.13, air.night), 1, frameCount, 0), caption: P4(0, 0, 1, 1),
             drift: art ? P4(drift.x, -drift.y, drift.x, -drift.y) : P4(drift.x, -drift.y, 0, 0),
             screen: P4(Float(w), Float(h), 0, mix(0.7, 1.9, night)),
-            lap: P4(Float((time / Renderer.lap).truncatingRemainder(dividingBy: 1)), Float((time * 20).rounded(.down) / 20), camera.x, camera.z), area: shot.area, past: shot.past ?? .zero, turn: P4(shot.past == nil ? -1 : Float(shot.turn), 0, 0, 0))
+            lap: P4(Float((time / Renderer.laps[scene.town]).truncatingRemainder(dividingBy: 1)), Float((time * 20).rounded(.down) / 20), camera.x, camera.z), area: shot.area, past: shot.past ?? .zero, turn: P4(shot.past == nil ? -1 : Float(shot.turn), 0, 0, 0))
 
         // Gather everything that moves, grouped by mesh. On a grid each one keeps its pixels while it moves.
         let seat = { (p: P3) in grid?.snapped(p, camera) ?? p }
@@ -542,7 +576,7 @@ final class Renderer {
         }
         world.life.emit(time, garoa: scene.garoa, crowd: shown < kit.crowd, show)
         kit.emit(Float(time), put)
-        traffic.emit(time, show) { p, yaw, power in
+        fleets[shot.scene.town]?.emit(time, show) { p, yaw, power in
             guard shows, kit.headlights, night > 0.1, glowCount < Renderer.poolLimit, simd_length_squared(P2(p.x - center.x, p.z - center.z)) < range * range else { return }
             let p = seat(p)
             glows[glowCount] = LightPool(place: P4(p.x, p.y + 0.03, p.z, yaw), shape: P4(1.5, 0.62, 0, 0) * (0.6 + 0.4 * power), color: P4(P3(1, 0.86, 0.6) * 0.3 * night * power, 0))

@@ -1,7 +1,7 @@
 import Foundation
 import simd
 
-/// Builds the São Paulo of one style over the shared plan. This one builds the real city.
+/// Builds the cities of one style over their plans. This one builds the real cities.
 class Kit {
     unowned var city: City!
     var b: Builder { city.b }
@@ -21,7 +21,7 @@ class Kit {
 
     required init() {}
 
-    func landmarks() { city.landmarks() }
+    func landmarks() { city.town.build(city) }
     func block(_ r: Rect, _ zone: District, _ far: Bool) { city.fill(r, zone, far) }
     func street(_ road: Road, _ crossings: [(Float, Float)]) { city.street(road, crossings) }
     func finish() {}
@@ -266,4 +266,9 @@ extension Tile {
             }
         }
     }
+}
+
+/// Streets and landmarks alone, for the ways and the signals that vehicles need.
+final class Bare: Kit {
+    override func block(_ r: Rect, _ zone: District, _ far: Bool) {}
 }

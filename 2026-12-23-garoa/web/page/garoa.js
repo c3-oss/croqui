@@ -486,11 +486,12 @@ async function start() {
         const module = await fetchModule((share) => lobby.step(share * 0.45))
         sound = makeSound(module, small, (ready) => city.handle(STARTED, ready, 0, 0))
         city = await open(module, { ...gl.imports, ...pictures, ...desk, ...sound.imports(memory) })
+        const town = city.find(spell(wishes.get("city") ?? ""), kept.town ?? 1)
         // The first pictures of the city come from code that runs before `open` returns.
         const steps = [
             ["traçando avenidas e rios", () => city.build(small, touch, !!stand, films.length > 0)],
-            [`erguendo ${style < 0 ? "a maquete" : STYLES[style + 1]}`, () => city.raise(style)],
-            ["soltando os carros", () => city.warm(wishes.has("still") ? wishes.get("clock") ?? 60 : 40)],
+            [`erguendo ${style < 0 ? "a maquete" : STYLES[style + 1]}`, () => city.raise(town, style)],
+            ["soltando os carros", () => city.warm(town, wishes.has("still") ? wishes.get("clock") ?? 60 : 40)],
         ]
         for (const [i, [text, work]] of steps.entries()) {
             lobby.say(text)
@@ -504,8 +505,8 @@ async function start() {
             await new Promise((done) => setTimeout(done, 40))
         }
         lobby.step(1)
-        city.open(style, kept.tube ?? 1, kept.music ?? 0.75, kept.ambience ?? 0.75, wishes.has("tour"))
-        if (wishes.has("still")) return still(style)
+        city.open(town, style, kept.tube ?? 1, kept.music ?? 0.75, kept.ambience ?? 0.75, wishes.has("tour"))
+        if (wishes.has("still")) return still(town, style)
         watch()
         listen()
         let latest = 0
@@ -530,14 +531,14 @@ async function start() {
     } catch (error) { fail(error) }
 
     /// One view and nothing else, for comparisons with the app.
-    function still(style) {
+    function still(town, style) {
         const number = (name, other) => Number(wishes.get(name) ?? other)
         const [width, height] = (wishes.get("size") ?? "1280x720").split("x").map(Number)
         const [x = 0, z = 0, zoom = 0, turns = 0] = (wishes.get("still") || "0").split(",").map(Number)
         canvas.style.cssText = `width:${width}px;height:${height}px`
         city.resize(width, height, width, height, 2)
         Object.assign(canvas, { width, height })
-        city.still(number("place", -1), x, z, zoom, turns, number("hour", 16.2), number("garoa", 0), number("tilt", 0), number("clock", 60), style, number("tube", 1))
+        city.still(town, number("place", -1), x, z, zoom, turns, number("hour", 16.2), number("garoa", 0), number("tilt", 0), number("clock", 60), style, number("tube", 1))
         window.shot = canvas.toDataURL("image/png")
         root.dataset.state = "still"
         lobby.leave()

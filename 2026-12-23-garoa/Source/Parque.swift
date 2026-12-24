@@ -160,7 +160,7 @@ final class Parque: Kit {
         }
         if road.half >= 7 {
             b.beam(P3(road.from, 5.2, road.center), P3(road.to, 5.2, road.center), 0.7, hex(0xE8E8E8))
-            for x in stride(from: road.from + 3, to: road.to, by: 9) where !crossings.contains(where: { abs($0.0 - x) < $0.1 }) { b.box(x, 0, road.center, 0.6, 5.2, 0.6, hex(0xD0D0D0)) }
+            for x in stride(from: road.from + 3, to: road.to, by: 9) where !crossings.contains(where: { abs($0.0 - x) < $0.1 }) { b.box(x, road.split ? -1.4 : 0, road.center, 0.6, road.split ? 6.6 : 5.2, 0.6, hex(0xD0D0D0)) }
         }
         city.sidewalks(road)
     }
@@ -174,9 +174,9 @@ final class Parque: Kit {
         let y: Float = city.random.chance(0.4) ? 1.3 : 0.65
         b.box(lawn.cx, 0.14, lawn.cz, lawn.w, y - 0.14, lawn.d, white, .tile(Art.earth.rawValue, 3), roof: .tile(Art.lawn.rawValue, 16))
         if lawn.short < 5 { return border(lawn, y) }
-        let limit = City.clearance(r)
+        let limit = city.town.clearance(r)
         if lawn.short > 10 && city.random.chance(far ? 0.35 : 0.42) { return coaster(lawn.grown(-1), y, limit) }
-        city.lots(lawn.grown(-0.5), 8.5) { lot in self.ride(lot, y, zone, City.clearance(lot)) }
+        city.lots(lawn.grown(-0.5), 8.5) { lot in self.ride(lot, y, zone, city.town.clearance(lot)) }
         edge(lawn, y)
     }
 

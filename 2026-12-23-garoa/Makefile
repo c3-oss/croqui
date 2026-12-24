@@ -11,7 +11,7 @@ SWIFTC = swiftc -O -j4 -target arm64-apple-macos14.0
 SIZE ?= 3840x2160
 FPS ?= 60
 OUT ?= garoa.mp4
-CLIP = $(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO)) $(if $(CLEAN),--clean) $(if $(STYLE),--style $(STYLE)) $(if $(filter 0,$(TUBE)),--no-tube) $(if $(MUTE),--mute)
+CLIP = $(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO)) $(if $(CLEAN),--clean) $(if $(CITY),--city $(CITY)) $(if $(STYLE),--style $(STYLE)) $(if $(filter 0,$(TUBE)),--no-tube) $(if $(MUTE),--mute)
 
 # The web edition is compiled in a container. WEBC=web/build.sh takes the compiler of this machine.
 WEB_SWIFT = 6.4.4
@@ -94,7 +94,7 @@ teaser: app
 	$(BIN) --teaser $(OUT) --size $(SIZE) --fps $(FPS) $(CLIP)
 
 cues: app
-	$(BIN) --cues
+	$(BIN) --cues $(if $(CITY),--city $(CITY))
 
 $(WEB_SDK):
 	mkdir -p .build/sdk

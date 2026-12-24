@@ -50,7 +50,7 @@ final class Hall: UIViewController {
         view.backgroundColor = .black
         Control.suitFingers()
         Control.all.removeAll { $0.command == .full }
-        // The style, the tube and the volumes stay as they were left.
+        // The city, the style, the tube and the volumes stay as they were left.
         let kept = UserDefaults.standard
         let resources = Bundle.main.resourceURL!
         // The switch on the side of the phone silences the city.
@@ -60,9 +60,10 @@ final class Hall: UIViewController {
         if kept.object(forKey: "ambience") != nil { sound?.ambience = kept.float(forKey: "ambience") }
         let style = min(Cartridge.all.count, max(1, kept.integer(forKey: "style"))) - 1
         let look = Look(style: style, tube: kept.object(forKey: "tube") == nil || kept.bool(forKey: "tube") ? 1 : 0)
+        let town = min(Town.all.count, max(1, kept.integer(forKey: "town"))) - 1
         guard let gpu = MTLCreateSystemDefaultDevice() else { return }
         do {
-            let stage = try Stage(gpu, resources, .zero, touring: kept.bool(forKey: "tour"), look: look, sound: sound)
+            let stage = try Stage(gpu, resources, .zero, touring: kept.bool(forKey: "tour"), look: look, town: town, sound: sound)
             stage.keep = { kept.set($1, forKey: $0) }
             stage.saved = { [weak self] in self?.store($0) }
             stage.failed = { [weak self] in self?.fail($0) }

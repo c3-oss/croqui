@@ -187,8 +187,9 @@ final class Masmorra: Kit {
         }
         if road.half >= 7 {
             for x in stride(from: road.from + 4, to: road.to - 4, by: 13) where !crossings.contains(where: { abs($0.0 - x) < $0.1 + 2 }) {
-                plant(Self.brazier, x, road.center, y: 0.02, scale: 1.3)
-                city.light(x, road.center, 8, P3(1, 0.6, 0.25))
+                let z = road.center + (road.split ? 2 : 0)
+                plant(Self.brazier, x, z, y: 0.02, scale: 1.3)
+                city.light(x, z, 8, P3(1, 0.6, 0.25))
             }
         }
         city.sidewalks(road)

@@ -2,7 +2,7 @@ import Foundation
 import Metal
 import simd
 
-/// The São Paulo of one style, ready to be drawn.
+/// A city in one style, ready to be drawn.
 final class World: @unchecked Sendable {
     let city: City
     let life: Life
@@ -18,8 +18,8 @@ final class World: @unchecked Sendable {
     /// Between these heights stands everything a shadow can fall on.
     let floor, top: Float
 
-    init(_ kit: Kit, _ gpu: MTLDevice) {
-        city = City(kit)
+    init(_ kit: Kit, _ town: Town, _ gpu: MTLDevice) {
+        city = City(kit, town)
         life = Life(city)
         func buffer<T: BitwiseCopyable>(_ values: [T]) -> MTLBuffer {
             values.withUnsafeBytes { gpu.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared)! }
@@ -31,8 +31,8 @@ final class World: @unchecked Sendable {
         var total = grouped.indices.count / 3
         var meshes: [Prop: (vertices: MTLBuffer, indices: MTLBuffer, count: Int)] = [:]
         var planted: [(Prop, (buffer: MTLBuffer, parts: [Part]))] = []
-        for prop in Prop.common + kit.extras {
-            let mesh = kit.mesh(prop)
+        for prop in Prop.common + Prop.shared + kit.extras {
+            let mesh = World.model(prop, kit)
             if mesh.indices.isEmpty { continue }
             meshes[prop] = (buffer(mesh.vertices), buffer(mesh.indices), mesh.indices.count)
             guard prop != .signal, prop != .kite, let list = city.props[prop], !list.isEmpty else { continue }
@@ -50,6 +50,12 @@ final class World: @unchecked Sendable {
         (sheet, shine) = Bake.tiles(kit.tiles, gpu)
         covers = Style.allCases.map { style in kit.covers[style].map { P4(Float($0.layer), $0.w, $0.h, $0.keep) } ?? P4(-1, 1, 1, 0) }
         city.b = Builder()
+    }
+
+    /// The model of a prop in a style. Styles without shared ones of their own take the common shape.
+    static func model(_ prop: Prop, _ kit: Kit) -> Builder {
+        let own = kit.mesh(prop)
+        return own.indices.isEmpty && Prop.shared.contains(prop) ? Props.mesh(prop) : own
     }
 
     /// Sorts what is planted by squares of a size, so the ones out of sight can be skipped.

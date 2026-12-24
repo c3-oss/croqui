@@ -1,7 +1,7 @@
 import Foundation
 import simd
 
-/// Light over São Paulo on 23 December, when the noon sun stands overhead.
+/// Light over a city on 23 December, when the noon sun of the tropics stands overhead.
 struct Atmosphere {
     var sun = P3(0, 1, 0)
     var sunColor = P3.zero
@@ -35,7 +35,7 @@ struct Atmosphere {
         Key(hour: 24, sun: P3(0.07, 0.10, 0.19), sky: P3(0.040, 0.052, 0.115), ground: P3(0.045, 0.035, 0.045), fog: P3(0.040, 0.038, 0.076), exposure: 1.15),
     ]
 
-    init(hour raw: Float, garoa: Float) {
+    init(hour raw: Float, garoa: Float, over town: Town = Town.all[0]) {
         let hour = wrap(raw, 24)
         let next = max(1, Atmosphere.keys.firstIndex { $0.hour >= hour } ?? 1)
         let (a, b) = (Atmosphere.keys[next - 1], Atmosphere.keys[next])
@@ -53,7 +53,7 @@ struct Atmosphere {
         mist = 0.5 * smooth(4, 5.4, hour) * (1 - smooth(6.4, 9, hour)) + 0.05
 
         let day = hour > 5.2 && hour < 19.1
-        sun = day ? Atmosphere.sunDirection(hour) : simd_normalize(P3(-0.35, 0.78, 0.55))
+        sun = day ? Atmosphere.sunDirection(hour, over: town) : simd_normalize(P3(-0.35, 0.78, 0.55))
 
         // Drizzle hides the sun and lifts a grey veil over the avenues.
         let luminance = simd_dot(sky, P3(0.21, 0.72, 0.07))
@@ -67,17 +67,18 @@ struct Atmosphere {
         mist = max(mist, 0.2 * garoa)
     }
 
-    /// x points southeast and z points southwest on this map.
-    static func sunDirection(_ hour: Float) -> P3 {
-        let latitude: Float = -23.55 * .pi / 180
+    /// The top of the opening view lies towards smaller x and z, its right towards larger x and smaller z.
+    static func sunDirection(_ hour: Float, over town: Town) -> P3 {
+        let latitude = town.latitude * .pi / 180
         let declination: Float = -23.43 * .pi / 180
         let angle = (hour - 12.2) * 15 * .pi / 180
-        let up = sinf(latitude) * sinf(declination) + cosf(latitude) * cosf(declination) * cosf(angle)
+        let height = sinf(latitude) * sinf(declination) + cosf(latitude) * cosf(declination) * cosf(angle)
         let east = -cosf(declination) * sinf(angle)
         let north = cosf(latitude) * sinf(declination) - sinf(latitude) * cosf(declination) * cosf(angle)
         let h = Float(0.5).squareRoot()
-        var d = P3((east - north) * h, 0, (-east - north) * h)
-        let elevation = max(asinf(clamp(up, -1, 1)), 13 * .pi / 180)
+        let (right, up) = [(east, north), (-north, east), (-east, -north), (north, -east)][town.heading]
+        var d = P3((right - up) * h, 0, (-right - up) * h)
+        let elevation = max(asinf(clamp(height, -1, 1)), 13 * .pi / 180)
         d = simd_length(d) < 1e-3 ? P3(0, 0, 1) : simd_normalize(d)
         return P3(d.x * cosf(elevation), sinf(elevation), d.z * cosf(elevation))
     }

@@ -100,10 +100,11 @@ final class Nanquim: Kit {
 
     override func street(_ road: Road, _ crossings: [(Float, Float)]) {
         if road.major {
+            let shift = road.split ? road.median - 0.8 : 0
             for part in cutInterval(road.from, road.to, []) where part.1 - part.0 > 3 {
-                for z in [-2.1, -1.2, 1.2, 2.1] as [Float] { b.slab(road.alongX ? Rect(part.0, road.center + z - 0.08, part.1, road.center + z + 0.08) : Rect(road.center + z - 0.08, part.0, road.center + z + 0.08, part.1), 0.02, white) }
+                for z in [-2.1 - shift, -1.2 - shift, 1.2 + shift, 2.1 + shift] { b.slab(road.alongX ? Rect(part.0, road.center + z - 0.08, part.1, road.center + z + 0.08) : Rect(road.center + z - 0.08, part.0, road.center + z + 0.08, part.1), 0.02, white) }
             }
-            for side in [-1.65, 1.65] as [Float] { b.beam(road.alongX ? P3(road.from, 4.3, road.center + side) : P3(road.center + side, 4.3, road.from), road.alongX ? P3(road.to, 4.3, road.center + side) : P3(road.center + side, 4.3, road.to), 0.07, black) }
+            for side in [-1.65 - shift, 1.65 + shift] { b.beam(road.alongX ? P3(road.from, 4.3, road.center + side) : P3(road.center + side, 4.3, road.from), road.alongX ? P3(road.to, 4.3, road.center + side) : P3(road.center + side, 4.3, road.to), 0.07, black) }
         }
         city.along(road, crossings, road.major ? 7 : 12) { p, q, yaw in
             if road.major && city.random.chance(0.45) { return plant(Self.pole, p.x, p.y, yaw: yaw) }
@@ -120,7 +121,7 @@ final class Nanquim: Kit {
         if r.short < 5.5 { return trees(r.grown(-1), 0.06) }
         if zone == .butanta || (far && city.random.chance(0.55)) { return farm(r.grown(-0.6)) }
         if city.random.chance(0.05) { return square(r.grown(-0.6)) }
-        let limit = City.clearance(r)
+        let limit = city.town.clearance(r)
         if r.short > 13 && limit > 11 && city.random.chance(0.14) {
             special += 1
             switch special % 4 {
@@ -325,10 +326,10 @@ final class Nanquim: Kit {
                 put(Self.smoke, Instance(p.x + a * 2.6 + sinf(a * 6 + Float(n)) * 0.3, p.y + a * 3.6, p.z - a, scale: 0.25 + a * 0.8))
             }
         }
-        for n in 0..<9 {
-            let way: Float = n % 2 == 0 ? 1 : -1
+        for n in 0..<(city.town.channel == nil ? 0 : 9) {
+            let (way, water): (Float, _) = (n % 2 == 0 ? 1 : -1, city.town.channel!)
             let s = wrap(t * (1.1 + Float(n % 3) * 0.3) * way + Float(n) * 66, 590) - 295
-            put(Self.boat, Instance(s, -1.35 + sinf(t * 1.2 + Float(n)) * 0.08, 170 + way * 3.4, yaw: way > 0 ? 0 : .pi, scale: 1.3))
+            put(Self.boat, Instance(s, water.y + sinf(t * 1.2 + Float(n)) * 0.08, water.z + way * 3.4, yaw: way > 0 ? 0 : .pi, scale: 1.3))
         }
         for n in 0..<5 {
             let s = wrap(t * 1.3 + Float(n) * 117, 560) - 280

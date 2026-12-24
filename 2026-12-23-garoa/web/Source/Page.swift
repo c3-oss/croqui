@@ -12,21 +12,23 @@ final class Page {
     private var pace: Pace
     private var canvas = MTLTexture.canvas(1, 1)
     private var previous = 0.0
-    private var shown: [String: Panel] = [:]
+    private var panels: [String: Panel] = [:]
     private var pressed = false
     private var recording: Double?
     /// Whether the canvas may need another size. It goes black when it changes, so it waits for the next picture.
     private var stale = false
-    /// The style on the screen, and whether the next one has had its turn to show up in the controls.
+    /// The style and the city on the screen, and whether the next ones have had their turn to show up in the controls.
     private var drawn: Look
+    private var shown: Scene
     private var announced = false
 
-    init(_ renderer: Renderer, _ pace: Pace, touring: Bool, look: Look, music: Float, ambience: Float) {
+    init(_ renderer: Renderer, _ pace: Pace, touring: Bool, look: Look, town: Int, music: Float, ambience: Float) {
         (self.renderer, self.pace) = (renderer, pace)
         renderer.thrifty = true
         drawn = look
         sound = Sound(music: music, ambience: ambience)
-        visit = Visit(touring: touring, look: look, sound: sound)
+        visit = Visit(touring: touring, look: look, town: town, sound: sound)
+        shown = visit.current
         board = Board(visit)
         visit.onStyle = { [unowned self] in
             self.pace.reset()
@@ -66,25 +68,26 @@ final class Page {
         previous = now
         if pace.count(now) || stale { fit() }
         let scene = visit.advance(dt)
-        renderer.traffic.advance(to: visit.time)
         refresh(now)
         // Building a city takes a moment, so the controls change one picture ahead of it.
-        announced = !announced && !renderer.holds(visit.look.style)
+        announced = !announced && !renderer.holds(scene.town, visit.look.style)
         if !announced { drawn = visit.look }
-        renderer.draw(scene, time: visit.time, captions: visit.captions, look: drawn, into: [canvas]).commit()
+        if !announced || scene.town == shown.town { shown = scene }
+        renderer.advance(shown.town, to: visit.time)
+        renderer.draw(shown, time: visit.time, captions: visit.captions, look: drawn, into: [canvas]).commit()
     }
 
     private func refresh(_ now: Double) {
         if let (image, hot) = board.aim(pressed: pressed) { page_pointer(image.pixels, Int32(image.width), Int32(image.height), Int32(hot.0), Int32(hot.1)) }
         guard board.refresh(now) else { return }
         for panel in board.panels {
-            let old = shown[panel.name]
+            let old = panels[panel.name]
             if old?.image === panel.image && old?.x == panel.x && old?.y == panel.y { continue }
             text(panel.name) { page_panel($0, $1, panel.image.pixels, Int32(panel.image.width), Int32(panel.image.height), Int32(panel.x), Int32(panel.y)) }
         }
         let names = Set(board.panels.map(\.name))
-        for name in shown.keys where !names.contains(name) { text(name) { page_clear($0, $1) } }
-        shown = Dictionary(uniqueKeysWithValues: board.panels.map { ($0.name, $0) })
+        for name in panels.keys where !names.contains(name) { text(name) { page_clear($0, $1) } }
+        panels = Dictionary(uniqueKeysWithValues: board.panels.map { ($0.name, $0) })
         renderer.foot = board.foot * canvas.height / max(1, height)
     }
 
@@ -166,17 +169,21 @@ func door_build(small: Int32, touch: Int32, full: Int32, record: Int32) {
     Control.all.removeAll { $0.command == .full && full == 0 || $0.command == .record && record == 0 }
 }
 
-/// Builds the city of a style ahead of its first picture.
+/// Builds a city in a style ahead of its first picture.
 @_expose(wasm, "raise") @_cdecl("garoa_raise")
-func door_raise(style: Int32) { _ = renderer.world(style < 0 ? nil : Int(style)) }
+func door_raise(town: Int32, style: Int32) { _ = renderer.world(Int(town), style < 0 ? nil : Int(style)) }
+
+/// The city with a name, or else the one of the last visit.
+@_expose(wasm, "find") @_cdecl("garoa_find")
+func door_find(length: Int32, last: Int32) -> Int32 { Int32(Town.find(word(length)) ?? min(Town.all.count, max(1, Int(last))) - 1) }
 
 /// Fills the streets as they are at a given second.
 @_expose(wasm, "warm") @_cdecl("garoa_warm")
-func door_warm(clock: Double) { renderer.traffic.warm(50, before: clock) }
+func door_warm(town: Int32, clock: Double) { renderer.warm(Int(town), before: clock) }
 
 @_expose(wasm, "open") @_cdecl("garoa_open")
-func door_open(style: Int32, tube: Float, music: Float, ambience: Float, touring: Int32) {
-    page = Page(renderer, pace, touring: touring > 0, look: Look(style: style < 0 ? nil : Int(style), tube: tube), music: music, ambience: ambience)
+func door_open(town: Int32, style: Int32, tube: Float, music: Float, ambience: Float, touring: Int32) {
+    page = Page(renderer, pace, touring: touring > 0, look: Look(style: style < 0 ? nil : Int(style), tube: tube), town: Int(town), music: music, ambience: ambience)
 }
 
 @_expose(wasm, "resize") @_cdecl("garoa_resize")
@@ -200,12 +207,13 @@ func door_unkey(length: Int32) { page.release(word(length)) }
 func door_handle(event: Int32, x: Float, y: Float, z: Float) -> Int32 { Int32(page.handle(Event(rawValue: event)!, x, y, z)) }
 
 @_expose(wasm, "still") @_cdecl("garoa_still")
-func door_still(place: Int32, x: Float, z: Float, zoom: Float, turns: Float, hour: Float, garoa: Float, tilt: Float, clock: Double, style: Int32, tube: Float) {
+func door_still(town: Int32, place: Int32, x: Float, z: Float, zoom: Float, turns: Float, hour: Float, garoa: Float, tilt: Float, clock: Double, style: Int32, tube: Float) {
     var camera = Camera(x: x, z: z, zoom: zoom)
-    if place >= 0 && zoom <= 0 { camera = Place.all[Int(place)].camera }
+    let places = Town.all[Int(town)].places
+    if place >= 0 && zoom <= 0 { camera = places[Int(place)].camera }
     camera.yaw += turns * .pi / 2
-    var scene = Scene(camera: camera, hour: hour, garoa: garoa, tilt: tilt)
-    if place >= 0 && zoom > 0 { (scene.caption, scene.opacity) = (Place.all[Int(place)], 1) }
+    var scene = Scene(town: Int(town), camera: camera, hour: hour, garoa: garoa, tilt: tilt)
+    if place >= 0 && zoom > 0 { (scene.caption, scene.opacity) = (places[Int(place)], 1) }
     page.still(scene, Look(style: style < 0 ? nil : Int(style), tube: tube), at: clock)
 }
 

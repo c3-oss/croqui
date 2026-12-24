@@ -12,8 +12,9 @@ final class Stage: MTKView, MTKViewDelegate {
 
     private var previous = CACurrentMediaTime()
     private var pace = Pace()
-    /// The style on the screen, which waits for the city of the next one.
+    /// The style and the city on the screen, which wait until the next ones are built.
     private var drawn: Look
+    private var shown: Scene
     private let inFlight = DispatchSemaphore(value: 2)
     var onFrame: () -> Void = {}
     /// Where recordings go, and who hears about them.
@@ -31,22 +32,24 @@ final class Stage: MTKView, MTKViewDelegate {
     var bare: Bool { visit.bare }
     var status: Status { visit.status }
 
-    init(_ gpu: MTLDevice, _ resources: URL, _ rect: CGRect, touring: Bool, look: Look, sound: Sound?) throws {
+    init(_ gpu: MTLDevice, _ resources: URL, _ rect: CGRect, touring: Bool, look: Look, town: Int, sound: Sound?) throws {
         #if os(iOS)
         renderer = try Renderer(gpu, resources, slots: 3, shadows: 2048)
         renderer.room = 3
         pace = .phone
-        _ = renderer.world(look.style)
+        _ = renderer.world(town, look.style)
         #else
         renderer = try Renderer(gpu, resources)
-        renderer.prepare()
+        renderer.room = 14
+        renderer.prepare(town)
         #endif
         renderer.thrifty = true
         drawn = look
-        visit = Visit(touring: touring, look: look, sound: sound)
+        visit = Visit(touring: touring, look: look, town: town, sound: sound)
+        shown = visit.current
         self.sound = sound
         super.init(frame: rect, device: gpu)
-        renderer.traffic.warm(50, before: visit.time)
+        renderer.warm(town, before: visit.time)
         colorPixelFormat = .bgra8Unorm
         (layer as? CAMetalLayer)?.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
         autoResizeDrawable = false
@@ -112,7 +115,10 @@ final class Stage: MTKView, MTKViewDelegate {
         previous = now
         if pace.count(now) { fit() }
         let scene = visit.advance(dt)
-        renderer.traffic.advance(to: visit.time)
+        let ready = renderer.ready(scene.town, look.style, at: visit.time)
+        if ready { drawn = look }
+        if ready || scene.town == shown.town { shown = scene }
+        renderer.advance(shown.town, to: visit.time)
         onFrame()
 
         // Holding a drawable while the GPU is busy can starve the window for a whole second.
@@ -124,8 +130,7 @@ final class Stage: MTKView, MTKViewDelegate {
         var outputs = [drawable.texture]
         let shot = movie?.width == drawable.texture.width && movie?.height == drawable.texture.height ? movie?.frame() : nil
         if let shot { outputs.append(shot.2) }
-        if renderer.ready(look.style) { drawn = look }
-        let command = renderer.draw(scene, time: visit.time, captions: visit.captions, look: drawn, into: outputs)
+        let command = renderer.draw(shown, time: visit.time, captions: visit.captions, look: drawn, into: outputs)
         let stamp = CMTime(seconds: now - movieStart, preferredTimescale: 6000)
         let recorder = movie
         command.addCompletedHandler { [inFlight] done in
