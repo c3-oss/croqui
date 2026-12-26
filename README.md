@@ -14,6 +14,7 @@ The catalog lists them, newest first.
 [history]: https://github.com/c3-oss/croqui/commits/master/
 [ermo]: 2026-12-24-ermo/
 [ermo-live]: https://c3-oss.github.io/croqui/2026-12-24-ermo/
+[ermo-video]: https://youtu.be/rkQdD3u94Fg
 [garoa]: 2026-12-23-garoa/
 [garoa-live]: https://c3-oss.github.io/croqui/2026-12-23-garoa/
 [garoa-video]: https://youtu.be/uHI_TBSu6ss
@@ -28,7 +29,7 @@ The catalog lists them, newest first.
 
 | Date | Piece | Medium | Recording |
 | --- | --- | --- | --- |
-| 2026-12-24 | [<img src="2026-12-24-ermo/art/cover.jpg" alt="" width="200"><br>`ermo`][ermo] | Isometric role-playing game in Rust about the people who stayed past the last lamp, to play alone or online with others and their AI agents | [Play in the browser][ermo-live] |
+| 2026-12-24 | [<img src="2026-12-24-ermo/art/cover.jpg" alt="" width="200"><br>`ermo`][ermo] | Isometric role-playing game in Rust about the people who stayed past the last lamp, to play alone or online with others and their AI agents | [YouTube · 4 min][ermo-video] · [Play in the browser][ermo-live] |
 | 2026-12-23 | [<img src="2026-12-23-grosse-maschinen/art/cover.png" alt="" width="200"><br>`große-maschinen`][grosse-maschinen] | Driving, hypnotic techno EP with a control room that reads the score and the sound | [YouTube · 21 min][grosse-maschinen-video] · [Play in the browser][grosse-maschinen-live] |
 | 2026-12-23 | [<img src="2026-12-23-garoa/art/cover.jpg" alt="" width="200"><br>`garoa`][garoa] | Isometric São Paulo, Jundiaí, Rio, Brasília and Salvador to explore in ten pixel-art styles, each with its own music | [YouTube · 3 min][garoa-video] · [Play in the browser][garoa-live] |
 | 2026-12-12 | [<img src="2026-12-12-perihelion/art/cover.jpg" alt="" width="200"><br>`perihelion`][perihelion] | Real-time 3D animation and 144 BPM techno | [YouTube · 2 min][perihelion-video] |

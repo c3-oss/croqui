@@ -2,12 +2,12 @@
 
 > 24 December 2026 · An isometric MMORPG about the people who stayed past the last lamp · Rust, in the browser and on the desktop
 
-**[Play in the browser ↗][live]**<!-- · [Watch the film on YouTube ↗][film] -->
+**[Play in the browser ↗][live]** · [Watch the film on YouTube ↗][film]
 
-![ermo](art/cover.jpg)
+[![Saint Relay by night: a glass dome lit from inside, stone huts with warm windows, radio dishes in the snow and somebody with a pack on the way to the door.](art/cover.jpg)][film]
 
 [live]: https://c3-oss.github.io/croqui/2026-12-24-ermo/
-<!-- [film]: https://youtu.be/ -->
+[film]: https://youtu.be/rkQdD3u94Fg
 
 *Ermo* is an old word for a place with nobody in it. In 2037 it is what people
 call everything past the last lamp. The systems that ran the world took over
