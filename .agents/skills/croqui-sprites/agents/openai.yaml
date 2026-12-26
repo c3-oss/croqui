@@ -1,0 +1,3 @@
+interface:
+  display_name: "Draw Isometric Sprites"
+  short_description: "Render 3D models to sprites that the game lights itself"

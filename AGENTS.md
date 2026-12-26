@@ -22,6 +22,10 @@ today. Keep comments local to surprising behavior.
 | Change perihelion's synthesis, shaders or playback | [croqui-perihelion](.agents/skills/croqui-perihelion/SKILL.md) |
 | Compose or revise driving, hypnotic techno | [croqui-techno](.agents/skills/croqui-techno/SKILL.md) |
 | Balance and verify synthesized music by measurement | [croqui-mix](.agents/skills/croqui-mix/SKILL.md) |
+| Change, run, test or debug ermo | [croqui-ermo](.agents/skills/croqui-ermo/SKILL.md) |
+| Add items, creatures, quests, talk or maps to ermo | [croqui-ermo-content](.agents/skills/croqui-ermo-content/SKILL.md) |
+| Render 3D models to lit isometric sprites | [croqui-sprites](.agents/skills/croqui-sprites/SKILL.md) |
+| Film a piece, cut it and check the file | [croqui-film](.agents/skills/croqui-film/SKILL.md) |
 
 Edit skills in `.agents/skills/`. Codex reads this directory directly.
 Claude Code follows the `.claude/skills` symlink to the same directory.
