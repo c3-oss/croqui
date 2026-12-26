@@ -1,0 +1,318 @@
+# Sounds made of others: the `sound` of a skill, and names the client may play.
+# name = part part ...   A part is a name of names.txt with @seconds it waits, *how loud, ~pitch and, for a loop, :seconds it lasts.
+
+swing_heavy    = swing/heavy
+hammer_drop    = swing/sledge hit/stone@0.02 shield/slam@0.02*0.7~0.8
+ground_crack   = hit/stone blast/small@0.03*0.7~0.8 gather/dig@0.12*0.6~0.7
+red_line       = human/effort*1.5 player/heartbeat@0.1*0.6 player/heartbeat@0.75*0.5
+demolition     = human/effort*0.8 swing/sledge@0.05 cloth/roll@0.05*0.6
+shock_rings    = hit/stone hit/stone@0.35*0.8~0.9 hit/stone@0.7*0.6~0.8 blast/small*0.5~0.7
+collapse       = blast/large hit/stone@0.02 world/settle@0.4*3~0.7 gather/dig@0.35*0.7~0.6
+flame_short    = flame/burst
+jar_fire       = swing/light*0.8 hit/glass@0.3 flame/ignite@0.34
+gas_hiss       = gas/bottle gas/spray@0.08
+flame_long     = flame/ignite loop/flame:1.6
+backdraft      = gas/spray*0.7~0.6 flame/burst@0.3*1.2~0.8 blast/small@0.3*0.6
+acid_rain      = gas/spray gas/bottle*0.6 loop/gas@0.2:3
+flashover      = flame/ignite~0.8 flame/burst@0.05~0.7 blast/large@0.04*0.8
+dart           = injector/shot
+bottle         = swing/light*0.7 gas/bottle@0.25
+needle         = injector/heal
+vial_burst     = gas/bottle hit/glass*0.6~1.2 gas/spray@0.05*0.6
+adrenaline     = injector/heal injector/heal@0.12*0.6~1.1 player/heartbeat@0.2 player/heartbeat@0.65*0.8~1.15
+quarantine     = gas/spray*0.8 shield/raise@0.05 trap/set@0.1
+defibrillator  = shock/arc shock/hit@0.04 player/heartbeat@0.5 player/rise@0.5*0.7
+ping           = terminal/hack*0.6 gun/pistol*0.6~1.3
+arc            = shock/arc
+drone_call     = terminal/hack carrier/chime@0.25*0.8
+override       = terminal/hack ui/relay@0.15*1.5 terminal/jam@0.25*0.7
+jammer         = terminal/jam terminal/jam@0.3*0.5~0.8
+live_wire      = shock/arc loop/arc:1.9
+grid_down      = shock/arc~0.8 blast/large@0.05*0.8 machine/hurt@0.25~0.6 ui/relay@0.6*1.6~0.7
+rifle_shot     = gun/rifle
+rifle_mark     = gun/rifle*0.8~1.1 ui/stamp@0.12*0.7
+trap_set       = trap/set
+rifle_long     = gun/rifle~0.88 gun/reload@0.45
+flashbang      = blast/small~1.2 cloth/roll@0.05
+rifle_volley   = gun/rifle gun/rifle@0.08*0.7 gun/rifle@0.16*0.8 gun/rifle@0.25*0.7 gun/rifle@0.33*0.6
+rifle_rain     = gun/rifle*0.6~0.9 gun/rifle@0.7*0.5 gun/ricochet@0.8 gun/rifle@1.5*0.5~0.9 gun/rifle@2.2*0.5 gun/ricochet@2.3 gun/rifle@3.1*0.5 gun/rifle@4*0.45~0.9
+swing_blunt    = swing/heavy~1.1
+door_ram       = human/effort cloth/move shield/block@0.12
+tow_line       = world/cable*3~0.8 machine/servo@0.05 shield/raise@0.2*0.8
+slam           = shield/slam
+hold_door      = shield/raise shield/block@0.12*0.6
+road_block     = trap/set~0.8 shield/raise@0.1~0.8 hit/metal@0.18*0.6~0.7
+grid_drop      = shield/slam shock/arc@0.03 blast/small@0.03*0.8~0.7 ui/relay@0.5*1.6~0.6
+roll           = cloth/roll
+
+# Hands.
+
+porter_strike  = swing/heavy~0.85 machine/servo*0.4~0.8
+porter_shove   = machine/servo*0.6~0.9 hand/step@0.05*1.5 body/fall@0.12*0.6
+porter_brace   = shield/raise~0.8 ui/relay@0.12*2~0.6 ui/relay@0.32*2~0.55
+porter_horn    = van/horn~0.9
+porter_stand   = hand/wake*0.8 hand/step@0.4*1.5~0.8 shield/raise@0.6*0.8~0.8
+fitter_strike  = swing/light*1.3 hit/metal@0.1*0.5~1.2
+fitter_torch   = flame/ignite*0.5~1.5 loop/gas:0.9 loop/flame@0.05*0.6~1.4:0.8
+fitter_snare   = swing/light*0.7 world/cable@0.08*2~1.3 trap/set@0.12*0.7 shock/arc@0.25*0.6~1.3
+fitter_tape    = cloth/tape*1.4 cloth/move@0.7
+fitter_strip   = craft/screws hit/metal@1.35*0.5~0.8
+lookout_shot   = gun/rifle*0.7~1.25
+lookout_mark   = ui/relay*2~1.3 underwriter/click@0.05*0.5~1.2
+lookout_warn   = hand/call
+lookout_flare  = gun/pistol*0.4~0.8 flame/ignite@0.1*0.7~1.4 loop/gas@0.15~1.2:3 loop/flame@0.15*0.5~1.5:3
+lookout_cover  = gun/rifle*0.6~1.2 gun/rifle@0.3*0.55~1.2 gun/rifle@0.55*0.5~1.2 gun/rifle@0.95*0.55~1.2 gun/rifle@1.2*0.5~1.2 gun/rifle@1.7*0.55~1.2 gun/rifle@1.95*0.5~1.2 gun/rifle@2.4*0.55~1.2 gun/rifle@2.65*0.45~1.2 gun/rifle@3.1*0.55~1.2 gun/rifle@3.4*0.5~1.2 gun/rifle@3.8*0.55~1.2
+
+# Monsters. These play when the wind-up ends.
+
+# The warning of a stray is the growl itself. This is its paw afterwards.
+growl          = step/paw
+bite           = lamprey/bite*0.9~1.1 dog/bark*0.35~1.25:0.2
+bite_lunge     = dog/bark cloth/move@0.05 lamprey/bite@0.12*0.7~1.1
+rotor_clip     = swing/light~1.3 hit/metal@0.05*0.6~1.3
+chime_drop     = hit/metal hit/stone@0.02*0.7 carrier/chime@0.4*0.7
+pipe_swing     = swing/heavy hit/metal@0.12*0.4~0.9
+pipe_heavy     = human/effort swing/sledge@0.04
+paper_read     = ui/stamp*1.6~0.65@0.2 ui/page*0.9~0.8
+nail_shot      = gun/nail
+nail_burst     = gun/nail gun/nail@0.12 gun/nail@0.24 gun/nail@0.36*0.8
+kick           = human/effort*0.8 swing/heavy*0.6~1.2 body/fall@0.12*0.5
+van_charge     = van/engine~1.15 shield/slam@0.12*0.6~0.7 machine/stomp@0.12*0.6
+van_doors      = van/door shield/slam@0.05*0.6
+engine_idle    = gas/spray~0.6 loop/van:2 gas/spray@0.5*0.6~0.5
+reverse_beep   = van/engine~0.8*0.9:1.1 gas/spray@0.15*0.4~0.5
+boxes_thrown   = van/door*0.7 drop/thing@0.2*2~0.8 drop/thing@0.45*2~0.7 drop/thing@0.7*2~0.85
+drones_launch  = van/door loop/rotor@0.2*0.7:1.8
+
+bite_burn      = lamprey/bite~1.1 flame/burst*0.7~1.2
+fire_run       = dog/bark*0.7~0.8 flame/ignite@0.05*0.7
+jaw_close      = machine/claw hit/metal@0.05~0.6
+hydraulic_press = machine/windup*0.7~0.7 shield/slam@0.1~0.7 hit/metal@0.12*0.8~0.5 gas/spray@0.35*0.6~0.6
+arm_swipe      = swing/heavy machine/servo*0.8 hit/metal@0.1*0.4~0.7
+arm_sweep      = swing/sledge machine/servo~0.7 machine/claw@0.1*0.5~0.7
+machine_leap   = machine/servo~1.3 machine/stomp@0.25*0.8
+scrap_throw    = swing/heavy hit/metal@0.4*0.8~0.8 machine/die@0.1*0.3
+claw_slam      = machine/stomp~0.8 machine/claw@0.02 world/settle@0.2*2
+fire_drop      = flame/ignite blast/small@0.1*0.7 hit/stone@0.12*0.7
+scrap_climb    = world/settle*3 machine/claw@0.2*0.6 machine/servo@0.5*0.8
+magnet_pull    = shock/arc~0.6 machine/windup~0.6 hit/metal@0.4*0.6~0.6 hit/metal@0.65*0.5~0.8
+
+hook_line      = swing/heavy*0.7 diver/hook@0.1
+knife_wet      = swing/knife hit/flesh@0.06*0.5
+valve_vent     = gas/spray~0.7 water/burst*0.5 diver/breath@0.3*0.8
+splash_latch   = water/burst*0.6~1.2 lamprey/bite@0.08
+drill_bore     = lamprey/bite machine/servo@0.05~1.5 machine/servo@0.3*0.8~1.6
+script         = attendant/script
+hold_music     = attendant/hold
+call_next      = attendant/greet~0.9 attendant/script@0.7*0.8
+paper_shove    = ui/print*2~0.65 human/effort@0.1*0.4 cloth/move@0.1
+water_stomp    = machine/stomp water/burst@0.02
+water_jet      = water/burst~0.8 gas/spray*0.8~0.5 loop/water:2.2
+water_rise     = water/burst*0.7~0.6 loop/pump:3 loop/water@0.2:3
+drain_pull     = machine/windup~0.6 loop/pump:2.5 world/bubbles@0.1*4 world/bubbles@0.6*3~0.7
+pipe_hatch     = world/door*2~0.7 lamprey/crawl@0.4 lamprey/crawl@0.7 lamprey/crawl@1
+valve_burst    = gas/bottle~0.6 gas/spray@0.02~0.6 gas/spray@0.3*0.8~0.7 water/burst@0.1*0.8
+
+plastic_bump   = machine/tote drop/thing@0.05*1.6
+battery_burst  = machine/burst
+arm_stab       = machine/servo~1.4 swing/light@0.03 swing/light@0.14
+arm_reach      = machine/servo swing/heavy@0.05*0.7
+arm_slam       = machine/stomp*0.8~1.2 machine/claw@0.02*0.6
+clamp_slam     = shield/block machine/servo*0.6
+shelves_move   = loop/conveyor:3 world/clang@0.1*3 machine/windup@0.2~0.6 world/clang@1.4*2
+breaker_off    = ui/relay*2~0.6 world/relay_trip@0.2*4 world/relay_trip@0.5*3~0.8
+tote_call      = world/relay_trip*3 machine/tote@0.3 machine/tote@0.6 machine/tote@0.9
+rail_descend   = world/clang*3 machine/servo@0.2~0.7 machine/servo@0.5~0.8 shield/slam@0.9*0.6
+laser_mark     = underwriter/click machine/alert@0.15*0.5
+alarm_discharge = machine/alert~0.8 shock/hit blast/small@0.02*0.7 machine/alert@0.45*0.8~0.8
+
+mirror_beam    = mirror/turn*0.7~1.2 loop/beam@0.05:1.2
+mirror_flash   = underwriter/strobe*0.5~1.2 glass/chime@0.05*0.7~1.3
+mirror_sweep   = mirror/turn loop/beam@0.1:3
+mirror_scatter = mirror/turn*0.8~1.2 glass/crack@0.1 glass/crack@0.3*0.8~1.1 loop/beam@0.2*0.6:1.6
+mirror_walk    = mirror/turn~0.8 machine/stomp@0.3*0.6 machine/stomp@0.8*0.6
+sun_focus      = mirror/turn loop/beam@0.2:3.5 flame/ignite@0.6*0.7
+heat_glare     = flame/ignite*0.8~0.8 loop/beam*0.8:1.5
+noon_bell      = mirror/bell blast/large@0.02*0.6 loop/beam@0.1:3
+metal_stomp    = machine/stomp
+horn_hit       = cattle/snort hit/flesh@0.05 body/fall@0.12*0.6
+stampede       = cattle/low*0.7 step/hoof*3 step/hoof@0.13*3 step/hoof@0.24*3 step/hoof@0.37*3 step/hoof@0.49*3 step/hoof@0.62*2 step/hoof@0.75*2
+strobe_shot    = gun/pistol gun/pistol@0.1 gun/pistol@0.2
+strobe_flag    = underwriter/strobe
+plate_burst    = underwriter/click*0.8 shield/block@0.05 gas/spray@0.05*0.5
+aimed_shot     = gun/rifle~0.8 blast/small@0.02*0.6
+
+antler_swing   = swing/heavy glass/chime@0.05*1.3
+hoof_charge    = deer/bark step/hoof@0.1*3 step/hoof@0.25*3 step/hoof@0.4*3 step/hoof@0.54*3 glass/crack@0.5
+glass_shed     = glass/shatter
+glass_hand     = glass/breath*0.6 glass/crack@0.05
+spore_breath   = glass/breath gas/spray@0.1*0.5~0.5
+glass_crack    = glass/crack glass/shatter@0.1
+lamp_out       = unlit/whisper*0.7 ui/relay@0.1*2~0.7
+knife          = swing/knife cloth/move
+cloth_vanish   = cloth/move*1.5 unlit/whisper@0.05*0.5
+root_crack     = hit/stone*0.8 glass/crack@0.05 glass/crack@0.2~0.8 gather/pry@0.1*0.7~0.7
+branch_slam    = shield/slam*0.8~0.8 gather/pry*0.8~0.6 glass/shatter@0.05
+spore_cloud    = gas/spray*0.7~0.5 glass/chime@0.1*0.8 glass/breath@0.2*0.8
+glass_birth    = glass/crack~0.7 glass/shatter@0.3*0.8 glass/breath@0.6
+glass_chord    = glass/chime*1.6~0.7 glass/chime@0.05*1.6~0.84 glass/chime@0.1*1.4~1.05 blast/small@0.05*0.4~0.6
+lullaby_pull   = glass/breath~0.8 glass/chime@0.2~0.75 glass/chime@0.8~0.67 glass/chime@1.4~0.56
+glass_storm    = glass/shatter glass/shatter@0.35*0.8~1.1 glass/shatter@0.8*0.7~0.9 glass/chime@0.2
+
+cable_lash     = cable/lash
+arc_jump       = shock/arc shock/arc@0.12~1.2 shock/hit@0.2*0.7
+cable_throw    = cable/lash~0.8 world/cable@0.1*3
+stamp_slam     = shield/slam ui/stamp*2.5~0.6
+writeoff       = blast/small ui/stamp*1.2~0.6 shock/hit@0.05
+file_summon    = ui/drawer_open*2.5~0.7 ui/page@0.3*2 machine/servo@0.5
+audit_beam     = underwriter/click loop/beam@0.15:2.4
+file_close     = ui/drawer_close*3~0.6 blast/large@0.05*0.8 ui/stamp@0.7*3~0.7
+
+drone_bolt     = gun/nail*0.7~1.3
+sentry_shot    = shock/arc*0.7~1.4 gun/nail*0.4~1.4
+
+# Voices of creatures that are made of others. `list::beast` names them.
+
+cattle_hurt    = cattle/low*0.9~1.45:0.35 hit/flesh*0.4
+orchard_notice = glass/chime*2~0.4 glass/groan*0.3~0.62
+unlit_notice   = human/breath*2~1.3:0.5 cloth/move@0.1
+splice_notice  = shock/arc*0.3~0.8 world/cable@0.08*4~0.8
+loss_notice    = underwriter/click~0.72 underwriter/click@0.45~0.72
+wader_idle     = world/bubbles*1.5
+
+# Between the first move and the blow: `warn/<skill of a creature>`. It rises towards the blow and is over when that lands.
+# A light blow warns with a voice or a joint, a heavy one with something that is lifted, a far one with something that aims or fills up.
+
+warn/stray_bite             = dog/snarl
+warn/stray_lunge            = dog/snarl~0.82 step/paw@0.25*1.7 step/paw@0.38*1.7 step/paw@0.48*2
+warn/stray_growl            = dog/growl
+warn/courier_drop           = carrier/scan loop/rotor@0.15~1.3*0.8:0.85
+warn/courier_rotor          = loop/rotor*1.2~1.65:0.42
+warn/collector_pipe         = metal/drag~1.15:0.35 cloth/move@0.1*1.5
+warn/collector_knee         = metal/drag~0.8 human/effort@0.5*0.8~0.9
+warn/collector_serve        = paper/unfold
+warn/lienman_nail           = gun/prime
+warn/lienman_burst          = gun/prime~0.85*0.8 gun/prime@0.36
+warn/lienman_boot           = human/effort*0.9
+warn/van_charge             = van/rev
+warn/van_parcels            = metal/drag~1.35:0.55 drop/thing@0.25*1.2~0.7
+warn/van_reverse            = van/beep:0.95 van/rev*0.4~0.7
+warn/van_door               = pick/metal*2~0.6 world/relay_trip*4@0.14
+warn/van_staff              = carrier/scan~0.8 loop/rotor@0.25*0.7~0.7:0.9
+warn/van_exhaust            = van/rev*0.8~0.65 gas/spray@0.45*0.5~0.6
+
+warn/cinderhound_bite       = dog/snarl~0.85 loop/flame*0.25:0.35
+warn/cinderhound_run        = dog/growl*0.8~0.8:0.6 loop/flame@0.1*0.6:0.5
+warn/compactor_grab         = machine/windup~1.15
+warn/compactor_squeeze      = machine/hoist
+warn/compactor_bale         = machine/scrape machine/arm@0.35~0.7
+warn/raker_swipe            = machine/arm
+warn/raker_leap             = machine/windup~1.35 machine/leg@0.1*2 machine/leg@0.3*2
+warn/raker_scrap            = machine/scrape
+warn/foreman_claw           = machine/hoist~0.85 world/clang@0.1*4
+warn/foreman_sweep          = machine/windup~0.75 machine/scrape@0.4~0.7
+warn/foreman_throw          = machine/scrape~0.8 machine/scrape@0.4~0.65
+warn/foreman_seam           = world/settle*4~0.7 flame/ignite@0.35*0.4~0.6
+warn/foreman_hands          = machine/tannoy~0.7 world/settle@0.4*4
+warn/foreman_magnet         = machine/hum
+
+warn/wader_hook             = chain/whirl
+warn/wader_knife            = blade/draw~1.15 diver/breath*0.4~1.2:0.4
+warn/wader_valve            = valve/turn
+warn/lamprey_bore           = lamprey/spin
+warn/lamprey_latch          = water/draw~1.6
+warn/attendant_script       = phone/ring:0.95
+warn/attendant_hold         = pick/metal*1.5 loop/phone_booth@0.1*4:0.65
+warn/attendant_next         = attendant/gong
+warn/attendant_ticket       = paper/unfold~1.4:0.45
+warn/pumpsix_stomp          = machine/hoist~1.15
+warn/pumpsix_jet            = steam/build
+warn/pumpsix_flood          = water/draw~0.95 water/draw@0.2*0.6~0.7
+warn/pumpsix_drain          = water/draw~0.7 machine/hum*0.5~0.75
+warn/pumpsix_lampreys       = valve/turn~0.8 lamprey/notice@0.6
+warn/pumpsix_pressure       = steam/build~1.25
+
+warn/tote_bump              = machine/windup~1.5*0.8:0.4
+warn/tote_burst             = tote/beep~1.08
+warn/picker_pick            = machine/arm~1.2
+warn/picker_reach           = machine/arm~0.85 machine/tote@0.1*0.6:0.4
+warn/picker_place           = machine/windup machine/arm@0.45~0.95
+warn/shiftlead_baton        = machine/arm~0.95 shock/hit@0.1*0.25
+warn/shiftlead_shelves      = machine/klaxon
+warn/shiftlead_lights       = machine/hum*0.8~1.5 world/relay_trip@0.3*4
+warn/shiftlead_totes        = machine/tannoy
+warn/shiftlead_pickers      = machine/tannoy~0.85 world/clang@0.4*4
+warn/shiftlead_pointer      = underwriter/aim~1.35:0.7
+warn/shiftlead_quota        = machine/klaxon~0.8 machine/hum@0.2~0.95
+
+warn/tracker_line           = mirror/focus
+warn/tracker_glint          = machine/charge*0.8~1.25
+warn/tracker_leg            = machine/arm~0.72
+warn/bleached_gore          = cattle/snort
+warn/bleached_stampede      = cattle/paw cattle/low@0.1*0.7~1.2:0.7
+warn/adjuster_burst         = machine/charge
+warn/adjuster_flag          = machine/charge*0.8~0.8:0.55 underwriter/click@0.2*0.42~1.2
+warn/adjuster_step          = machine/arm~1.4 gas/spray@0.1*0.4~0.8:0.35
+warn/adjuster_total         = underwriter/aim
+warn/noon_focus             = mirror/focus~0.86
+warn/noon_sweep             = mirror/focus~0.95 mirror/turn*0.5
+warn/noon_glare             = mirror/focus~1.2 loop/beam*0.4~1.2:0.9
+warn/noon_walkers           = machine/tannoy~0.65 machine/arm@0.5~0.6
+warn/noon_scatter           = mirror/turn~1.3 mirror/focus@0.2*0.7~1.3
+warn/noon_zenith            = mirror/focus~0.5 machine/hum@0.8~0.7 underwriter/aim@1.2
+
+warn/glassdeer_antler       = deer/snort
+warn/glassdeer_charge       = cattle/paw deer/snort@0.4*0.7~0.9
+warn/glassdeer_shed         = glass/stress~1.15
+warn/bloomed_hand           = glass/stress*0.7~1.4 human/effort@0.2*0.4~0.8
+warn/bloomed_bloom          = glass/stress~0.72 glass/breath@0.1*0.5:0.7
+warn/bloomed_burst          = glass/stress~0.9 glass/stress@0.35~1.35
+warn/unlit_knife            = blade/draw~1.3
+warn/unlit_snuff            = loop/tube*6:0.75 unlit/whisper*0.5:0.7
+warn/unlit_step             = loop/tube~1.5*7:0.4 cloth/move*1.4
+warn/orchard_roots          = glass/groan~1.25:0.9 hit/stone@0.6*0.3~0.5
+warn/orchard_limb           = glass/groan:1.05
+warn/orchard_pollen         = loop/gas*1.3~0.7:0.85 glass/breath@0.1*0.6:0.7
+warn/orchard_fruit          = glass/stress~0.72 glass/stress@0.5~0.95
+warn/orchard_chord          = glass/chime*1.6~0.5 glass/chime@0.6*1.6~0.56 glass/chime@1.2*1.8~0.63 glass/stress@0.9~1.05
+warn/orchard_lullaby        = glass/breath*1.2~0.6:1.1 glass/chime@0.2*1.5~0.45
+warn/orchard_shatter        = glass/groan~0.8:1.1 glass/stress@0.25
+
+warn/splice_lash            = cable/drag~1.45
+warn/splice_arc             = machine/hum~1.4
+warn/splice_pull            = cable/drag~1.15 world/cable@0.1*4
+warn/lossadjuster_burst     = machine/charge~1.02
+warn/lossadjuster_stamp     = machine/windup~1.35
+warn/lossadjuster_writeoff  = machine/hum~1.05
+warn/lossadjuster_claim     = machine/charge~0.9 underwriter/click@0.3*0.5~0.75
+warn/lossadjuster_documents = machine/tannoy~0.78 paper/unfold@0.4
+warn/lossadjuster_audit     = underwriter/aim~0.95 machine/charge@0.6~0.9
+warn/lossadjuster_queue     = attendant/gong~0.9
+warn/lossadjuster_close     = machine/klaxon~0.72 machine/hum@0.7~0.6 underwriter/aim@1.45
+
+# What begins on oneself: `feel/<effect>`. The others are heard as the blow that brings them.
+
+feel/bleed     = human/breath*1.8~1.3:0.4 cloth/move*0.8
+feel/root      = world/creak*4~1.3:0.7 cloth/move@0.05*1.2
+feel/slow      = human/breath*2~0.8:0.6 step/water@0.1*0.6~0.7
+feel/shocked   = shock/arc*0.4~1.3:0.3
+feel/silence   = loop/phone_booth*4~1.6:0.6
+feel/weak      = human/breath*2.2~0.72:0.7
+feel/exposed   = craft/screws*1.2 cloth/move@0.2
+feel/burn      = flame/ignite*0.45~1.4
+feel/poison    = human/breath*2~1.15 player/heartbeat@0.25*0.8
+feel/chill     = human/breath*2.2~1.4:0.4 step/snow@0.05*1.2~1.4
+feel/stun      = loop/phone_booth*5~2.4:0.8 hit/flesh*0.25~0.5
+feel/marked    = underwriter/click*1.4~0.7 player/heartbeat@0.3*0.6
+feel/dark      = human/breath*2.2~0.9:0.7
+
+# What happens around.
+
+work_done      = craft/done
+gear_mended    = mend/gear
+cell_in        = use/cell hand/charge@0.35*0.8
+wound_bound    = cloth/move*1.5 cloth/tape@0.4*0.8
+hand_rises     = hand/wake
+hand_low       = hand/low
+sale_stopped   = ui/limit
+trade_level    = player/trade

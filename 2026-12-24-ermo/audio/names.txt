@@ -1,0 +1,329 @@
+# Every sound of the game. `sound/src/list.rs` and `audio/make/*.py` read this file.
+# name: under audio/. takes: files `name_1.ogg` to `name_n.ogg`, or 0 for one file `name.ogg`.
+# dB: level in the mix. rank: who stays when voices run out, 0 to 9. reach: metres to silence.
+# marks: m a stale machine, silent at 04:10; r rings in the room; s seldom, never twice within 2.5 seconds.
+# maps: where it is needed, or all.
+#
+# name                takes  dB   rank reach marks maps
+
+# Feet, by what they stand on. `list::step(ground)` picks.
+step/asphalt            8   -13    1    18    -    all
+step/dirt               8   -14    1    18    -    all
+step/grass              8   -17    1    18    -    all
+step/gravel             8   -15    1    18    -    all
+step/water              8   -14    1    20    -    all
+step/metal              6   -17    1    20    r    all
+step/wood               8   -13    1    18    r    all
+step/snow               8   -16    1    18    -    all
+step/glass              8   -17    1    20    r    all
+step/hoof               12   -13    2    26    -    white,glasswood
+step/paw                6   -17    1    18    -    verge,cinder
+step/heavy              3    -9    3    30    r    all
+
+# Bodies and cloth.
+cloth/move              3   -20    1    12    -    all
+cloth/roll              3   -13    4    16    -    all
+cloth/tape              2   -16    3   14    -    all
+body/fall               3   -10    4    22    -    all
+human/effort            4   -17    3    18    -    all
+human/hurt              4   -14    5    20    -    all
+human/shout             3   -13    5    34    -    verge,cinder
+human/die               4   -12    6    24    -    all
+human/breath            3   -14    2    14    -    all
+player/down             1    -9    8    30    r    all
+player/hurt             4   -12    7    30    -    all
+player/rise             1   -11    8    30    r    all
+player/level            1   -10    9    40    r    all
+player/trade            1   -13    8    20    -    all
+player/heartbeat        1   -14    8    10    -    all
+hand/step               4   -19    2   20    -    all
+hand/hurt               3   -13    6   24    -    all
+hand/down               1   -10    7   30    -    all
+hand/wake               1   -14    6   20    -    all
+hand/call               2   -13    7   34    -    all
+
+# Weapons.
+swing/light             5   -15    4    16    -    all
+swing/heavy             5   -11    4    18    -    all
+swing/sledge            2   -10    5    20    -    all
+swing/knife             2   -12    5   16    -    lowwater,glasswood,choir
+hit/flesh               8    -9    6    24    -    all
+hit/metal               7   -10    6    28    r    all
+hit/glass               6   -11    6    28    r    all
+hit/stone               3    -9    6    30    -    all
+hit/crit                2    -8    7    28    -    all
+gun/rifle               5   -10    7    60    r    all
+gun/pistol              2    -9    7    50    r    all
+gun/nail                3   -10    6    40    -    all
+gun/ricochet            3   -15    4    28    r    all
+gun/reload              2   -17    3    14    -    all
+injector/shot           6   -10    5    18    -    all
+injector/heal           2   -13    5    20    -    all
+flame/ignite            2   -11    6    26    -    all
+flame/burst             6   -10    6    28    -    all
+gas/spray               2   -13    5    22    -    all
+gas/bottle              2   -11    6    26    r    all
+shock/arc               3    -9    6    30    -    all
+shock/hit               2   -11    6    28    -    all
+shield/raise            1   -13    5    20    r    all
+shield/block            3    -9    7    28    r    all
+shield/slam             2    -7    7    34    r    all
+terminal/hack           2   -15    5    18    -    all
+terminal/jam            2   -13    5    24    -    all
+trap/set                1   -15    4    16    -    all
+trap/spring             2    -9    6    28    r    all
+blast/small             2    -7    7    45    r    all
+blast/large             2    -5    8    70    r    all
+
+# Machines.
+machine/servo           4   -16    2    20    mr   all
+machine/windup          3   -11    7    28    mr   all
+machine/stomp           6    -8    5    36    mr   all
+machine/hurt            6   -11    5    26    mr   all
+machine/die             3    -8    7    36    mr   all
+machine/alert           2   -13    6    28    mr   all
+machine/claw            2   -10    6    30    mr   cinder,fulfilment,tether
+machine/tote            3   -16    3    18    m    fulfilment
+machine/burst           2    -9    6    26    r    fulfilment
+carrier/chime           3   -14    6    30    mr   all
+underwriter/click       3   -11    6    28    mr   all
+underwriter/strobe      2    -8    6    30    mr   all
+van/engine              1    -8    7    50    m    verge
+van/door                2   -10    6    34    mr   verge
+van/horn                1    -8    7    60    mr   all
+van/beep                1   -14    7   45    mr   verge
+mirror/turn             2   -13    5    36    mr   white
+mirror/bell             1    -6    8   60    r    white
+
+# Between the first move and the blow. The cues `warn/...` use them.
+machine/leg             8   -19    2    22    mr   cinder,fulfilment
+machine/arm             3   -13    6    28    mr   all
+machine/hoist           2   -10    7    36    mr   cinder,lowwater
+machine/scrape          2   -12    6    28    r    cinder,fulfilment
+machine/charge          3   -14    7    34    mr   white,choir
+machine/hum             2   -11    7    36    mr   cinder,lowwater,fulfilment,choir,white
+machine/klaxon          2   -12    8    50    mr   fulfilment,choir
+machine/tannoy          2   -13    7    45    mr   fulfilment,choir,cinder,white
+carrier/scan            2   -14    6    28    mr   verge
+van/rev                 2    -8    7    50    m    verge
+metal/drag              2   -14    5    22    r    verge,cinder
+paper/unfold            2   -14    5    18    -    verge,cinder,lowwater,choir
+gun/prime               2   -13    6    24    -    verge,cinder
+blade/draw              2   -14    5    18    -    lowwater,glasswood,choir
+chain/whirl             2   -12    6    26    r    lowwater
+valve/turn              2   -13    6    28    r    lowwater
+steam/build             2   -11    7    36    r    lowwater
+water/draw              2   -11    6    30    -    lowwater
+tote/beep               2   -14    7    28    m    fulfilment
+mirror/focus            2   -12    7    44    mr   white
+cable/drag              2   -12    6    26    r    choir
+underwriter/aim         2   -14    7    40    mr   white,choir,fulfilment
+
+# Creatures.
+dog/bark                4   -12    5    34    -    verge,cinder
+dog/snarl               3   -10    5    30    -    verge,cinder
+dog/growl               3    -9    5    32    -    verge,cinder
+dog/hurt                3   -13    5    26    -    verge,cinder
+dog/die                 1   -12    6    28    -    verge,cinder
+cattle/low              3   -11    5    40    -    white
+cattle/snort            3   -14    4    22    -    white
+cattle/paw              2   -12    5    28    -    white,glasswood
+cattle/die              1   -10    6    36    -    white
+deer/bark               3   -12    5    40    r    glasswood
+deer/snort              2   -13    5    30    -    glasswood
+deer/die                1   -11    6    36    r    glasswood
+glass/chime             4   -18    3    26    r    white,glasswood
+glass/crack             4   -11    6    28    r    white,glasswood
+glass/shatter           2    -8    7    34    r    glasswood
+glass/stress            3   -13    6    32    r    glasswood
+glass/groan             2   -10    7    44    r    glasswood
+glass/breath            3   -14    4    20    r    glasswood
+diver/breath            3   -13    4    22    -    lowwater
+diver/hook              2   -10    6    28    r    lowwater
+lamprey/crawl           6   -13    3    18    -    lowwater
+lamprey/notice          2   -13    4    22    -    lowwater
+lamprey/spin            2   -12    5    24    m    lowwater
+lamprey/bite            2   -10    6    22    -    verge,cinder,lowwater
+lamprey/die             1   -11    6    24    -    lowwater
+water/burst             2    -7    7   34    r    lowwater
+attendant/script        3   -14    5    24    -    lowwater,choir
+attendant/mumble        2   -17    2    20    m    lowwater,choir
+attendant/greet         2   -14    5    26    m    lowwater,choir
+attendant/gong          1   -14    7    36    mr   lowwater,choir
+phone/ring              2   -15    7    30    mr   lowwater,choir
+attendant/hold          1   -15    6   26    mr   lowwater,choir
+unlit/whisper           3   -14    5    18    r    glasswood,choir
+cable/lash              3    -9    5    26    r    choir
+cable/die               1   -10    6    28    r    choir
+
+# Small life. Nobody fights it.
+rat/scurry              3   -19    0    18    s    all
+rat/squeak              3   -23    0    18    s    all
+crow/call               5   -20    1    60    s    all
+crow/wings              3   -16    1    30    s    all
+crow/peck               3   -17    0    20    s    all
+
+# Things and money.
+cell/one                3   -17    4    14    -    all
+cell/many               2   -15    4    16    -    all
+pick/metal              3   -17    3    14    -    all
+pick/cloth              4   -17    3    14    -    all
+pick/glass              2   -18    3    14    -    all
+pick/paper              2   -18    3    14    -    all
+pick/wood               2   -17    3    14    -    all
+pick/liquid             1   -17    3    14    -    all
+drop/thing              2   -17    3    16    -    all
+use/drink               2   -17    4    12    -    all
+use/eat                 1   -18    4    12    -    all
+use/cell                2   -14    6    16    -    all
+mend/gear               2   -15    4    18    -    all
+hand/charge             2   -16    5    18    -    all
+hand/low                1   -16    5    22    -    all
+
+# Work.
+gather/dig              5   -14    3    22    -    all
+gather/pry              5   -13    3    24    r    all
+gather/cut              5   -14    3    22    -    all
+gather/glass            2   -15    3    22    r    all
+gather/water            4   -14    3    22    -    all
+craft/workbench         3   -15    3    18    -    all
+craft/stove             2   -16    3    18    -    halfway,tether,relay
+craft/furnace           2   -12    3    22    -    halfway
+craft/anvil             3   -15    3    28    r    halfway
+craft/still             2   -16    3    18    -    tether
+craft/loom              2   -15    3    20    -    tether
+craft/cold_bench        2   -15    3    20    -    tether
+craft/bench_fine        3   -17    3    16    -    relay
+craft/screws            2   -16    3   14    -    all
+craft/done              2   -14    6    20    -    all
+
+# Interface. Never placed in the world.
+ui/hover                2   -30    3     0    -    all
+ui/click                3   -20    5     0    -    all
+ui/switch               3   -19    5     0    -    all
+ui/relay                3   -19    5     0    -    all
+ui/print                2   -20    5     0    -    all
+ui/drawer_open          2   -19    5     0    -    all
+ui/drawer_close         2   -19    5     0    -    all
+ui/page                 3   -21    5     0    -    all
+ui/type                 4   -25    3     0    -    all
+ui/deny                 1   -18    6     0    -    all
+ui/equip_metal          2   -17    5     0    -    all
+ui/equip_cloth          2   -17    5     0    -    all
+ui/stamp                2   -16    6     0    -    all
+ui/skill                1   -16    6     0    -    all
+ui/quest                1   -14    7     0    r    all
+ui/quest_done           1   -13    7     0    r    all
+ui/message              1   -20    5     0    -    all
+ui/step                 2   -20    5     0    -    all
+ui/limit                1   -18    6     0    -    all
+
+# The world.
+world/eleven_on         2    -8    9    60    r    all
+world/eleven_off        2    -9    9    60    r    all
+world/gate              2   -10    5    40    r    all
+world/door              2   -13    4    26    r    all
+world/container         1    -7    7    50    r    tether
+world/portal            1   -12    6    26    r    all
+world/thunder           2   -17    2     0    -    halfway,lowwater,tether,relay
+world/creak             4   -23    1    30    r    all
+world/clang             3   -25    1    40    r    halfway,cinder,tether,fulfilment
+world/drip              4   -27    1    20    r    halfway,lowwater,fulfilment
+world/far_dog           2   -27    1    60    -    halfway,verge,cinder
+world/far_cattle        1   -25    1    60    -    white
+world/far_deer          1   -25    1    60    r    glasswood
+world/far_horn          2   -23    1    90    r    tether,lowwater,fulfilment
+world/far_truck         2   -24    1    90    m    halfway,verge
+world/sprinkler         2   -26    1    24    m    verge
+world/settle            3   -24    1    40    -    all
+world/bubbles           3   -24    1    24    -    lowwater
+world/ice               3   -25    1    40    r    white,fulfilment,glasswood
+world/cable             3   -26    1    30    r    all
+world/relay_trip        3   -26    1    30    mr   choir,fulfilment,relay,verge
+world/voices            2   -28    1    24    r    halfway,tether,relay
+
+# Loops for `bed` and `around`. The `sound` of a prop is the name after `loop/`.
+loop/fire               0   -13    5    16    -    all
+loop/furnace            0   -12    5    18    -    halfway,cinder
+loop/heap               0   -12    4    34    -    all
+loop/spark              0   -18    3    16    -    all
+loop/tube               0   -25    2    10    m    all
+loop/stove              0   -19    4    10    -    halfway,cinder,lowwater,fulfilment,tether,relay
+loop/generator          0   -13    5    26    -    halfway,cinder,lowwater,tether,relay
+loop/generator_small    0   -17    4    16    -    all
+loop/generator_failing  0   -13    5    30    -    all
+loop/strip_light        0   -27    2     9    m    lowwater,fulfilment
+loop/buzz               0   -25    2     9    m    all
+loop/server             0   -20    3    10    m    fulfilment,choir
+loop/fan                0   -18    3    13    m    all
+loop/cooler             0   -17    4    15    m    lowwater,fulfilment,tether,glasswood,choir
+loop/conveyor           0   -17    4    16    m    fulfilment,cinder
+loop/machine            0   -17    4    18    m    all
+loop/pump               0   -15    4    18    m    lowwater,white
+loop/vent               0   -19    3    12    -    all
+loop/radio              0   -20    3    24    m    all
+loop/radio_song         0   -20    3    24    m    all
+loop/radio_count        0   -21    3    24    m    all
+loop/phone_booth        0   -28    2     7    m    all
+loop/beacon             0   -23    3    26    m    relay,halfway
+loop/choir              0   -16    4    24    m    choir
+loop/container          0   -21    3    11    m    lowwater,fulfilment,tether,white
+loop/water              0   -19    3    14    -    lowwater,tether,halfway,verge,glasswood,white,choir
+loop/glass              0   -22    3    13    -    glasswood
+loop/flag               0   -23    2    14    -    relay,tether
+loop/still              0   -20    3    10    -    tether
+loop/sprinkler          0   -21    3    14    m    verge
+loop/crowd              0   -22    3    18    -    halfway,tether,relay
+loop/mirror             0   -21    3    15    m    white
+loop/locker             0   -25    2     9    m    verge,cinder,lowwater
+loop/rotor              0   -13    6    26    m    all
+loop/tracks             0   -11    6    30    m    cinder
+loop/van                0   -10    7    45    m    verge
+loop/flame              0   -11    7    20    -    all
+loop/arc                0   -13    7    20    -    all
+loop/beam               0   -11    7    32    m    white,choir
+loop/gas                0   -16    5    18    -    all
+loop/line               0   -34    9     0    -    all
+
+# Ambience: two layers of different length for each map, and the music in two layers of one length.
+amb/halfway_a           0   -16    0     0    -    halfway
+amb/halfway_b           0   -18    0     0    m    halfway
+amb/verge_a             0   -15    0     0    -    verge
+amb/verge_b             0   -20    0     0    -    verge
+amb/cinder_a            0   -14    0     0    -    cinder
+amb/cinder_b            0   -18    0     0    -    cinder
+amb/lowwater_a          0   -15    0     0    -    lowwater
+amb/lowwater_b          0   -19    0     0    -    lowwater
+amb/fulfilment_a        0   -15    0     0    m    fulfilment
+amb/fulfilment_b        0   -19    0     0    m    fulfilment
+amb/tether_a            0   -14    0     0    -    tether
+amb/tether_b            0   -19    0     0    m    tether
+amb/white_a             0   -14    0     0    -    white
+amb/white_b             0   -20    0     0    m    white
+amb/relay_a             0   -14    0     0    -    relay
+amb/relay_b             0   -19    0     0    -    relay
+amb/glasswood_a         0   -15    0     0    -    glasswood
+amb/glasswood_b         0   -19    0     0    -    glasswood
+amb/choir_a             0   -14    0     0    m    choir
+amb/choir_b             0   -18    0     0    m    choir
+music/title             0    -4    0     0    -    title
+music/halfway_calm      0    -8    0     0    -    halfway
+music/halfway_danger    0    -6    0     0    -    halfway
+music/verge_calm        0    -8    0     0    -    verge
+music/verge_danger      0    -6    0     0    -    verge
+music/cinder_calm       0    -8    0     0    -    cinder
+music/cinder_danger     0    -6    0     0    -    cinder
+music/lowwater_calm     0    -8    0     0    -    lowwater
+music/lowwater_danger   0    -6    0     0    -    lowwater
+music/fulfilment_calm   0    -8    0     0    -    fulfilment
+music/fulfilment_danger 0    -6    0     0    -    fulfilment
+music/tether_calm       0    -8    0     0    -    tether
+music/tether_danger     0    -6    0     0    -    tether
+music/white_calm        0    -8    0     0    -    white
+music/white_danger      0    -6    0     0    -    white
+music/relay_calm        0    -8    0     0    -    relay
+music/relay_danger      0    -6    0     0    -    relay
+music/glasswood_calm    0    -8    0     0    -    glasswood
+music/glasswood_danger  0    -6    0     0    -    glasswood
+music/choir_calm        0    -8    0     0    -    choir
+music/choir_danger      0    -6    0     0    -    choir
