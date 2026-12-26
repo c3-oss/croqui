@@ -1,0 +1,106 @@
+{
+  "npcs": [
+    {
+      "id": "halloran",
+      "name": "Edda Halloran",
+      "title": "From E-0001",
+      "sheet": "people/settler_7",
+      "again": ["(She nods for you to go on. She's saving her voice.)"],
+      "talk": [
+        {"id": "meet", "when": [{"at": ["e1_container", 3]}], "says": ["Are you with the post office?"], "answers": [{"text": "Not exactly.", "to": "meet_b"}]},
+        {
+          "id": "hub",
+          "says": ["There's a young man on 4.1 who used to say goodnight to my locker. I said goodnight back. I heard him drop something."],
+          "answers": [{"text": "What did he say?", "to": "said"}, {"text": "Have you got everything you need?", "to": "need"}, {"text": "Goodnight, Miss Halloran."}]
+        },
+        {
+          "id": "meet_b",
+          "says": ["Ten weeks I waited for that valve before I went under. I called them. I was polite. Did it come?"],
+          "answers": [
+            {"text": "It came. I signed for it, in my name.", "when": [{"flag": ["signed_for", 1]}], "to": "meet_mine"},
+            {"text": "It came. I signed your name.", "when": [{"flag": ["signed_for", 2]}], "to": "meet_hers"},
+            {"text": "It came. I kicked the locker in.", "when": [{"not": {"flag": ["signed_for", 1]}}, {"not": {"flag": ["signed_for", 2]}}], "to": "meet_foot"}
+          ]
+        },
+        {"id": "meet_mine", "says": ["Did you? Well, where is it?"], "answers": [{"text": "In a radio, in Halfway. It's how we heard about you.", "to": "meet_c"}]},
+        {
+          "id": "meet_hers",
+          "says": ["That's forgery.", "Was it legible?"],
+          "answers": [{"text": "Fairly. It's in a radio, in Halfway. It's how we heard about you.", "to": "meet_c"}]
+        },
+        {
+          "id": "meet_foot",
+          "says": ["Good! I told them that lock was tin. I wrote to them."],
+          "answers": [{"text": "It's in a radio, in Halfway. It's how we heard about you.", "to": "meet_c"}]
+        },
+        {
+          "id": "meet_c",
+          "says": ["And there were two parcels. The valve, and the socket for the valve. It's no use at all without the socket."],
+          "answers": [{"text": "A van tried to bring you that. One thousand four hundred and eleven times.", "to": "meet_d"}]
+        },
+        {
+          "id": "meet_d",
+          "says": ["Then I should think so. It was paid for.", "One thousand four hundred... Every day?"],
+          "answers": [{"text": "Every day. It knocked.", "to": "meet_e"}]
+        },
+        {
+          "id": "meet_e",
+          "says": [
+            "Well, I wasn't in.",
+            "(She finds a handkerchief in a pocket that hasn't been opened in five years.)",
+            "There were a good many people I'd told I'd be fine. I didn't think of the van."
+          ],
+          "answers": [{"text": "It asked for you by name.", "to": "meet_f"}]
+        },
+        {
+          "id": "meet_f",
+          "says": ["Did it. Well. So what's he got my valve plugged into?"],
+          "answers": [{"text": "I think he soldered it.", "to": "meet_g"}]
+        },
+        {
+          "id": "meet_g",
+          "says": ["Oh, that poor boy. Get me something to write with."],
+          "answers": [{"text": "There's a pencil on a string.", "deeds": [{"advance": "e1_container"}]}]
+        },
+        {"id": "said", "says": ["\"Sorry.\" Then a kettle."], "answers": [{"text": "That's Teo.", "to": "hub"}]},
+        {
+          "id": "need",
+          "says": [
+            "Soup, a cot and a view of a wall. In the ordinary way I'd have written to somebody about the wall.",
+            "There's a boy who wants to learn to solder. He starts Monday."
+          ],
+          "answers": [{"text": "I'll tell him Monday.", "to": "hub"}]
+        }
+      ],
+      "when": [{"flag": ["halloran_up", 1]}],
+      "barks": ["Young man! Is there a mail desk?", "That's not a real antenna. Who put that up?"]
+    },
+    {
+      "id": "nineteen",
+      "name": "Number Nineteen",
+      "title": "In line for soup",
+      "sheet": "people/settler_1",
+      "again": ["(He looks into the mug, in case it says.)"],
+      "talk": [
+        {
+          "id": "hub",
+          "says": ["They gave me soup. I asked if there was a form, and the woman laughed for quite a long time."],
+          "answers": [{"text": "What did you do, before?", "to": "before"}, {"text": "What's it like out here?", "to": "out"}, {"text": "Enjoy your soup."}]
+        },
+        {"id": "before", "says": ["I was nineteenth."], "answers": [{"text": "And before that?", "to": "before_b"}]},
+        {
+          "id": "before_b",
+          "says": ["I tuned pianos. I'd forgotten. It came back to me yesterday, because of the pots.", "The big one's flat."],
+          "answers": [{"text": "Don't tell Nkechi.", "to": "hub"}]
+        },
+        {
+          "id": "out",
+          "says": ["Nobody tells you anything. I stood by the door this morning for about an hour, and then I just went out of it."],
+          "answers": [{"text": "Good.", "to": "hub"}]
+        }
+      ],
+      "when": [{"flag": ["queue", 1]}],
+      "barks": ["Is this the end of the line? Thank you.", "After you. No, really. I've had practice."]
+    }
+  ]
+}

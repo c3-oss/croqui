@@ -1,0 +1,34 @@
+{
+  "maps": [
+    {"id": "halfway", "name": "Halfway", "note": "A town under a road", "kind": "hold", "level": [1, 1], "at": [0.36, 0.52]},
+    {"id": "verge", "name": "The Verge", "note": "Lawns, dogs and deliveries", "kind": "field", "level": [1, 7], "at": [0.5, 0.42]},
+    {"id": "cinder", "name": "Cinder", "note": "It has been burning for years", "kind": "field", "level": [6, 13], "at": [0.64, 0.36]},
+    {"id": "lowwater", "name": "Low Water", "note": "The center, up to the knees", "kind": "field", "level": [10, 17], "at": [0.4, 0.72]},
+    {"id": "fulfilment", "name": "Fulfillment 9", "note": "Open all night", "kind": "inside", "level": [13, 19], "at": [0.74, 0.5]},
+    {"id": "tether", "name": "Tether", "note": "Ships that stayed", "kind": "hold", "level": [1, 1], "at": [0.62, 0.74]},
+    {"id": "white", "name": "The White", "note": "Ten thousand mirrors and no sun", "kind": "field", "level": [16, 22], "at": [0.82, 0.7]},
+    {"id": "relay", "name": "Saint Relay", "note": "They are still listening", "kind": "hold", "level": [1, 1], "at": [0.9, 0.48]},
+    {"id": "glasswood", "name": "Glasswood", "note": "Do not lie down here", "kind": "field", "level": [20, 26], "at": [0.82, 0.24]},
+    {"id": "choir", "name": "The Choir", "note": "It never stopped singing", "kind": "inside", "level": [25, 30], "at": [0.94, 0.12]}
+  ],
+  "trades": [
+    {"id": "salvage", "name": "Salvage", "note": "Knowing what is worth bending down for", "icon": "trades/salvage"},
+    {"id": "foundry", "name": "Foundry", "note": "Heat, weight and patience", "icon": "trades/foundry"},
+    {"id": "electrics", "name": "Electrics", "note": "Current goes where you let it", "icon": "trades/electrics"},
+    {"id": "chemistry", "name": "Chemistry", "note": "Label everything", "icon": "trades/chemistry"},
+    {"id": "tailoring", "name": "Tailoring", "note": "Whatever keeps the weather out", "icon": "trades/tailoring"},
+    {"id": "kitchen", "name": "Kitchen", "note": "Food that is still food tomorrow", "icon": "trades/kitchen"},
+    {"id": "armoury", "name": "Armory", "note": "Things that hit, and things that get hit", "icon": "trades/armoury"},
+    {"id": "coldwork", "name": "Cold work", "note": "Four degrees, always", "icon": "trades/coldwork"}
+  ],
+  "stations": [
+    {"id": "workbench", "name": "Workbench", "prop": "workbench"},
+    {"id": "stove", "name": "Stove", "prop": "cooking_stove"},
+    {"id": "furnace", "name": "Furnace", "prop": "furnace"},
+    {"id": "anvil", "name": "Anvil", "prop": "anvil_bench"},
+    {"id": "still", "name": "Still", "prop": "still"},
+    {"id": "loom", "name": "Loom", "prop": "loom"},
+    {"id": "cold_bench", "name": "Cold bench", "prop": "cold_bench"},
+    {"id": "bench_fine", "name": "Fine bench", "prop": "bench_fine"}
+  ]
+}

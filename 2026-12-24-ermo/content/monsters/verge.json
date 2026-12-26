@@ -1,0 +1,158 @@
+{
+  "monsters": [
+    {"id": "stray", "name": "Stray", "note": "Somebody's shepherd. Do not whistle.",
+      "sheet": "beasts/stray", "family": "beast", "brain": "pack", "level": [1, 5], "life": 40, "armor": 0, "resists": {"fire": -0.3, "pierce": -0.1},
+      "speed": [0.9, 5.2], "radius": 0.4, "height": 0.9, "sight": 11,
+      "skills": [
+        {"skill": "stray_bite", "near": 0, "far": 1.4, "weight": 3},
+        {"skill": "stray_lunge", "near": 2.2, "far": 5},
+        {"skill": "stray_growl", "near": 1, "far": 9, "weight": 12}
+      ],
+      "xp": 8, "loot": "stray"},
+    {"id": "courier", "name": "Courier", "note": "It has a parcel for the previous owner.",
+      "sheet": "beasts/courier", "family": "stale", "brain": "hover", "level": [2, 6], "life": 42, "armor": 8, "resists": {"shock": -0.35, "toxin": 0.15, "cold": 0.1},
+      "speed": [2.2, 4.4], "radius": 0.45, "height": 0.5, "sight": 12,
+      "flies": true,
+      "skills": [
+        {"skill": "courier_drop", "near": 0, "far": 7, "weight": 3},
+        {"skill": "courier_rotor", "near": 0, "far": 1.3}
+      ],
+      "xp": 7, "loot": "courier", "lamps": [{"at": [0, 0.1, 1.7], "color": "#ff9226", "radius": 3.5, "power": 0.7, "flicker": "pulse"}], "lines": ["Delivery for you.", "Please stand on the mark.", "A signature is not required at this time.", "We are sorry we missed you."]},
+    {"id": "collector", "name": "Collector", "note": "Carries a pipe and a clipboard. Uses both.",
+      "sheet": "beasts/collector", "family": "person", "brain": "rush", "level": [3, 9], "life": 49, "armor": 14, "resists": {"toxin": -0.3},
+      "speed": [1.3, 4], "radius": 0.38, "height": 1.8, "sight": 12,
+      "skills": [
+        {"skill": "collector_pipe", "near": 0, "far": 1.7, "weight": 3},
+        {"skill": "collector_knee", "near": 0, "far": 1.9},
+        {"skill": "collector_serve", "near": 2, "far": 6, "weight": 0.8}
+      ],
+      "xp": 6, "loot": "collector", "lines": ["Good evening. This concerns your boots.", "You have missed seven payments.", "Nothing personal. It says so here.", "May I read you something first?", "Sign here, or don't."]},
+    {"id": "lienman", "name": "Lienman", "note": "He prefers to do this from over there.",
+      "sheet": "beasts/lienman", "family": "person", "brain": "skirmish", "level": [4, 10], "life": 49, "armor": 6, "resists": {"toxin": -0.3},
+      "speed": [1.3, 3.5], "radius": 0.38, "height": 1.8, "sight": 14,
+      "skills": [
+        {"skill": "lienman_nail", "near": 3, "far": 11, "weight": 3},
+        {"skill": "lienman_burst", "near": 3, "far": 10},
+        {"skill": "lienman_boot", "near": 0, "far": 1.4, "weight": 4}
+      ],
+      "xp": 6, "loot": "lienman", "lines": ["Please hold still. It is cheaper for both of us.", "I can see you from here.", "This is a courtesy nail.", "We did write."]},
+    {"id": "van", "name": "Route 9", "note": "No one home, one thousand four hundred and eleven times.",
+      "sheet": "beasts/van", "scale": 1.1111, "family": "stale", "brain": "boss", "level": [7, 7], "life": 1416, "armor": 30, "resists": {"shock": -0.35, "toxin": 0.15, "cold": 0.1},
+      "speed": [2, 4.6], "radius": 1.15, "height": 2.4, "sight": 16,
+      "skills": [
+        {"skill": "van_charge", "near": 4, "far": 16, "weight": 2},
+        {"skill": "van_parcels", "near": 2, "far": 10, "weight": 2},
+        {"skill": "van_reverse", "near": 0, "far": 5},
+        {"skill": "van_door", "near": 0, "far": 2.6, "weight": 2}
+      ],
+      "xp": 120, "loot": "van", "lamps": [{"at": [1.6, 0.5, 0.8], "color": "#fff0c8", "radius": 9, "power": 1.2, "flicker": "steady"}, {"at": [1.6, -0.5, 0.8], "color": "#fff0c8", "radius": 9, "power": 1.2, "flicker": "failing"}, {"at": [-1.4, 0, 2.3], "color": "#ff9226", "radius": 6, "power": 1, "flicker": "beacon"}], "fx": [{"kind": "smoke", "at": [-1.7, 0.5, 0.4], "size": 0.7}], "lines": ["Good evening. I have a delivery for this address.", "Please step aside. You are standing on my route."],
+      "phases": [
+        {"below": 0.6, "skills": [{"skill": "van_staff", "near": 0, "far": 20, "weight": 3}], "says": "Additional staff have been requested for your delivery."},
+        {"below": 0.3, "skills": [{"skill": "van_exhaust", "near": 0, "far": 6, "weight": 2}], "says": "This is attempt one thousand four hundred and twelve.", "gives": [{"effect": "haste", "seconds": 600, "power": 0.2}]}
+      ]}
+  ],
+  "skills": [
+    {"id": "stray_bite", "name": "Bite", "note": "Quick and low.",
+      "rest": 1.4, "windup": 0.45, "recover": 0.55, "motion": "attack", "aim": "way", "range": 1.3,
+      "acts": [
+        {"do": "strike", "arc": 70, "reach": 1.2, "power": 6, "harm": "pierce"}
+      ],
+      "fx": ["", "blood"], "sound": "bite"},
+    {"id": "stray_lunge", "name": "Lunge", "note": "Crouches, then crosses four meters.",
+      "rest": 5, "windup": 0.65, "recover": 0.7, "motion": "run", "aim": "way", "range": 4.5,
+      "acts": [
+        {"do": "dash", "distance": 4.5, "speed": 12, "power": 10.9, "gives": [{"effect": "bleed", "seconds": 3, "power": 0.87}]}
+      ],
+      "fx": ["dust", "blood"], "sound": "bite_lunge"},
+    {"id": "stray_growl", "name": "Growl", "note": "It would rather you left. A good moment to leave, or to go first.",
+      "rest": 30, "windup": 1.2, "recover": 0.2, "motion": "cast", "aim": "own", "range": 9,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "haste", "seconds": 3, "power": 0.1}], "who": "me"}
+      ],
+      "fx": ["", ""], "sound": "growl"},
+    {"id": "courier_drop", "name": "Hand-over", "note": "Stops above a mark and falls on it.",
+      "rest": 3.6, "windup": 1.1, "recover": 1.1, "motion": "cast", "aim": "point", "range": 7,
+      "acts": [
+        {"do": "blast", "radius": 1.3, "power": 27, "harm": "blunt", "gives": [{"effect": "stun", "seconds": 0.4}], "push": 1}
+      ],
+      "fx": ["", "scrap"], "sound": "chime_drop"},
+    {"id": "courier_rotor", "name": "Rotor", "note": "Asks for more room.",
+      "rest": 2, "windup": 0.5, "recover": 0.5, "motion": "attack", "aim": "way", "range": 1.3,
+      "acts": [
+        {"do": "strike", "arc": 360, "reach": 1.1, "power": 8.4, "harm": "pierce", "push": 1}
+      ],
+      "fx": ["", "sparks"], "sound": "rotor_clip"},
+    {"id": "collector_pipe", "name": "Final demand", "note": "A pipe, from the shoulder.",
+      "rest": 1.5, "windup": 0.5, "recover": 0.6, "motion": "attack", "aim": "way", "range": 1.7,
+      "acts": [
+        {"do": "strike", "arc": 90, "reach": 1.6, "power": 21.4, "harm": "blunt"}
+      ],
+      "fx": ["", "blood"], "sound": "pipe_swing"},
+    {"id": "collector_serve", "name": "Read the lien", "note": "Reads you a paragraph. If it is finished you are weaker.",
+      "rest": 11, "windup": 1.2, "recover": 0.4, "motion": "cast", "aim": "target", "range": 6,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "weak", "seconds": 7, "power": 0.25}, {"effect": "exposed", "seconds": 7, "power": 0.15}], "who": "foes"}
+      ],
+      "fx": ["", "ring"], "sound": "paper_read"},
+    {"id": "collector_knee", "name": "Installment", "note": "Two hands, all the way around.",
+      "rest": 6, "windup": 0.85, "recover": 0.8, "motion": "attack", "aim": "way", "range": 2,
+      "acts": [
+        {"do": "strike", "arc": 140, "reach": 1.9, "power": 40, "harm": "blunt", "push": 1}
+      ],
+      "fx": ["dust", "blood"], "sound": "pipe_heavy"},
+    {"id": "lienman_nail", "name": "Nail", "note": "One nail, aimed.",
+      "rest": 2, "windup": 0.6, "recover": 0.6, "motion": "attack", "aim": "way", "range": 11,
+      "acts": [
+        {"do": "shoot", "speed": 15, "range": 12, "power": 25.8, "harm": "pierce", "width": 0.3, "look": "nail"}
+      ],
+      "fx": ["", "muzzle"], "sound": "nail_shot"},
+    {"id": "lienman_burst", "name": "Itemized", "note": "Three nails in a fan.",
+      "rest": 7, "windup": 0.95, "recover": 0.7, "motion": "attack", "aim": "way", "range": 10,
+      "acts": [
+        {"do": "shoot", "speed": 13, "range": 11, "power": 20.6, "harm": "pierce", "count": 3, "spread": 24, "width": 0.3, "look": "nail", "gives": [{"effect": "slow", "seconds": 2, "power": 0.35}]}
+      ],
+      "fx": ["", "muzzle"], "sound": "nail_burst"},
+    {"id": "lienman_boot", "name": "Step back, please", "note": "A boot, to make room.",
+      "rest": 5, "windup": 0.45, "recover": 0.5, "motion": "attack", "aim": "way", "range": 1.4,
+      "acts": [
+        {"do": "strike", "arc": 80, "reach": 1.3, "power": 13.7, "harm": "blunt", "push": 2.5}
+      ],
+      "fx": ["", "dust"], "sound": "kick"},
+    {"id": "van_charge", "name": "Route", "note": "Backs off, sounds the horn and drives fourteen meters straight.",
+      "rest": 8, "windup": 1.15, "recover": 1.2, "motion": "run", "aim": "way", "range": 14,
+      "acts": [
+        {"do": "dash", "distance": 14, "speed": 14, "power": 79.9, "push": 3, "gives": [{"effect": "stun", "seconds": 0.6}]}
+      ],
+      "fx": ["smoke", "scrap"], "sound": "van_charge"},
+    {"id": "van_parcels", "name": "Parcels", "note": "The side door opens. Five boxes leave at speed.",
+      "rest": 5, "windup": 0.9, "recover": 0.7, "motion": "cast", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "shoot", "speed": 10, "range": 10, "power": 26.6, "harm": "blunt", "count": 5, "spread": 64, "width": 0.45, "push": 1, "look": "box"}
+      ],
+      "fx": ["", "scrap"], "sound": "boxes_thrown"},
+    {"id": "van_reverse", "name": "This vehicle is reversing", "note": "It says so. Then it does.",
+      "rest": 9, "windup": 1, "recover": 0.8, "motion": "run", "aim": "way", "range": 6,
+      "acts": [
+        {"do": "dash", "distance": -7, "speed": 8, "power": 53.3, "push": 3}
+      ],
+      "fx": ["smoke", "dust"], "sound": "reverse_beep"},
+    {"id": "van_door", "name": "Watch the doors", "note": "Both doors, one after the other.",
+      "rest": 3, "windup": 0.6, "recover": 0.6, "motion": "cast", "aim": "way", "range": 2.4,
+      "acts": [
+        {"do": "strike", "arc": 150, "reach": 2.4, "power": 29.3, "harm": "blunt", "push": 1.5}
+      ],
+      "fx": ["", "sparks"], "sound": "van_doors"},
+    {"id": "van_staff", "name": "Additional staff", "note": "Three couriers leave the roof.",
+      "rest": 28, "windup": 1.2, "recover": 0.8, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "courier", "count": 3, "seconds": 60}
+      ],
+      "fx": ["", "rise"], "sound": "drones_launch"},
+    {"id": "van_exhaust", "name": "Idling", "note": "Stands still and fills the street.",
+      "rest": 14, "windup": 0.9, "recover": 1, "motion": "cast", "aim": "own", "range": 4,
+      "acts": [
+        {"do": "field", "radius": 4.2, "seconds": 7, "every": 0.5, "who": "foes", "power": 5.33, "harm": "toxin", "gives": [{"effect": "slow", "seconds": 1, "power": 0.25}], "look": "smoke"}
+      ],
+      "fx": ["smoke", "smoke"], "sound": "engine_idle"}
+  ]
+}

@@ -1,0 +1,46 @@
+[workspace]
+resolver = "3"
+members = ["rules", "econ", "world", "solo", "server", "paint", "ui", "sound", "client"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "CC0-1.0"
+publish = false
+
+[workspace.dependencies]
+rules = { path = "rules", package = "ermo-rules" }
+econ = { path = "econ", package = "ermo-econ" }
+world = { path = "world", package = "ermo-world" }
+solo = { path = "solo", package = "ermo-solo" }
+paint = { path = "paint", package = "ermo-paint" }
+ui = { path = "ui", package = "ermo-ui" }
+sound = { path = "sound", package = "ermo-sound" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+postcard = { version = "1", default-features = false, features = ["use-std"] }
+
+[workspace.lints.clippy]
+collapsible_if = "allow"
+manual_is_multiple_of = "allow"
+needless_range_loop = "allow"
+precedence = "allow"
+too_many_arguments = "allow"
+type_complexity = "allow"
+
+[profile.dev]
+opt-level = 1
+debug = false
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+[profile.release]
+lto = "thin"
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

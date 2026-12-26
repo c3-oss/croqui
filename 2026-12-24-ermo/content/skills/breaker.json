@@ -1,0 +1,59 @@
+{
+  "skills": [
+    {"id": "breaker_strike", "name": "Swing", "note": "A slow, wide swing that pushes back what it hits. It does not need to be fast.",
+      "icon": "skill_breaker/strike", "class": "breaker", "place": [1, 0], "level": 1, "ranks": 1, "windup": 0.33, "recover": 0.55, "motion": "attack", "aim": "way", "range": 2.3,
+      "acts": [
+        {"do": "strike", "arc": 130, "reach": 2.3, "power": 1, "push": 0.3}
+      ],
+      "fx": ["", "dust"], "sound": "swing_heavy"},
+    {"id": "breaker_drop", "name": "Drop Hammer", "note": "One enormous blow, straight down. Stuns.",
+      "icon": "skill_breaker/drop", "class": "breaker", "place": [0, 0], "level": 1, "ranks": 5, "cost": [10, 1], "rest": 4.5, "windup": 0.6, "recover": 0.45, "motion": "attack", "aim": "way", "range": 2.6,
+      "acts": [
+        {"do": "strike", "arc": 70, "reach": 2.6, "power": 2.4, "more": 0.42, "gives": [{"effect": "stun", "seconds": 0.9}]}
+      ],
+      "fx": ["", "dust"], "sound": "hammer_drop"},
+    {"id": "breaker_wave", "name": "Faultline", "note": "Splits the ground in a line. It goes through everyone.",
+      "icon": "skill_breaker/wave", "class": "breaker", "place": [2, 0], "level": 3, "ranks": 5, "cost": [13, 1.2], "rest": 6, "windup": 0.5, "recover": 0.45, "motion": "attack", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "shoot", "speed": 12, "range": 9, "power": 1.3, "more": 0.28, "width": 1.2, "pierce": 20, "push": 0.8, "gives": [{"effect": "slow", "seconds": 2, "power": 0.3}], "look": "wave"}
+      ],
+      "fx": ["dust", "ring"], "sound": "ground_crack"},
+    {"id": "breaker_scars", "name": "Scar Tissue", "note": "More life, and some of it comes back with every hit.",
+      "icon": "skill_breaker/scars", "class": "breaker", "place": [0, 1], "level": 3, "ranks": 5, "always": [["life", 18], ["life_on_hit", 4]]},
+    {"id": "breaker_redline", "name": "Red Line", "note": "Costs a tenth of your life. You hit much harder for eight seconds.",
+      "icon": "skill_breaker/redline", "class": "breaker", "place": [1, 1], "level": 6, "ranks": 5, "cost": [6, 0.5], "rest": 14, "windup": 0.15, "recover": 0.1, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "heal", "amount": -0.1, "who": "me"},
+        {"do": "give", "gives": [{"effect": "fury", "seconds": 8, "power": 0.25}], "who": "me", "more": 0.04},
+        {"do": "give", "gives": [{"effect": "haste", "seconds": 8, "power": 0.12}], "who": "me", "more": 0.02}
+      ],
+      "fx": ["blood", "rise"], "sound": "red_line"},
+    {"id": "breaker_weight", "name": "Dead Weight", "note": "Might, and blows that find the joint.",
+      "icon": "skill_breaker/weight", "class": "breaker", "place": [2, 1], "level": 6, "ranks": 5, "always": [["might", 3], ["crit_damage", 0.06]]},
+    {"id": "breaker_leap", "name": "Demolition", "note": "Jumps to a place and lands with the hammer. What it hits takes more damage for five seconds.",
+      "icon": "skill_breaker/leap", "class": "breaker", "place": [0, 2], "level": 10, "needs": "breaker_drop", "ranks": 5, "cost": [18, 1.6], "rest": 9, "windup": 0.3, "recover": 0.4, "motion": "attack", "aim": "point", "range": 7,
+      "acts": [
+        {"do": "dash", "distance": 7, "speed": 12},
+        {"do": "blast", "radius": 3, "power": 1.6, "more": 0.3, "gives": [{"effect": "exposed", "seconds": 5, "power": 0.15}], "push": 1}
+      ],
+      "fx": ["dust", "ring"], "sound": "demolition"},
+    {"id": "breaker_through", "name": "Through the Wall", "note": "Harder blows, thicker arms.",
+      "icon": "skill_breaker/through", "class": "breaker", "place": [2, 2], "level": 10, "ranks": 5, "always": [["damage", 0.04], ["armor", 10]]},
+    {"id": "breaker_stubborn", "name": "Too Stubborn", "note": "You mend faster than you should.",
+      "icon": "skill_breaker/stubborn", "class": "breaker", "place": [0, 3], "level": 15, "ranks": 5, "always": [["life_regen", 2.4], ["grit", 3], ["healing", 0.04]]},
+    {"id": "breaker_rings", "name": "Load Bearing", "note": "Three rings run out through the ground, one after another.",
+      "icon": "skill_breaker/rings", "class": "breaker", "place": [2, 3], "level": 15, "needs": "breaker_wave", "ranks": 5, "cost": [26, 2.2], "rest": 13, "windup": 0.55, "recover": 0.5, "motion": "attack", "aim": "own", "range": 7,
+      "acts": [
+        {"do": "blast", "radius": 2.6, "power": 0.85, "more": 0.16, "push": 0.6},
+        {"do": "blast", "radius": 4.8, "power": 0.85, "more": 0.16, "delay": 0.35, "push": 0.6},
+        {"do": "blast", "radius": 7, "power": 0.85, "more": 0.16, "delay": 0.7, "push": 0.6}
+      ],
+      "fx": ["dust", "ring"], "sound": "shock_rings"},
+    {"id": "breaker_collapse", "name": "Controlled Collapse", "note": "The largest blow you have. Everything around falls down.",
+      "icon": "skill_breaker/collapse", "class": "breaker", "place": [1, 4], "level": 20, "needs": "breaker_redline", "ranks": 5, "cost": [40, 3], "rest": 40, "windup": 0.7, "recover": 0.6, "motion": "attack", "aim": "own", "range": 6,
+      "acts": [
+        {"do": "blast", "radius": 6, "power": 3.2, "more": 0.45, "gives": [{"effect": "stun", "seconds": 2}, {"effect": "weak", "seconds": 6, "power": 0.25}], "push": 2}
+      ],
+      "fx": ["dust", "scrap"], "sound": "collapse"}
+  ]
+}

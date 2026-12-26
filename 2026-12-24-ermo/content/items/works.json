@@ -1,0 +1,8 @@
+{"items": [
+  {"id": "cold_box", "name": "Cold box", "note": "Holds four degrees for two days with the lid shut.", "icon": "works/cold_box", "kind": "commodity", "tier": 4, "weight": 9.0, "stack": 2, "value": 620},
+  {"id": "clinic_case", "name": "Clinic case", "note": "Open it on a table and the table is a clinic.", "icon": "works/clinic_case", "kind": "commodity", "tier": 4, "weight": 7.0, "stack": 1, "value": 1500},
+  {"id": "water_still", "name": "Water still", "note": "Turns a barrel of green water clear by morning.", "icon": "works/water_still", "kind": "commodity", "tier": 4, "weight": 14.0, "stack": 1, "value": 1250},
+  {"id": "generator_set", "name": "Generator set", "note": "Drinks a cup an hour and keeps the dogs back.", "icon": "works/generator_set", "kind": "commodity", "tier": 5, "weight": 22.0, "stack": 1, "value": 3600},
+  {"id": "radio_station", "name": "Radio station", "note": "Six bands, a mast and somebody to stay awake.", "icon": "works/radio_station", "kind": "commodity", "tier": 5, "weight": 14.0, "stack": 1, "value": 4800},
+  {"id": "refrigerator", "name": "Refrigerator", "note": "It hums. People come and stand near it.", "icon": "works/refrigerator", "kind": "commodity", "tier": 5, "weight": 30.0, "stack": 1, "value": 14000}
+]}

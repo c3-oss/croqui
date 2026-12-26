@@ -1,0 +1,42 @@
+{
+  "skills": [
+    {"id": "porter_strike", "name": "Set Down", "note": "Puts the tool down on somebody. It is careful with the tool.",
+      "icon": "skill_porter/strike", "class": "porter", "place": [1, 0], "level": 1, "ranks": 1, "windup": 0.24, "recover": 0.44, "motion": "attack", "aim": "way", "range": 1.9,
+      "acts": [
+        {"do": "strike", "arc": 110, "reach": 1.9, "power": 0.62}
+      ],
+      "fx": ["", "sparks"], "sound": "porter_strike"},
+    {"id": "porter_shove", "name": "Make Way", "note": "One arm, straight out. Whoever is in front ends up three meters farther on.",
+      "icon": "skill_porter/shove", "class": "porter", "place": [0, 0], "level": 1, "ranks": 5, "cost": [3, 0.25], "rest": 7, "windup": 0.25, "recover": 0.35, "motion": "attack", "aim": "way", "range": 2.3,
+      "acts": [
+        {"do": "strike", "arc": 120, "reach": 2.3, "power": 0.8, "more": 0.32, "harm": "blunt", "push": 3, "gives": [{"effect": "slow", "seconds": 2, "power": 0.3}]}
+      ],
+      "fx": ["", "dust"], "sound": "porter_shove"},
+    {"id": "porter_frame", "name": "Pack Frame", "note": "Another shelf, bolted on. It carries more and is slower for it.",
+      "icon": "skill_porter/frame", "class": "porter", "place": [2, 0], "level": 1, "ranks": 5, "always": [["carry", 28], ["move_speed", -0.025]]},
+    {"id": "porter_brace", "name": "Lock Knees", "note": "Locks both knees for five seconds. Much less gets through, and it hardly moves.",
+      "icon": "skill_porter/brace", "class": "porter", "place": [0, 1], "level": 3, "ranks": 5, "cost": [4, 0.25], "rest": 14, "windup": 0.15, "recover": 0.2, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "guard", "seconds": 5, "power": 0.3}], "who": "me", "more": 0.05},
+        {"do": "give", "gives": [{"effect": "slow", "seconds": 5, "power": 0.5}], "who": "me"}
+      ],
+      "fx": ["", "ring"], "sound": "porter_brace"},
+    {"id": "porter_horn", "name": "Reversing Horn", "note": "From a truck. Everything within nine meters comes to see what is reversing.",
+      "icon": "skill_porter/horn", "class": "porter", "place": [2, 1], "level": 6, "ranks": 5, "cost": [4, 0.25], "rest": 15, "windup": 0.3, "recover": 0.3, "motion": "cast", "aim": "own", "range": 9,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "taunted", "seconds": 4}, {"effect": "weak", "seconds": 4, "power": 0.08}], "who": "foes", "radius": 9, "more": 0.02}
+      ],
+      "fx": ["", "ring"], "sound": "porter_horn"},
+    {"id": "porter_legs", "name": "Thick Legs", "note": "From two different machines. The left one is better.",
+      "icon": "skill_porter/legs", "class": "porter", "place": [1, 2], "level": 10, "ranks": 5, "always": [["life", 12], ["armor", 8], ["damage", 0.07]]},
+    {"id": "porter_stand", "name": "Mind the Load", "note": "Goes to a place and stands there. Friends close by get a shield, the rest are pushed off.",
+      "icon": "skill_porter/stand", "class": "porter", "place": [1, 3], "level": 15, "needs": "porter_brace", "ranks": 5, "cost": [7, 0.5], "rest": 18, "windup": 0.2, "recover": 0.3, "motion": "cast", "aim": "point", "range": 8,
+      "acts": [
+        {"do": "dash", "distance": 8, "speed": 12},
+        {"do": "push", "distance": 3, "radius": 3},
+        {"do": "give", "gives": [{"effect": "shield", "seconds": 6, "power": 0.12}], "who": "friends", "radius": 3, "more": 0.025},
+        {"do": "give", "gives": [{"effect": "taunted", "seconds": 3}], "who": "foes", "radius": 5}
+      ],
+      "fx": ["dust", "ring"], "sound": "porter_stand"}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "skills": [
+    {"id": "fitter_strike", "name": "Wrench", "note": "The wrench it came with. It works on most things.",
+      "icon": "skill_fitter/strike", "class": "fitter", "place": [1, 0], "level": 1, "ranks": 1, "windup": 0.2, "recover": 0.42, "motion": "attack", "aim": "way", "range": 2.2,
+      "acts": [
+        {"do": "strike", "arc": 80, "reach": 2.2, "power": 0.56}
+      ],
+      "fx": ["", "sparks"], "sound": "fitter_strike"},
+    {"id": "fitter_torch", "name": "Torch", "note": "For cutting bolts. It keeps the flame short, to save gas.",
+      "icon": "skill_fitter/torch", "class": "fitter", "place": [0, 0], "level": 1, "ranks": 5, "cost": [3, 0.25], "rest": 8, "windup": 0.25, "recover": 0.35, "motion": "work", "aim": "way", "range": 3.2,
+      "acts": [
+        {"do": "strike", "arc": 50, "reach": 3.2, "power": 1.1, "more": 0.16, "harm": "fire", "gives": [{"effect": "burn", "seconds": 3, "power": 0.12}]}
+      ],
+      "fx": ["sparks", "embers"], "sound": "fitter_torch"},
+    {"id": "fitter_arms", "name": "Careful Arms", "note": "Gets one more out of most things. It keeps count.",
+      "icon": "skill_fitter/arms", "class": "fitter", "place": [2, 0], "level": 1, "ranks": 5, "always": [["yield", 0.08]]},
+    {"id": "fitter_snare", "name": "Cable Snare", "note": "Eight meters of cable and a clip. Holds whoever steps in, for as long as the clip lasts.",
+      "icon": "skill_fitter/snare", "class": "fitter", "place": [0, 1], "level": 3, "ranks": 5, "cost": [4, 0.25], "rest": 12, "windup": 0.35, "recover": 0.3, "motion": "work", "aim": "point", "range": 6,
+      "acts": [
+        {"do": "trap", "trigger": 0.9, "seconds": 40, "acts": [{"do": "blast", "radius": 1.6, "power": 0.4, "more": 0.1, "harm": "shock", "gives": [{"effect": "root", "seconds": 2.5}, {"effect": "shocked", "seconds": 5, "power": 0.12}]}], "look": "trap"}
+      ],
+      "fx": ["", "arc"], "sound": "fitter_snare"},
+    {"id": "fitter_patch", "name": "Tape", "note": "Tape for a friend, a machine, or itself. It is good tape.",
+      "icon": "skill_fitter/patch", "class": "fitter", "place": [2, 1], "level": 6, "ranks": 5, "cost": [5, 0.4], "rest": 12, "windup": 0.5, "recover": 0.3, "motion": "work", "aim": "target", "range": 5,
+      "acts": [
+        {"do": "heal", "amount": 0.1, "who": "friends", "more": 0.02},
+        {"do": "give", "gives": [{"effect": "shield", "seconds": 10, "power": 0.05}], "who": "friends", "more": 0.01}
+      ],
+      "fx": ["", "sparks"], "sound": "fitter_tape"},
+    {"id": "fitter_second", "name": "Second Look", "note": "Looks into every box twice. The second time is often better.",
+      "icon": "skill_fitter/second", "class": "fitter", "place": [1, 2], "level": 10, "ranks": 5, "always": [["find", 0.05], ["light", 0.6], ["resist_shock", 0.03]]},
+    {"id": "fitter_strip", "name": "Four Screws", "note": "Takes a plate off, quickly. What was under it takes more from everyone.",
+      "icon": "skill_fitter/strip", "class": "fitter", "place": [1, 3], "level": 15, "needs": "fitter_torch", "ranks": 5, "cost": [6, 0.4], "rest": 13, "windup": 0.4, "recover": 0.4, "motion": "work", "aim": "target", "range": 2.6,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "exposed", "seconds": 8, "power": 0.12}], "who": "foes", "more": 0.025},
+        {"do": "strike", "arc": 60, "reach": 2.6, "power": 1, "more": 0.18, "harm": "shock", "gives": [{"effect": "stun", "seconds": 0.6}]}
+      ],
+      "fx": ["sparks", "scrap"], "sound": "fitter_strip"}
+  ]
+}

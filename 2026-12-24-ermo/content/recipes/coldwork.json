@@ -1,0 +1,12 @@
+{"recipes": [
+  {"id": "refrigerant", "station": "cold_bench", "trade": "coldwork", "level": 1, "takes": [["coolant", 2], ["solvent", 1]], "gives": ["refrigerant", 1], "seconds": 7, "xp": 5},
+  {"id": "insulated_panel", "station": "cold_bench", "trade": "coldwork", "level": 4, "takes": [["steel_plate", 1], ["insulation", 1]], "gives": ["insulated_panel", 1], "seconds": 10, "xp": 14},
+  {"id": "cold_box", "station": "cold_bench", "trade": "coldwork", "level": 9, "takes": [["insulated_panel", 3], ["refrigerant", 3], ["gasket", 2], ["webbing", 1]], "gives": ["cold_box", 1], "seconds": 60, "xp": 139},
+  {"id": "compressor", "station": "cold_bench", "trade": "coldwork", "level": 12, "takes": [["motor", 1], ["valve", 2], ["steel_plate", 1], ["gasket", 1], ["refrigerant", 1]], "gives": ["compressor", 1], "seconds": 24, "xp": 89},
+  {"id": "refrigerator", "station": "cold_bench", "trade": "coldwork", "level": 18, "takes": [["compressor", 8], ["insulated_panel", 30], ["refrigerant", 40], ["circuit_board", 16], ["actuator", 8], ["battery_bank", 8], ["valve", 10], ["shift_core", 1], ["pump_heart", 1]], "gives": ["refrigerator", 1], "seconds": 300, "xp": 954},
+  {"id": "heat_sink", "station": "cold_bench", "trade": "coldwork", "level": 10, "takes": [["refrigerant", 10], ["brass_ingot", 6], ["copper_coil", 11], ["valve", 2]], "gives": ["heat_sink", 1], "seconds": 40, "xp": 114},
+  {"id": "pump_regulator", "station": "cold_bench", "trade": "coldwork", "level": 14, "takes": [["pump_heart", 1], ["valve", 16], ["compressor", 1], ["battery_bank", 5]], "gives": ["pump_regulator", 1], "seconds": 70, "xp": 152},
+  {"id": "refrigerant_charge", "station": "cold_bench", "trade": "coldwork", "level": 7, "takes": [["coolant", 9], ["solvent", 4]], "gives": ["refrigerant", 5], "seconds": 34, "xp": 50},
+  {"id": "insulated_panel_press", "station": "cold_bench", "trade": "coldwork", "level": 16, "takes": [["steel_plate", 4], ["insulation", 4], ["resin", 1]], "gives": ["insulated_panel", 5], "seconds": 42, "xp": 130},
+  {"id": "compressor_line", "station": "cold_bench", "trade": "coldwork", "level": 20, "takes": [["motor", 4], ["valve", 7], ["steel_plate", 3], ["gasket", 4], ["refrigerant", 4]], "gives": ["compressor", 4], "seconds": 86, "xp": 420}
+]}

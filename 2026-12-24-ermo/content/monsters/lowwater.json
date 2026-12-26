@@ -1,0 +1,137 @@
+{
+  "monsters": [
+    {"id": "wader", "name": "Wader", "note": "The suit is sealed. No one has asked it to come up.",
+      "sheet": "beasts/wader", "family": "person", "brain": "ambush", "level": [10, 15], "life": 86, "armor": 45, "resists": {"toxin": -0.1, "shock": -0.3, "cold": 0.4},
+      "speed": [1, 3.2], "radius": 0.45, "height": 1.9, "sight": 12,
+      "skills": [
+        {"skill": "wader_hook", "near": 3, "far": 8.5, "weight": 2},
+        {"skill": "wader_knife", "near": 0, "far": 1.7, "weight": 3},
+        {"skill": "wader_valve", "near": 0, "far": 2.2}
+      ],
+      "xp": 6, "loot": "wader", "lamps": [{"at": [0.2, 0.2, 1.7], "color": "#8fe0c0", "radius": 5, "power": 0.9, "flicker": "failing"}], "fx": [{"kind": "wake", "at": [0, 0, 0], "size": 0.7}], "lines": ["Is it still down there?", "They said wait for the bell.", "I have your line. Do not pull.", "How deep are you?"]},
+    {"id": "lamprey", "name": "Lamprey", "note": "Made to look for cracks in pipes. It considers you a pipe.",
+      "sheet": "beasts/lamprey", "family": "stale", "brain": "swarm", "level": [11, 16], "life": 51, "armor": 25, "resists": {"shock": -0.35, "cold": 0.1},
+      "speed": [1.5, 4.2], "radius": 0.45, "height": 0.5, "sight": 9,
+      "skills": [
+        {"skill": "lamprey_bore", "near": 0, "far": 1.4, "weight": 3},
+        {"skill": "lamprey_latch", "near": 1.5, "far": 4, "weight": 2}
+      ],
+      "xp": 5, "loot": "lamprey", "lamps": [{"at": [0.4, 0, 0.3], "color": "#7be0ff", "radius": 2.5, "power": 0.7, "flicker": "steady"}], "fx": [{"kind": "wake", "at": [0, 0, 0], "size": 0.5}]},
+    {"id": "attendant", "name": "Attendant", "note": "Still wearing the headset. Still thanking you.",
+      "sheet": "beasts/attendant", "family": "person", "brain": "caster", "level": [13, 28], "life": 88, "armor": 10, "resists": {"toxin": -0.3},
+      "speed": [1, 3], "radius": 0.38, "height": 1.8, "sight": 9,
+      "skills": [
+        {"skill": "attendant_script", "near": 2, "far": 9.5, "weight": 3},
+        {"skill": "attendant_hold", "near": 2, "far": 9},
+        {"skill": "attendant_next", "near": 4, "far": 13, "weight": 1.5},
+        {"skill": "attendant_ticket", "near": 0, "far": 1.6, "weight": 2}
+      ],
+      "xp": 6, "loot": "attendant", "lamps": [{"at": [0.2, 0.1, 1.6], "color": "#7fd0ff", "radius": 3, "power": 0.6, "flicker": "steady"}], "lines": ["Your call is important to us.", "Thank you for waiting. Please continue to wait.", "Can I take your number?", "One moment. I am being told something.", "Is there anything else I can help you with today?"]},
+    {"id": "pumpsix", "name": "Pump Six", "note": "Told to keep the center dry. It has not been told anything since.",
+      "sheet": "beasts/pumpsix", "scale": 1.4493, "family": "stale", "brain": "boss", "level": [17, 17], "life": 2829, "armor": 70, "resists": {"shock": -0.35, "toxin": 0.15, "cold": 0.5},
+      "speed": [0.9, 2], "radius": 1.9, "height": 5, "sight": 20,
+      "skills": [
+        {"skill": "pumpsix_stomp", "near": 0, "far": 7.5, "weight": 3},
+        {"skill": "pumpsix_jet", "near": 3, "far": 13, "weight": 2},
+        {"skill": "pumpsix_flood", "near": 0, "far": 9}
+      ],
+      "xp": 132, "loot": "pumpsix", "lamps": [{"at": [0, 0, 4.4], "color": "#8fe0c0", "radius": 11, "power": 1.2, "flicker": "pulse"}, {"at": [1.2, 1.2, 1.6], "color": "#ff9226", "radius": 5, "power": 0.8, "flicker": "failing"}], "fx": [{"kind": "steam", "at": [0, 0, 4.6], "size": 1}, {"kind": "wake", "at": [0, 0, 0], "size": 2}, {"kind": "drips", "at": [1, 0, 3], "size": 1}], "lines": ["Level six reports standing water. Attending.", "Please leave the area being drained."],
+      "phases": [
+        {"below": 0.66, "skills": [{"skill": "pumpsix_drain", "near": 0, "far": 11, "weight": 2}, {"skill": "pumpsix_lampreys", "near": 0, "far": 20, "weight": 2}], "says": "Opening the lower gates. Watch your step."},
+        {"below": 0.33, "skills": [{"skill": "pumpsix_pressure", "near": 0, "far": 13, "weight": 3}], "says": "Pressure is above the recommended value. Thank you for your concern.", "gives": [{"effect": "haste", "seconds": 600, "power": 0.15}]}
+      ]}
+  ],
+  "skills": [
+    {"id": "wader_hook", "name": "Hook", "note": "A boathook on a line. It brings you over.",
+      "rest": 7, "windup": 0.8, "recover": 0.6, "motion": "attack", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "shoot", "speed": 15, "range": 9, "power": 18.7, "harm": "pierce", "width": 0.4, "push": -7, "gives": [{"effect": "slow", "seconds": 1.5, "power": 0.4}], "look": "hook"}
+      ],
+      "fx": ["", "splash"], "sound": "hook_line"},
+    {"id": "wader_knife", "name": "Cutter", "note": "For hoses. It has other uses.",
+      "rest": 1.7, "windup": 0.62, "recover": 0.6, "motion": "attack", "aim": "way", "range": 1.7,
+      "acts": [
+        {"do": "strike", "arc": 80, "reach": 1.6, "power": 26.7, "harm": "pierce", "gives": [{"effect": "bleed", "seconds": 3, "power": 2.67}]}
+      ],
+      "fx": ["", "blood"], "sound": "knife_wet"},
+    {"id": "wader_valve", "name": "Vent", "note": "Opens the suit for a second. What is in there comes out.",
+      "rest": 10, "windup": 0.8, "recover": 0.7, "motion": "cast", "aim": "own", "range": 2.6,
+      "acts": [
+        {"do": "field", "radius": 2.4, "seconds": 5, "every": 0.5, "who": "foes", "power": 4.81, "harm": "toxin", "look": "poison"}
+      ],
+      "fx": ["steam", "poison"], "sound": "valve_vent"},
+    {"id": "lamprey_latch", "name": "Latch", "note": "Comes up under you and closes.",
+      "rest": 5, "windup": 0.6, "recover": 0.7, "motion": "run", "aim": "way", "range": 3.5,
+      "acts": [
+        {"do": "dash", "distance": 3.5, "speed": 10, "power": 20.5, "gives": [{"effect": "root", "seconds": 1.4}, {"effect": "bleed", "seconds": 4, "power": 2.92}]}
+      ],
+      "fx": ["splash", "sparks"], "sound": "splash_latch"},
+    {"id": "lamprey_bore", "name": "Inspect", "note": "Four turns of the cutting head.",
+      "rest": 1.8, "windup": 0.5, "recover": 0.6, "motion": "cast", "aim": "way", "range": 1.3,
+      "acts": [
+        {"do": "strike", "arc": 60, "reach": 1.3, "power": 23.4, "harm": "pierce"}
+      ],
+      "fx": ["", "blood"], "sound": "drill_bore"},
+    {"id": "attendant_script", "name": "Script", "note": "Reads to you in a level voice, along a line. It hurts while it lasts.",
+      "rest": 5, "windup": 1, "recover": 0.6, "motion": "cast", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "beam", "length": 9.5, "width": 1, "seconds": 1.8, "power": 12.5, "more": 0, "harm": "shock"}
+      ],
+      "fx": ["ring", "arc"], "sound": "script"},
+    {"id": "attendant_hold", "name": "Please hold", "note": "A place on the floor where nothing happens quickly.",
+      "rest": 9, "windup": 0.8, "recover": 0.5, "motion": "cast", "aim": "point", "range": 9,
+      "acts": [
+        {"do": "field", "radius": 2.4, "seconds": 6, "every": 0.5, "who": "foes", "power": 2.05, "harm": "shock", "gives": [{"effect": "slow", "seconds": 1, "power": 0.5}], "look": "arcs"}
+      ],
+      "fx": ["", "ring"], "sound": "hold_music"},
+    {"id": "attendant_next", "name": "Next, please", "note": "Another one stands up from the line.",
+      "rest": 26, "windup": 1.8, "recover": 0.6, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "attendant", "count": 1, "seconds": 60}
+      ],
+      "fx": ["ring", "rise"], "sound": "call_next"},
+    {"id": "attendant_ticket", "name": "Take a number", "note": "Pushes a paper ticket into your chest.",
+      "rest": 3, "windup": 0.5, "recover": 0.6, "motion": "attack", "aim": "way", "range": 1.6,
+      "acts": [
+        {"do": "strike", "arc": 80, "reach": 1.5, "power": 13.7, "harm": "blunt", "push": 2}
+      ],
+      "fx": ["", "blood"], "sound": "paper_shove"},
+    {"id": "pumpsix_stomp", "name": "Footing", "note": "Lifts one leg over a place and puts it down.",
+      "rest": 3.5, "windup": 1, "recover": 0.8, "motion": "attack", "aim": "point", "range": 7,
+      "acts": [
+        {"do": "blast", "radius": 2.3, "power": 19.4, "harm": "blunt", "push": 1}
+      ],
+      "fx": ["steam", "splash"], "sound": "water_stomp"},
+    {"id": "pumpsix_jet", "name": "Main outlet", "note": "A jet across the street, from one side to the other.",
+      "rest": 9, "windup": 1.2, "recover": 0.8, "motion": "attack", "aim": "way", "range": 13,
+      "acts": [
+        {"do": "beam", "length": 13, "width": 1.3, "seconds": 2.2, "power": 20.6, "more": 0, "harm": "cold", "sweep": 80}
+      ],
+      "fx": ["steam", "splash"], "sound": "water_jet"},
+    {"id": "pumpsix_flood", "name": "Fill", "note": "The water rises around it. Walk out before you have to swim.",
+      "rest": 16, "windup": 1, "recover": 0.8, "motion": "cast", "aim": "own", "range": 9,
+      "acts": [
+        {"do": "field", "radius": 6.5, "seconds": 8, "every": 0.5, "who": "foes", "power": 1.09, "harm": "cold", "gives": [{"effect": "slow", "seconds": 1, "power": 0.4}, {"effect": "chill", "seconds": 2, "power": 0.2}], "look": "wake"}
+      ],
+      "fx": ["splash", "splash"], "sound": "water_rise"},
+    {"id": "pumpsix_drain", "name": "Empty", "note": "Opens the floor and pulls everything under itself. Then the feet.",
+      "rest": 15, "windup": 1.1, "recover": 1.2, "motion": "cast", "aim": "own", "range": 11,
+      "acts": [
+        {"do": "push", "distance": -8, "radius": 11},
+        {"do": "blast", "radius": 4, "power": 29.1, "delay": 1.1, "harm": "blunt", "gives": [{"effect": "stun", "seconds": 0.4}]}
+      ],
+      "fx": ["steam", "splash"], "sound": "drain_pull"},
+    {"id": "pumpsix_lampreys", "name": "Inspection crew", "note": "Three of them, out of the intake.",
+      "rest": 32, "windup": 1.2, "recover": 0.8, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "lamprey", "count": 3, "seconds": 60}
+      ],
+      "fx": ["splash", "splash"], "sound": "pipe_hatch"},
+    {"id": "pumpsix_pressure", "name": "Relief valves", "note": "Twelve jets, all around. There is room between them.",
+      "rest": 8, "windup": 1, "recover": 0.8, "motion": "cast", "aim": "own", "range": 12,
+      "acts": [
+        {"do": "shoot", "speed": 9, "range": 13, "power": 14.6, "harm": "cold", "count": 12, "spread": 360, "width": 0.5, "push": 1.5, "look": "water"}
+      ],
+      "fx": ["steam", "steam"], "sound": "valve_burst"}
+  ]
+}

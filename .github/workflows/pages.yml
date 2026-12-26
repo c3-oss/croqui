@@ -6,15 +6,20 @@ on:
     paths:
       - 2026-12-23-garoa/**
       - 2026-12-23-grosse-maschinen/**
+      - 2026-12-24-ermo/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions: {}
 
+env:
+  # Where the pictures, sounds and maps of ermo lie. They are there before the page is built: see "As plain files" in its design/TECH.md.
+  ERMO_ASSETS: https://ermo-assets.caian-org.workers.dev
+
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
@@ -36,11 +41,26 @@ jobs:
           make -C 2026-12-23-garoa site
           mkdir -p site
           mv 2026-12-23-garoa/.build/site site/2026-12-23-garoa
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            2026-12-24-ermo/.build/tools
+            2026-12-24-ermo/target
+          key: ermo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('2026-12-24-ermo/Cargo.lock', '2026-12-24-ermo/Cargo.toml', '2026-12-24-ermo/rust-toolchain.toml') }}
+      - name: Compile ermo
+        run: |
+          (cd 2026-12-24-ermo && rustup toolchain install)
+          make -C 2026-12-24-ermo site ASSETS="$ERMO_ASSETS"
+          mkdir -p site
+          mv 2026-12-24-ermo/.build/site site/2026-12-24-ermo
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: site
 
   deploy:
+    # Started by hand on another branch, the workflow only builds.
+    if: github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-24.04
     permissions:

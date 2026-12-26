@@ -1,0 +1,161 @@
+{
+  "npcs": [
+    {
+      "id": "sr_settler_1",
+      "name": "Brother Paul",
+      "title": "Sweeping",
+      "sheet": "people/settler_15",
+      "talk": [
+        {
+          "id": "hello",
+          "says": [
+            "I start at the bottom so I can see what I've done, and by the time I'm up here it's snowed on.",
+            "It's ash. We say snow. I said ash once, at supper, and Hedda put her plate back by the pot, still full."
+          ],
+          "answers": [{"text": "You could start at the top."}, {"text": "Nice step."}]
+        }
+      ],
+      "barks": ["Not my brother. Not anybody's brother. They called me it and I'd just arrived.", "One pair of boots came through at four. Going out."]
+    },
+    {
+      "id": "sr_settler_2",
+      "name": "Hedda",
+      "title": "At the hearth",
+      "sheet": "people/settler_5",
+      "talk": [
+        {
+          "id": "dark",
+          "when": [{"done": "a3_noon"}],
+          "says": [
+            "(There are seven beans in a tray, on the sill, on the side of the White. Someone has put a lamp next to them.)",
+            "It isn't what they're used to. It's two cells a night. I said to Anselm, it's beans, we can't. He'd already lit it."
+          ],
+          "answers": [{"text": "They might come up."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "Don't stand there. That's the beans' light, twelve to quarter past, off the tower. I've got seven up. First thing I've had come up in five years.",
+            "Sit at that end. This end's for people who've been outside."
+          ],
+          "answers": [{"text": "(Get out of the light.)"}, {"text": "(Sit at that end.)"}]
+        }
+      ],
+      "barks": ["Close that. It's snowing on the bread.", "Two. There were two flashes. I had binoculars."]
+    },
+    {
+      "id": "sr_settler_3",
+      "name": "Imre",
+      "title": "Listening",
+      "sheet": "people/settler_11",
+      "talk": [
+        {
+          "id": "hello",
+          "says": [
+            "Rain on a tin roof, in stereo. No idea where. It's not raining here and it hasn't been for a year.",
+            "I've been on it since noon. If they come home and switch it off, I'll be quite upset."
+          ],
+          "answers": [{"text": "They may be out for a while."}, {"text": "I'll be quiet."}]
+        }
+      ],
+      "barks": ["(Lifts one earphone, listens to you, and puts it back.)", "Somebody's frying something on 7.2."]
+    },
+    {
+      "id": "sr_settler_4",
+      "name": "Katya",
+      "title": "On the west wall",
+      "sheet": "people/guard_2",
+      "talk": [
+        {
+          "id": "still",
+          "when": [{"done": "a3_noon"}],
+          "says": [
+            "They've stopped. Every one of them's looking somewhere else. I said I hated it when they turned.",
+            "People still come out at noon. They stand about for a bit. Somebody says, well, and they go in."
+          ],
+          "answers": [{"text": "Give it time."}]
+        },
+        {
+          "id": "hello",
+          "says": ["Watch the mirrors, just before four. They turn to the east and wait for it. Every day.", "Then it doesn't come up, and they follow where it would have been."],
+          "answers": [{"text": "It's a bit sad."}, {"text": "It's a machine."}]
+        }
+      ],
+      "barks": ["Salt in my teeth. Salt in my eyelids.", "Boots off the wall. That's my wall."]
+    },
+    {
+      "id": "sr_settler_5",
+      "name": "Osric",
+      "title": "Outside the infirmary",
+      "sheet": "people/settler_6",
+      "talk": [
+        {
+          "id": "hello",
+          "says": [
+            "I cut glass trees for a living. Beautiful wood. It takes a nice edge, and it's about a third of the way in.",
+            "Yusra says stop. I said I'd stop when it's paid for the medicine."
+          ],
+          "answers": [{"text": "I'd stop a little before that."}, {"text": "Look after yourself."}]
+        }
+      ],
+      "barks": ["Eight breaths. Yesterday was six.", "Don't make me laugh. It rattles."]
+    },
+    {
+      "id": "sr_settler_6",
+      "name": "Noor",
+      "title": "Oil for the beacon",
+      "sheet": "people/settler_9",
+      "talk": [
+        {
+          "id": "hello",
+          "says": [
+            "Red, one second. Dark, four seconds. If somebody's lost they can count it, and then they know it's us and not a fire.",
+            "Nobody's ever told me it helped."
+          ],
+          "answers": [{"text": "I saw it from the salt."}, {"text": "I'll let you climb."}]
+        }
+      ],
+      "barks": [
+        "Thirty-one steps with a full can. Thirty-four with an empty one. Explain that.",
+        "If it goes out on my night, I'm walking into the sea. There's no sea, so I'd have to walk a while."
+      ]
+    },
+    {
+      "id": "sr_settler_7",
+      "name": "Vesna",
+      "title": "Stew and lamps",
+      "sheet": "people/settler_2",
+      "again": ["Still open.", "(She moves the pot off the heat.) What else?"],
+      "talk": [
+        {
+          "id": "after",
+          "when": [{"done": "a3_noon"}, {"no_flag": "met_vesna"}],
+          "says": [
+            "Noon was my hour. They came out for the light, and they wanted something in their hands.",
+            "They still come out. So I put the pot on for twelve, and we all look at the pot."
+          ],
+          "answers": [{"text": "Something in my hands, then.", "deeds": [{"flag": ["met_vesna", 1]}, {"open": "shop"}]}, {"text": "I'm sorry about noon.", "deeds": [{"flag": ["met_vesna", 1]}], "to": "hub"}]
+        },
+        {
+          "id": "hub",
+          "says": ["Stew's for now. The cells are for the salt. The lamp's for when you've been wrong about how long it takes."],
+          "answers": [
+            {"text": "What have you got?", "deeds": [{"open": "shop"}]},
+            {"text": "Do people come back for a second one?", "to": "list"},
+            {"text": "Not today."}
+          ]
+        },
+        {
+          "id": "list",
+          "says": [
+            "(She has a list of who went down with a lamp. Most of the names are crossed out. She turns it over before you can count the rest.)",
+            "They get lost. Lamps do."
+          ],
+          "answers": [{"text": "I'll look out for them.", "to": "hub"}]
+        }
+      ],
+      "sells": ["tin_stew", "warm_cell", "hand_lamp"],
+      "barks": ["Stew! Your bowl, not mine. I've lent out all of mine.", "Bring the lamp back, even if it's broken. Bring it yourself.", "Not on the lamps. Lean on something else."]
+    }
+  ]
+}

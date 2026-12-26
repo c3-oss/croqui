@@ -1,0 +1,22 @@
+{"items": [
+  {"id": "iron_bar", "name": "Iron bar", "note": "Straight enough.", "icon": "refined/iron_bar", "kind": "component", "tier": 2, "weight": 1.6, "stack": 40, "value": 12},
+  {"id": "steel_plate", "name": "Steel plate", "note": "Good plate rings when you knock on it.", "icon": "refined/steel_plate", "kind": "component", "tier": 2, "weight": 2.5, "stack": 40, "value": 42},
+  {"id": "brass_ingot", "name": "Brass ingot", "note": "Melted down from faucets and door handles.", "icon": "refined/brass_ingot", "kind": "component", "tier": 2, "weight": 1.4, "stack": 40, "value": 24},
+  {"id": "clear_glass", "name": "Clear glass", "note": "Old mirrors with the silver burned off.", "icon": "refined/clear_glass", "kind": "component", "tier": 2, "weight": 1.2, "stack": 40, "value": 39},
+  {"id": "copper_coil", "name": "Copper coil", "note": "Two hundred turns of wire, wound by hand.", "icon": "refined/copper_coil", "kind": "component", "tier": 2, "weight": 0.8, "stack": 40, "value": 12},
+  {"id": "solvent", "name": "Solvent", "note": "Cleans anything. Has cleaned a throat or two.", "icon": "refined/solvent", "kind": "component", "tier": 2, "weight": 0.5, "stack": 40, "value": 15},
+  {"id": "resin", "name": "Resin", "note": "Sets hard in an hour and on you in a minute.", "icon": "refined/resin", "kind": "component", "tier": 2, "weight": 0.6, "stack": 40, "value": 28},
+  {"id": "acid", "name": "Battery acid", "note": "Labeled twice, for people who read once.", "icon": "refined/acid", "kind": "component", "tier": 2, "weight": 0.6, "stack": 40, "value": 23},
+  {"id": "rubber_sheet", "name": "Rubber sheet", "note": "Boiled down and rolled flat while it was hot.", "icon": "refined/rubber_sheet", "kind": "component", "tier": 2, "weight": 0.9, "stack": 40, "value": 17},
+  {"id": "lithium_salt", "name": "Lithium salt", "note": "Pulls the damp out of the air and turns to paste.", "icon": "refined/lithium_salt", "kind": "component", "tier": 2, "weight": 0.5, "stack": 40, "value": 41},
+  {"id": "lattice_powder", "name": "Lattice powder", "note": "A spoonful keeps a crate of vaccine for a year.", "icon": "refined/lattice_powder", "kind": "component", "tier": 2, "weight": 0.1, "stack": 40, "value": 100},
+  {"id": "cloth", "name": "Cloth", "note": "Rags, pulled apart and woven again with reed.", "icon": "refined/cloth", "kind": "component", "tier": 2, "weight": 0.6, "stack": 40, "value": 15},
+  {"id": "cord", "name": "Reed cord", "note": "Holds a boat, and has held worse.", "icon": "refined/cord", "kind": "component", "tier": 2, "weight": 0.3, "stack": 40, "value": 15},
+  {"id": "leather", "name": "Leather", "note": "Dog hide, scraped and cured in salt.", "icon": "refined/leather", "kind": "component", "tier": 2, "weight": 1.0, "stack": 40, "value": 21},
+  {"id": "white_leather", "name": "White leather", "note": "Will not rot, will not stain, will not bend at first.", "icon": "refined/white_leather", "kind": "component", "tier": 2, "weight": 1.4, "stack": 40, "value": 64},
+  {"id": "waxed_cloth", "name": "Waxed cloth", "note": "Two coats of tallow, ironed in.", "icon": "refined/waxed_cloth", "kind": "component", "tier": 2, "weight": 0.8, "stack": 40, "value": 45},
+  {"id": "insulation", "name": "Insulation", "note": "Packing foam, quilted between two sheets of cloth.", "icon": "refined/insulation", "kind": "component", "tier": 2, "weight": 0.6, "stack": 40, "value": 44},
+  {"id": "tallow", "name": "Tallow", "note": "Rendered from whatever meat was past eating.", "icon": "refined/tallow", "kind": "component", "tier": 2, "weight": 0.4, "stack": 40, "value": 8},
+  {"id": "refrigerant", "name": "Refrigerant", "note": "Boils at twenty-six below and has no smell.", "icon": "refined/refrigerant", "kind": "component", "tier": 2, "weight": 0.9, "stack": 40, "value": 45},
+  {"id": "blackwood_stock", "name": "Seasoned blackwood", "note": "Sawn wet, dried slow, heavier than it was.", "icon": "refined/blackwood_stock", "kind": "component", "tier": 2, "weight": 1.8, "stack": 40, "value": 75}
+]}

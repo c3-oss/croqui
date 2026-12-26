@@ -1,0 +1,11 @@
+{
+  "skills": [
+    {"id": "roll", "name": "Roll", "note": "Out of the way. Nothing touches you while you turn.",
+      "icon": "skill_common/roll", "cost": [4, 0], "rest": 2.5, "windup": 0, "recover": 0.05, "motion": "run", "aim": "way", "range": 3.5,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "guard", "seconds": 0.3, "power": 1}], "who": "me"},
+        {"do": "dash", "distance": 3.5, "speed": 11.7}
+      ],
+      "fx": ["", "dust"], "sound": "roll"}
+  ]
+}

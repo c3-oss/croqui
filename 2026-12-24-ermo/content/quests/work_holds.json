@@ -1,0 +1,198 @@
+{
+  "quests": [
+    {
+      "id": "w_nets",
+      "name": "Holes and String",
+      "act": "work",
+      "level": 11,
+      "note": "Ama Serwaa sells nets in a harbor with no water. People hang them around their beds. She needs cord, and she needs you to stop asking about the fish.",
+      "steps": [
+        {"text": "Get four lengths of reed cord, made or bought", "goal": {"hold": ["cord", 4]}, "map": "tether", "place": "loom"},
+        {"text": "Give them to Ama Serwaa", "goal": {"talk": "ama"}, "map": "tether", "place": "market"}
+      ],
+      "xp": 430,
+      "cells": 44,
+      "trade": ["tailoring", 45],
+      "again": 8.0
+    },
+    {
+      "id": "w_salt",
+      "name": "Forty Kilometers of It",
+      "act": "work",
+      "level": 17,
+      "note": "There is more salt outside Tether than anyone could eat in a thousand years, and a kilo of it costs six cells, because someone has to go and get it.",
+      "steps": [
+        {"text": "Bring twelve measures of salt", "goal": {"hold": ["salt", 12]}, "map": "white", "place": "truck_stop"},
+        {"text": "Tip it out for Ama Serwaa", "goal": {"talk": "ama"}, "map": "tether", "place": "market"}
+      ],
+      "xp": 750,
+      "cells": 52,
+      "trade": ["kitchen", 45],
+      "again": 8.0
+    },
+    {
+      "id": "w_pipes",
+      "name": "Something in the Pipes",
+      "act": "work",
+      "level": 15,
+      "note": "Something is biting through the intake of the still, from the inside. Rurik Haas can taste it in the product. He says there are six or so, and that he can hear them when it is quiet.",
+      "steps": [
+        {"text": "Cut six lampreys out of the pipes", "goal": {"slay": ["lamprey", 6]}, "map": "lowwater", "place": "intake"},
+        {"text": "Tell Rurik Haas", "goal": {"talk": "rurik"}, "map": "tether", "place": "still"}
+      ],
+      "xp": 1850,
+      "cells": 170,
+      "gives": [["solvent", 2]],
+      "trade": ["chemistry", 120]
+    },
+    {
+      "id": "w_box",
+      "name": "Two Days",
+      "act": "work",
+      "level": 17,
+      "note": "A cold box holds four degrees for two days. Tether to Halfway is a day and a half with dry feet. Sun-hee Pyle has done the math for Dov, whom she has never met, and it comes out with half a day to spare.",
+      "steps": [
+        {"text": "Get a cold box, made or bought", "goal": {"hold": ["cold_box", 1]}, "map": "tether", "place": "cold_shop"},
+        {"text": "Have Sun-hee Pyle check the seal", "goal": {"talk": "sunhee"}, "map": "tether", "place": "cold_shop"},
+        {"text": "Take it to Dov", "goal": {"talk": "dov"}, "map": "halfway", "place": "market"}
+      ],
+      "xp": 2350,
+      "cells": 950,
+      "trade": ["coldwork", 200]
+    },
+    {
+      "id": "w_rent",
+      "name": "The Warm Wall",
+      "act": "work",
+      "level": 20,
+      "note": "The back of a stack blows out hot air, and a family lives against it, because the rent is low. They have opened a pipe to let some of the cold into their hut. Two boxes up, in E-0312, the temperature has gone from four degrees to five. Pilar has to write something in the log.",
+      "steps": [
+        {"text": "See what they did to the pipe", "goal": {"touch": ["tether", "warm_wall"]}, "map": "tether", "place": "warm_wall"},
+        {"text": "Tell Pilar", "goal": {"talk": "pilar"}, "map": "tether", "place": "harbour_office"},
+        {"text": "Buy or make three sheets of insulation", "goal": {"hold": ["insulation", 3]}, "map": "tether", "place": "loom"},
+        {"text": "Line the wall with Pilar", "goal": {"talk": "pilar"}, "map": "tether", "place": "harbour_office"}
+      ],
+      "xp": 3150,
+      "cells": 290
+    },
+    {
+      "id": "w_gaskets",
+      "name": "Second Opinion",
+      "act": "work",
+      "level": 18,
+      "note": "Sun-hee Pyle listens to eleven thousand boxes and knows about four hundred of them by name. Three were off-key this morning.",
+      "steps": [
+        {"text": "Get three gaskets, made or bought", "goal": {"hold": ["gasket", 3]}, "map": "tether", "place": "cold_shop"},
+        {"text": "Give them to Sun-hee Pyle", "goal": {"talk": "sunhee"}, "map": "tether", "place": "cold_shop"}
+      ],
+      "xp": 820,
+      "cells": 48,
+      "trade": ["coldwork", 60],
+      "again": 8.0
+    },
+    {
+      "id": "w_witness",
+      "name": "Witnessed",
+      "act": "work",
+      "level": 20,
+      "note": "Mirela Voss is the only notary in the valley, and perhaps anywhere. She has not had a client in five years. There are two people at the hull market who have been getting around to something for three, and each of them thinks it is the other's idea.",
+      "steps": [
+        {"text": "Ask Ama Serwaa, in passing", "goal": {"talk": "ama"}, "map": "tether", "place": "market"},
+        {"text": "Ask Rurik Haas, slowly", "goal": {"talk": "rurik"}, "map": "tether", "place": "still"},
+        {"text": "Tell Mirela Voss to bring the stamp", "goal": {"talk": "mirela"}, "map": "tether", "place": "container_open"}
+      ],
+      "xp": 3150,
+      "cells": 290,
+      "gives": [["fish_supper", 2]]
+    },
+    {
+      "id": "w_tip",
+      "name": "Gratuity",
+      "act": "work",
+      "level": 20,
+      "note": "On the day she went to sleep, Mirela Voss had coffee at a place in the center and left without tipping, because she was late. It was five years ago. It has been on her mind, and as far as she is concerned that was this morning.",
+      "steps": [
+        {"text": "Put four cells on the counter", "goal": {"touch": ["lowwater", "cafe"]}, "map": "lowwater", "place": "cafe"},
+        {"text": "Tell Mirela Voss it was still there", "goal": {"talk": "mirela"}, "map": "tether", "place": "container_open"}
+      ],
+      "xp": 3150,
+      "cells": 290
+    },
+    {
+      "id": "w_mirrors",
+      "name": "Seven Years",
+      "act": "work",
+      "level": 20,
+      "note": "Fenn grinds lenses out of broken mirrors. It uses eight to get one right. Ask about the other seven and you will be shown the door, which is also made of mirrors.",
+      "steps": [
+        {"text": "Take eight shards out of broken mirrors", "goal": {"hold": ["mirror_shard", 8]}, "map": "white", "place": "mirror_tower"},
+        {"text": "Put them down gently for Fenn", "goal": {"talk": "fenn"}, "map": "relay", "place": "fine_bench"}
+      ],
+      "xp": 950,
+      "cells": 64,
+      "trade": ["electrics", 60],
+      "again": 8.0
+    },
+    {
+      "id": "w_poles",
+      "name": "Settlement",
+      "act": "work",
+      "level": 21,
+      "note": "Three steel posts have appeared on the salt, in a line that points at Saint Relay. Each has a brass plate and a number, and every month the number is smaller. Anselm would like to know what is being measured before it gets to zero.",
+      "steps": [
+        {"text": "Read the first post", "goal": {"touch": ["white", "pole_one"]}, "map": "white", "place": "pole_one"},
+        {"text": "Read the second post", "goal": {"touch": ["white", "pole_two"]}, "map": "white", "place": "pole_two"},
+        {"text": "Read the third post", "goal": {"touch": ["white", "pole_three"]}, "map": "white", "place": "pole_three"},
+        {"text": "Tell Anselm the numbers", "goal": {"talk": "anselm"}, "map": "relay", "place": "great_dish"}
+      ],
+      "xp": 3450,
+      "cells": 320
+    },
+    {
+      "id": "w_rags",
+      "name": "Rags",
+      "act": "work",
+      "level": 21,
+      "note": "Every rag on the cables at Saint Relay is somebody who sat down outside, with a radio and a number, and did not get up. Marguerite Sabo cuts them all the same size. She has run out of cloth, and there is one she would like you to name.",
+      "steps": [
+        {"text": "Weave or buy five lengths of cloth", "goal": {"hold": ["cloth", 5]}, "map": "tether", "place": "loom"},
+        {"text": "Give them to Marguerite Sabo", "goal": {"talk": "marguerite"}, "map": "relay", "place": "rag_lines"},
+        {"text": "Hang yours", "goal": {"touch": ["relay", "rag_lines"]}, "map": "relay", "place": "rag_lines"},
+        {"text": "Tell Marguerite whose it is", "goal": {"talk": "marguerite"}, "map": "relay", "place": "rag_lines"}
+      ],
+      "xp": 3450,
+      "cells": 320,
+      "trade": ["tailoring", 150]
+    },
+    {
+      "id": "w_lungs",
+      "name": "Splinters",
+      "act": "work",
+      "level": 23,
+      "note": "Everyone who works in the Glasswood breathes some of it in. Yusra has them blow into a cloth and holds the cloth up to a lamp. When it glitters they get a filter. When it hums they get the chair by the hearth.",
+      "steps": [
+        {"text": "Get three filters, made or bought", "goal": {"hold": ["filter", 3]}, "map": "relay", "place": "infirmary"},
+        {"text": "Give them to Yusra", "goal": {"talk": "yusra"}, "map": "relay", "place": "infirmary"}
+      ],
+      "xp": 1250,
+      "cells": 94,
+      "trade": ["tailoring", 60],
+      "again": 8.0
+    },
+    {
+      "id": "w_antlers",
+      "name": "Shed in Spring",
+      "act": "work",
+      "level": 24,
+      "note": "Fenn wants antlers for the light guides: whole, with the crown on. They used to drop them in spring. There has not been one for a while, and the stags still carry them.",
+      "steps": [
+        {"text": "Take three antlers from glass stags", "goal": {"hold": ["antler", 3]}, "map": "glasswood", "place": "meadow"},
+        {"text": "Lay them on Fenn's bench", "goal": {"talk": "fenn"}, "map": "relay", "place": "fine_bench"}
+      ],
+      "xp": 4450,
+      "cells": 415,
+      "gives": [["light_guide", 1]],
+      "trade": ["electrics", 160]
+    }
+  ]
+}

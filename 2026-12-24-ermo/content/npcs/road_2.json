@@ -1,0 +1,494 @@
+{
+  "npcs": [
+    {
+      "id": "sixtyone",
+      "name": "Number Sixty-One",
+      "title": "Formerly customer care",
+      "sheet": "people/settler_4",
+      "again": ["I'm still here. Hello.", "Go on. I've got nothing on."],
+      "talk": [
+        {
+          "id": "talk",
+          "when": [{"at": ["a2_knees", 1]}],
+          "says": [
+            "Thank you for... Sorry. Hello. You can just say hello, can't you?",
+            "I was number sixty-one. Three years. They called sixty, and I stood up and did my collar and walked to the window, and there was nobody in it."
+          ],
+          "answers": [{"text": "What did you do?", "to": "talk_b"}]
+        },
+        {
+          "id": "board",
+          "when": [{"at": ["a2_knees", 4]}],
+          "says": ["What does it say?"],
+          "answers": [{"text": "Every load: \"Dock 4, Fulfillment 9, to Row E, Tether.\"", "to": "board_b"}]
+        },
+        {
+          "id": "music",
+          "when": [{"at": ["w_hold", 1]}, {"has": ["headset", 3]}],
+          "says": [
+            "Two's enough. I'd like the third one on the desk, though. So it's not just us.",
+            "(You each put one on. A piano, some rain, the same piano. Four minutes. Then it starts over.)"
+          ],
+          "answers": [{"text": "(Keep listening.)", "to": "music_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}, {"no_flag": "met_sixtyone"}],
+          "says": ["Hello. You're not going to ask me to choose from something, are you?"],
+          "answers": [{"text": "No. Hello.", "to": "hand_b"}]
+        },
+        {
+          "id": "hand_more",
+          "when": [{"hand": true}],
+          "says": ["Hello, you."],
+          "answers": [{"text": "Hello.", "to": "hub"}, {"text": "What are you listening to?", "when": [{"new": "w_hold"}, {"level": 15}], "to": "hold_ask"}]
+        },
+        {
+          "id": "pump",
+          "when": [{"new": "a2_pump"}, {"done": "a2_knees"}],
+          "says": [
+            "You'll want the road to Tether. It's under water, mostly. Pump Six is keeping somebody's basement dry, and all that has to go somewhere.",
+            "There's a man on the edge of it with a rope. He's nice. He never asks if there's anything else."
+          ],
+          "answers": [
+            {"text": "I'll find him.", "when": [{"level": 14}], "deeds": [{"start": "a2_pump"}]},
+            {"text": "(Come back at level 14.)", "when": [{"not": {"level": 14}}]},
+            {"text": "Not yet.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "r_paper",
+          "when": [{"done": "a2_thursday"}, {"no_flag": "r_sixty_b"}],
+          "says": [
+            "I came in to pick somebody up. That's what it was. I'd kept the paper, and I'd lost what it was for.",
+            "Row E. I knew that code the whole time. I could have told you which side of the street it's on."
+          ],
+          "answers": [{"text": "Whose name is on it?", "deeds": [{"flag": ["r_sixty_b", 1]}], "to": "r_paper2"}]
+        },
+        {
+          "id": "r_end",
+          "when": [{"done": "a4_number"}, {"flag": ["queue", 1]}, {"no_flag": "r_sixty"}],
+          "says": [
+            "Somebody came by last night. In a headset, around the neck. He said they'd been told to go home.",
+            "Told! I had to work it out for myself. It took me three years, and I only moved the chair."
+          ],
+          "answers": [{"text": "Did you let him in?", "deeds": [{"flag": ["r_sixty", 1]}], "to": "r_end2"}]
+        },
+        {
+          "id": "hub",
+          "says": ["Hello. That's all you have to say, apparently."],
+          "answers": [
+            {"text": "How many headsets?", "when": [{"at": ["w_hold", 1]}], "to": "music_short"},
+            {"text": "What are you listening to?", "when": [{"new": "w_hold"}, {"done": "a2_knees"}], "to": "hold_ask"},
+            {"text": "What do those lights under the water do?", "to": "lights"},
+            {"text": "What's your name?", "when": [{"done": "w_hold"}, {"not": {"flag": ["r_sixty_b", 1]}}], "to": "name"},
+            {"text": "Hello, Leopold.", "when": [{"flag": ["r_sixty_b", 1]}], "to": "leopold"},
+            {"text": "Hello. Goodbye."}
+          ]
+        },
+        {
+          "id": "music_short",
+          "says": ["Three, please. They don't have to be nice. They have to work in both ears."],
+          "answers": [{"text": "I'll bring them.", "to": "hub"}]
+        },
+        {
+          "id": "talk_b",
+          "says": ["I stood there. About a day. Then I moved my chair.", "What did you need? You can just tell me. You don't have to press anything."],
+          "answers": [{"text": "There's an address on this receipt.", "to": "talk_e"}]
+        },
+        {
+          "id": "talk_e",
+          "says": [
+            "\"Arrivals, second floor.\" That's here. This is the second floor.",
+            "This is what I was in line for. They gave me a number, and after a year they gave me a headset, so I could tell the new ones to wait."
+          ],
+          "answers": [{"text": "What did you come in for?", "to": "talk_f"}, {"text": "If it doesn't come here, where does it go?", "to": "talk_c"}]
+        },
+        {
+          "id": "talk_f",
+          "says": ["(His hand has gone to his shirt pocket. He looks at the hand, and puts it down again.)", "It's a nice view, if you don't look down."],
+          "answers": [{"text": "Where do the trucks take it, then?", "to": "talk_c"}]
+        },
+        {
+          "id": "talk_c",
+          "says": [
+            "It'll be on the dispatch board, down by the ramp. I can read it, I know all the codes. I can't go near it. There are four of them sitting in front.",
+            "If one of them said \"next\" to me, I think I'd go."
+          ],
+          "answers": [{"text": "I'll get them away from it.", "to": "talk_d"}]
+        },
+        {
+          "id": "talk_d",
+          "says": ["They do get up if you come close. That's the trouble with them. They're so glad to see you."],
+          "answers": [{"text": "I'll be quick.", "deeds": [{"advance": "a2_knees"}]}]
+        },
+        {
+          "id": "board_b",
+          "says": [
+            "So that's where it puts things, if there's nobody here to put them with. All of it, in one row?",
+            "What's under STATUS? It's the last column. It's always the last column that matters."
+          ],
+          "answers": [{"text": "\"Pending signature.\"", "to": "board_c"}]
+        },
+        {
+          "id": "board_c",
+          "says": [
+            "Then it's still open. It's only waiting for a person. Somebody could just go and tell it.",
+            "(There's half a slip of paper in his hand. He seems surprised to see it there, and he puts it away.)",
+            "You'd have to use the right voice. It's like this. (He does it. It's horrible how well he does it.)"
+          ],
+          "answers": [{"text": "Please don't do that again.", "deeds": [{"advance": "a2_knees"}], "to": "pump"}]
+        },
+        {
+          "id": "music_b",
+          "says": ["(It starts over. It starts over. Some time after midnight, very far back in the recording, somebody coughs.)"],
+          "answers": [{"text": "Did you hear that?", "to": "music_c"}]
+        },
+        {
+          "id": "music_c",
+          "says": ["That's a person. There was a person playing it, in a room, with a cold.", "Three years, and I thought it was the building."],
+          "answers": [{"text": "Do you want to hear the end?", "to": "music_d"}]
+        },
+        {
+          "id": "music_d",
+          "says": ["No. I've got what I wanted.", "Leave the headsets with me. There's a drawer."],
+          "answers": [
+            {
+              "text": "Goodnight. What's your name, by the way?",
+              "when": [{"not": {"flag": ["r_sixty_b", 1]}}],
+              "deeds": [{"take": ["headset", 3]}, {"advance": "w_hold"}],
+              "to": "music_e"
+            },
+            {"text": "Goodnight, Leopold.", "when": [{"flag": ["r_sixty_b", 1]}], "deeds": [{"take": ["headset", 3]}, {"advance": "w_hold"}], "to": "leopold"}
+          ]
+        },
+        {"id": "music_e", "says": ["It's on the tip of my tongue. Give me a week."], "answers": [{"text": "Goodnight, then."}]},
+        {
+          "id": "hand_b",
+          "says": ["You said it back.", "They never did. You'd say hello, and it would say, \"I'm sorry, I didn't get that.\""],
+          "answers": [{"text": "I got it.", "deeds": [{"flag": ["met_sixtyone", 1]}], "to": "hand_more"}]
+        },
+        {
+          "id": "r_paper2",
+          "says": ["Hers, there. And mine, under SENDER. Leopold.", "I've been saying it out loud up here, to see if I turn around."],
+          "answers": [{"text": "Hello, Leopold.", "to": "leopold"}]
+        },
+        {
+          "id": "leopold",
+          "says": ["Hello.", "(There's a bag by the stairs, packed. It's been there long enough to have a ring of dust around it.)"],
+          "answers": [{"text": "It's a dry road now.", "to": "hub"}, {"text": "Something else.", "to": "hub"}]
+        },
+        {
+          "id": "r_end2",
+          "says": ["He was number sixty. I said, \"Where were you?\" He said he'd gone to the bathroom."],
+          "answers": [{"text": "Something else.", "to": "hub"}]
+        },
+        {
+          "id": "hold_ask",
+          "says": [
+            "Nothing. It's just the shape my head goes.",
+            "There was music. Four minutes, over and over. The one in the next chair said it was really longer than that, and hardly anybody got to the end.",
+            "Three headsets would do it. The ones downstairs have it on all the time. I don't want to listen by myself."
+          ],
+          "answers": [{"text": "Three headsets.", "deeds": [{"start": "w_hold"}]}, {"text": "Not now.", "to": "hub"}]
+        },
+        {
+          "id": "lights",
+          "says": ["Somebody's working late.", "I used to say that about all of it. It was a joke, and then I got to where I'd wave."],
+          "answers": [{"text": "I won't tell anyone.", "to": "hub"}]
+        },
+        {
+          "id": "name",
+          "says": ["It begins with a P. Or it's long, and there's a P in it. I nearly had it on Tuesday."],
+          "answers": [{"text": "Take your time.", "to": "hub"}]
+        }
+      ],
+      "barks": ["How can I... No. Hello. Hello there.", "Sorry. I thought I heard my number.", "Somebody's working late, down there."]
+    },
+    {
+      "id": "oren",
+      "name": "Oren Blau",
+      "title": "Tends a rope",
+      "sheet": "people/settler_6",
+      "again": ["(He shifts the rope to the other hand.)", "Go on. It's only holding."],
+      "talk": [
+        {
+          "id": "rope",
+          "when": [{"at": ["a2_pump", 0]}],
+          "says": ["Don't stand on the rope.", "Halina's on the other end. She went down in April to shut the valve by hand. I've got this end."],
+          "answers": [{"text": "It's December, Oren.", "to": "rope_b"}]
+        },
+        {
+          "id": "quiet",
+          "when": [{"at": ["a2_pump", 3]}],
+          "says": ["It's stopped.", "(He has the rope in both hands, and he isn't pulling it.)", "What was it keeping dry? You went and looked."],
+          "answers": [{"text": "A vault. Deeds to houses, mostly. One umbrella.", "to": "quiet_b"}]
+        },
+        {
+          "id": "air",
+          "when": [{"at": ["w_air", 1]}],
+          "says": ["Which ones?"],
+          "answers": [{"text": "Morse. Adeyemi. Kowal. One with the name scratched off.", "to": "air_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}, {"no_flag": "met_oren"}],
+          "says": [
+            "Would you hold this? A minute. I haven't had both hands free since April.",
+            "(He gives you the end of a rope.) Look at that. They still open."
+          ],
+          "answers": [{"text": "It is slack.", "to": "hand_b"}, {"text": "It is moving, a little.", "to": "hand_b"}]
+        },
+        {
+          "id": "hand_more",
+          "when": [{"hand": true}],
+          "says": ["You didn't stand on it. People always do."],
+          "answers": [{"text": "Who were the divers?", "when": [{"new": "w_air"}, {"level": 13}], "to": "air_ask"}, {"text": "I can hold it again.", "to": "hub"}]
+        },
+        {
+          "id": "hub",
+          "says": ["Still here. You get used to the weight of it."],
+          "answers": [
+            {"text": "Who were the divers?", "when": [{"new": "w_air"}, {"level": 11}], "to": "air_ask"},
+            {"text": "Any fish?", "to": "fish"},
+            {"text": "I won't stand on it."}
+          ]
+        },
+        {
+          "id": "rope_b",
+          "says": [
+            "It goes tight, and it goes slack. Six minutes tight, four minutes slack. That's the pump, breathing.",
+            "Or it's her, and she's got a system. She'd have a system.",
+            "If you stop the pump, I'll know which."
+          ],
+          "answers": [{"text": "Do you want to know?", "to": "rope_c"}]
+        },
+        {"id": "rope_c", "says": ["No. Go on."], "answers": [{"text": "I'll stop it.", "deeds": [{"advance": "a2_pump"}]}]},
+        {"id": "quiet_b", "says": ["One umbrella."], "answers": [{"text": "Pull it up, Oren.", "to": "quiet_c"}]},
+        {
+          "id": "quiet_c",
+          "says": [
+            "(It comes up easily. There's nobody on it. He turns the wet end over, and over again.)",
+            "That's a bowline. Look. That's tied off to nothing. You don't fall out of a bowline. You untie yourself, and then you tie it again behind you, so nobody trips."
+          ],
+          "answers": [{"text": "So she got out.", "to": "quiet_d"}]
+        },
+        {
+          "id": "quiet_d",
+          "says": ["I'm saying it's a good knot. That's all I'm saying.", "Go on to Tether. The road'll be dry by now."],
+          "answers": [{"text": "Will you come?", "deeds": [{"advance": "a2_pump"}], "to": "quiet_e"}]
+        },
+        {"id": "quiet_e", "says": ["I'd better stay a while. In case she comes back for it."], "answers": [{"text": "(Leave him the rope.)"}]},
+        {
+          "id": "air_b",
+          "says": [
+            "That's Tobias. He thought it was bad luck, having your name on a hat.",
+            "They were told to stay down till they heard the bell. That's it, there, behind you. I've never rung it.",
+            "What if I ring it, and nobody comes? What if I ring it, and they do?"
+          ],
+          "answers": [
+            {"text": "Ring it.", "deeds": [{"flag": ["bell", 1]}, {"advance": "w_air"}], "to": "air_ring"},
+            {"text": "Leave it.", "deeds": [{"flag": ["bell", 2]}, {"advance": "w_air"}], "to": "air_leave"}
+          ]
+        },
+        {
+          "id": "air_ring",
+          "says": [
+            "(He rings it once. Nothing comes up. All around the square, under the water, the office lights go off a floor at a time.)",
+            "(Then they come back on.)",
+            "...All right."
+          ],
+          "answers": [{"text": "All right.", "to": "hub"}]
+        },
+        {
+          "id": "air_leave",
+          "says": ["It was somebody's job to do it in time. I don't know whose job it is now."],
+          "answers": [{"text": "(Leave him with it.)", "to": "hub"}]
+        },
+        {
+          "id": "hand_b",
+          "says": ["Is it? No, don't tell me what it is. Only hold it.", "(It's a good deal more than a minute.) All right. I'll have it back now."],
+          "answers": [{"text": "Here.", "deeds": [{"flag": ["met_oren", 1]}], "to": "hand_more"}]
+        },
+        {
+          "id": "air_ask",
+          "says": [
+            "Nine of them, a year before us. Good suits. Too good, they never leaked. They're still walking around down there in the dark, holding on to each other's lines.",
+            "I've got the list. I'd like to cross some off. I'd like it to be somebody kind."
+          ],
+          "answers": [{"text": "I'll bring up four.", "deeds": [{"start": "w_air"}]}, {"text": "Not today.", "to": "hub"}]
+        },
+        {"id": "fish", "says": ["One. It looks at me."], "answers": [{"text": "Something else.", "to": "hub"}]}
+      ],
+      "barks": ["Nearly. That was nearly something.", "Don't stand on the rope.", "Dry as a bone up here. She'd laugh."]
+    },
+    {
+      "id": "ilse",
+      "name": "Ilse",
+      "title": "Unlit",
+      "sheet": "beasts/unlit",
+      "again": ["Take your time. Your eyes will come.", "(She turns her head to where your voice was.)"],
+      "talk": [
+        {
+          "id": "amb",
+          "when": [{"at": ["w_courtesy", 1]}],
+          "says": ["It's out. I saw it go, from the road. I've seen his face every night for four years, and now it's a window."],
+          "answers": [{"text": "He had a blanket over his knees.", "to": "amb_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}, {"no_flag": "pass_open"}],
+          "says": ["What a little light you've got. Green. It doesn't hurt at all.", "Do you put it out, when you rest?"],
+          "answers": [{"text": "I cannot. I would stop.", "to": "hand_b"}]
+        },
+        {
+          "id": "hand_more",
+          "when": [{"hand": true}],
+          "says": ["You've kept it on. That suits you. There's a step there."],
+          "answers": [{"text": "Is something bothering you?", "when": [{"new": "w_courtesy"}, {"level": 24}], "to": "amb_ask"}, {"text": "Good night.", "to": "hub"}]
+        },
+        {
+          "id": "meet",
+          "when": [{"no_flag": "pass_open"}],
+          "says": ["Your lamp's on. It's all right. I'll look at the ground until you're done with it."],
+          "answers": [{"text": "(Put out the lamp.)", "to": "meet_dark"}, {"text": "I'd rather leave it on.", "to": "meet_lit"}]
+        },
+        {"id": "ans", "when": [{"at": ["a3_answers", 1]}], "says": ["One sentence. \"Leave them.\""], "answers": [{"text": "They'd die in there.", "to": "ans_b"}]},
+        {
+          "id": "mile",
+          "when": [{"at": ["a4_dark", 0]}],
+          "says": [
+            "It's a mile, and nobody's kept a lamp on it for years. They were with me once. Nearly all of them had somebody at that clinic, the night the cold failed.",
+            "They don't want anyone woken. They don't want it done to people twice. I don't say they're wrong.",
+            "I say they've gotten rude."
+          ],
+          "answers": [{"text": "What do they want from me?", "to": "mile_b"}]
+        },
+        {
+          "id": "dark",
+          "when": [{"new": "a4_dark"}, {"done": "a3_answers"}],
+          "says": ["You're going up to the Choir. You've got the shoulders for it tonight.", "Sit first. I'll tell you about the road."],
+          "answers": [
+            {"text": "I'm sitting.", "when": [{"level": 25}], "deeds": [{"start": "a4_dark"}], "to": "mile"},
+            {"text": "(Come back at level 25.)", "when": [{"not": {"level": 25}}]},
+            {"text": "Not tonight.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "hub",
+          "says": ["Watch the step. There, you've done it."],
+          "answers": [
+            {"text": "Did you ever know a boy called Wick?", "when": [{"done": "p5_dark"}], "to": "wick"},
+            {"text": "What's ten past four?", "when": [{"done": "a2_thursday"}], "to": "eleven"},
+            {"text": "Is something bothering you?", "when": [{"new": "w_courtesy"}], "to": "amb_ask"},
+            {"text": "Do you put out people's fires?", "to": "fires"},
+            {"text": "Goodnight."}
+          ]
+        },
+        {
+          "id": "amb_b",
+          "says": ["I put that there.", "I could reach the switch. I could always reach it. I'd have had to lean across him, and I knew him."],
+          "answers": [{"text": "What was his name?", "to": "amb_c"}]
+        },
+        {
+          "id": "amb_c",
+          "says": ["Piet. He drove nights. He never once put the siren on, coming up to the doors. He said they'd only just dropped off."],
+          "answers": [
+            {"text": "Goodnight, Piet. (Wait a while. Then ask for her sentence.)", "when": [{"at": ["a3_answers", 1]}], "deeds": [{"advance": "w_courtesy"}], "to": "ans"},
+            {"text": "Goodnight, Piet.", "when": [{"not": {"at": ["a3_answers", 1]}}], "deeds": [{"advance": "w_courtesy"}], "to": "hub"}
+          ]
+        },
+        {
+          "id": "hand_b",
+          "says": [
+            "Oh.",
+            "(She unwinds the cloth from her wrist and ties it around your lamp, loosely, so that it still shows at the edges.)",
+            "There. That isn't out. That's only down."
+          ],
+          "answers": [{"text": "I can still see.", "deeds": [{"flag": ["pass_open", 1]}], "to": "hand_c"}]
+        },
+        {
+          "id": "hand_c",
+          "says": ["The path behind me goes over to Cinder. I've taken the chain off. Walk where it's soft, would you? People have only just dropped off."],
+          "answers": [{"text": "I will walk softly.", "to": "hand_more"}]
+        },
+        {
+          "id": "meet_dark",
+          "says": ["Thank you. Give it a minute.", "There. Now you can see me, and I've stopped seeing a hole with a person in it."],
+          "answers": [{"text": "Who are you?", "to": "meet_b"}]
+        },
+        {"id": "meet_lit", "says": ["Of course. People do.", "I'll know you by your boots, then."], "answers": [{"text": "Who are you?", "to": "meet_b"}]},
+        {
+          "id": "meet_b",
+          "says": [
+            "Ilse. I was a night orderly, down at the port. Now it's just night.",
+            "The path behind me goes over to Cinder. I keep a chain on it, because things were coming up. You can have it open. You're not things."
+          ],
+          "answers": [
+            {"text": "Thank you. I'm collecting one sentence from everybody.", "when": [{"at": ["a3_answers", 1]}], "deeds": [{"flag": ["pass_open", 1]}], "to": "ans"},
+            {"text": "Thank you.", "when": [{"not": {"at": ["a3_answers", 1]}}], "deeds": [{"flag": ["pass_open", 1]}], "to": "hub"}
+          ]
+        },
+        {
+          "id": "ans_b",
+          "says": [
+            "Have you stood in Row E at night? I walked to Tether to do it. A hundred to a box, and nobody wanting anything. I've never heard anything like it.",
+            "You'll wake them into this heat, and they'll want a light. Then they'll want another light. I lived in a city that was all lit."
+          ],
+          "answers": [{"text": "They were promised something.", "to": "ans_c"}]
+        },
+        {
+          "id": "ans_c",
+          "says": ["Yes. I pushed the beds. The last night, there was nobody left to sign for the notary, so I did. I could hardly see the line.", "I told her I'd look in."],
+          "answers": [{"text": "And did you?", "to": "ans_e"}]
+        },
+        {
+          "id": "ans_e",
+          "says": ["I walked to Tether, didn't I?", "\"Let them sleep until it gets light.\" That's not a no. Read it again. I'm only not sure it's going to."],
+          "answers": [{"text": "Would you sit with the ones who wake?", "to": "ans_d"}, {"text": "I'll carry it.", "deeds": [{"flag": ["ans_ilse", 1]}, {"advance": "a3_answers"}]}]
+        },
+        {
+          "id": "ans_d",
+          "says": ["In the dark?", "If they wanted. People do, the first night. They don't say so, they ask you for water.", "Put that in as well, then. Small."],
+          "answers": [{"text": "I'll put it in small.", "deeds": [{"flag": ["ans_ilse", 2]}, {"advance": "a3_answers"}]}]
+        },
+        {
+          "id": "mile_b",
+          "says": [
+            "Your lamp. They'll be gentle about it, until you pull.",
+            "If you can put it out and walk, then walk, and count your steps. If you can't, you can't. Most people can't."
+          ],
+          "answers": [{"text": "How many steps?", "to": "mile_c"}]
+        },
+        {"id": "mile_c", "says": ["I've always lost count at the same place."], "answers": [{"text": "I'll tell you what it is.", "deeds": [{"advance": "a4_dark"}]}]},
+        {"id": "wick", "says": ["No. Is he eating?"], "answers": [{"text": "I'll tell him you asked.", "deeds": [{"flag": ["ilse_asked", 1]}], "to": "hub"}]},
+        {
+          "id": "eleven",
+          "says": [
+            "That's forty thousand people breathing in. I know what Anselm says. I know what the refrigerator woman says.",
+            "I stood there, at ten past four, with my hand on the box."
+          ],
+          "answers": [{"text": "And?", "to": "eleven_b"}]
+        },
+        {"id": "eleven_b", "says": ["I took my hand off."], "answers": [{"text": "I'd have done the same.", "to": "hub"}]},
+        {
+          "id": "amb_ask",
+          "says": [
+            "The ambulance, on the road in. Not the ones on the roof, I've got used to those. The little one in the cab, right over his face.",
+            "The switch is on the driver's side. I can't reach it. He's still in the seat."
+          ],
+          "answers": [{"text": "I'll do it.", "deeds": [{"start": "w_courtesy"}]}, {"text": "Not now.", "to": "hub"}]
+        },
+        {
+          "id": "fires",
+          "says": [
+            "Only once they're asleep. I do it slowly, with a wet cloth. They never wake up. They turn over.",
+            "I think it's the first time in years they've had their eyes all the way shut."
+          ],
+          "answers": [{"text": "They complain about it in the morning.", "to": "hub"}]
+        }
+      ],
+      "barks": ["Lower. That's kind of you.", "There's a step there. You won't see it. That's why I'm telling you."]
+    }
+  ]
+}

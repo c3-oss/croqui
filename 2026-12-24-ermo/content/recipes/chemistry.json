@@ -1,0 +1,19 @@
+{"recipes": [
+  {"id": "bandage", "station": "workbench", "trade": "chemistry", "level": 1, "takes": [["rag", 2], ["bittergrass", 1]], "gives": ["bandage", 1], "seconds": 5, "xp": 5},
+  {"id": "burn_salve", "station": "workbench", "trade": "chemistry", "level": 3, "takes": [["tallow", 1], ["bittergrass", 3]], "gives": ["burn_salve", 2], "seconds": 7, "xp": 9},
+  {"id": "solvent", "station": "still", "trade": "chemistry", "level": 3, "takes": [["bittergrass", 3], ["char", 1]], "gives": ["solvent", 1], "seconds": 6, "xp": 8},
+  {"id": "rubber_sheet", "station": "still", "trade": "chemistry", "level": 4, "takes": [["rubber_waste", 2], ["char", 1]], "gives": ["rubber_sheet", 1], "seconds": 6, "xp": 9},
+  {"id": "tincture", "station": "still", "trade": "chemistry", "level": 4, "takes": [["bittergrass", 4], ["solvent", 1]], "gives": ["tincture", 2], "seconds": 8, "xp": 11},
+  {"id": "resin", "station": "still", "trade": "chemistry", "level": 5, "takes": [["melted_plastic", 2], ["solvent", 1]], "gives": ["resin", 1], "seconds": 7, "xp": 11},
+  {"id": "acid", "station": "still", "trade": "chemistry", "level": 5, "takes": [["spent_cell", 3], ["salt", 1]], "gives": ["acid", 1], "seconds": 7, "xp": 11},
+  {"id": "diesel", "station": "still", "trade": "chemistry", "level": 6, "takes": [["melted_plastic", 4], ["rubber_waste", 1]], "gives": ["diesel", 1], "seconds": 7, "xp": 13},
+  {"id": "purge", "station": "still", "trade": "chemistry", "level": 7, "takes": [["char", 2], ["salt", 1], ["solvent", 1]], "gives": ["purge", 2], "seconds": 8, "xp": 17},
+  {"id": "clinic_dose", "station": "still", "trade": "chemistry", "level": 10, "takes": [["sealed_canister", 2], ["glassware", 1], ["solvent", 1]], "gives": ["clinic_dose", 2], "seconds": 10, "xp": 28},
+  {"id": "lithium_salt", "station": "still", "trade": "chemistry", "level": 11, "takes": [["lithium_brine", 2], ["char", 1]], "gives": ["lithium_salt", 1], "seconds": 8, "xp": 21},
+  {"id": "lattice_powder", "station": "still", "trade": "chemistry", "level": 15, "takes": [["glass_splinter", 2], ["solvent", 1], ["filter", 1]], "gives": ["lattice_powder", 1], "seconds": 10, "xp": 40},
+  {"id": "clinic_case", "station": "workbench", "trade": "chemistry", "level": 18, "takes": [["clinic_dose", 12], ["keepsake_ampoule", 4], ["glassware", 4], ["white_leather", 3], ["insulation", 3]], "gives": ["clinic_case", 1], "seconds": 120, "xp": 572},
+  {"id": "keepsake_ampoule", "station": "still", "trade": "chemistry", "level": 16, "takes": [["lattice_powder", 1], ["sealed_canister", 1], ["glassware", 1]], "gives": ["keepsake_ampoule", 2], "seconds": 12, "xp": 54},
+  {"id": "lattice_pin", "station": "bench_fine", "trade": "chemistry", "level": 17, "takes": [["lattice_powder", 13], ["keepsake_ampoule", 9], ["antler", 9]], "gives": ["lattice_pin", 1], "seconds": 80, "xp": 181},
+  {"id": "solvent_run", "station": "still", "trade": "chemistry", "level": 9, "takes": [["bittergrass", 14], ["char", 4]], "gives": ["solvent", 5], "seconds": 24, "xp": 40},
+  {"id": "clinic_dose_run", "station": "still", "trade": "chemistry", "level": 19, "takes": [["sealed_canister", 9], ["glassware", 5], ["solvent", 4]], "gives": ["clinic_dose", 10], "seconds": 42, "xp": 150}
+]}

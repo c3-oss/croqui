@@ -1,0 +1,81 @@
+{
+  "quests": [
+    {
+      "id": "a4_dark",
+      "name": "The Dark Mile",
+      "act": "four",
+      "level": 27,
+      "note": "The dispatcher sits in the Choir, past the last of the glass. Between here and there is a mile where nobody has kept a lamp burning. Most of the Unlit who live on it had somebody at the first clinic. They want the sleepers left alone. They have nothing against you, only against what you are carrying.",
+      "steps": [
+        {"text": "Ask Ilse about the road", "goal": {"talk": "ilse"}, "map": "glasswood", "place": "dark_camp"},
+        {"text": "Step into the dark mile", "goal": {"reach": ["glasswood", "dark_mile"]}, "map": "glasswood", "place": "dark_mile"},
+        {"text": "Keep your lamp from five of the Unlit", "goal": {"slay": ["unlit", 5]}, "map": "glasswood", "place": "dark_mile"},
+        {"text": "Reach the Choir", "goal": {"reach": ["glasswood", "choir_gate"]}, "map": "glasswood", "place": "choir_gate"},
+        {"text": "Speak to the person at the window", "goal": {"talk": "clerk"}, "map": "choir", "place": "ticket_hall"}
+      ],
+      "xp": 9450,
+      "cells": 690
+    },
+    {
+      "id": "a4_number",
+      "name": "Now Serving",
+      "act": "four",
+      "level": 28,
+      "note": "There is a line. It is four years long, and it is serving number six. The attendants sit in rows with their headsets on, and the cable to their headsets is cut. They will do what they are told, if it is said in the right voice.",
+      "steps": [
+        {"text": "Take a ticket", "goal": {"touch": ["choir", "ticket_hall"]}, "map": "choir", "place": "ticket_hall"},
+        {"text": "Clear six splices off the line", "goal": {"slay": ["splice", 6]}, "map": "choir", "place": "cold_aisle"},
+        {"text": "Tell the Clerk the line is open", "goal": {"talk": "clerk"}, "map": "choir", "place": "ticket_hall"}
+      ],
+      "xp": 10100,
+      "cells": 740
+    },
+    {
+      "id": "a4_close",
+      "name": "Closing the File",
+      "act": "four",
+      "level": 30,
+      "note": "Underwriter keeps its closed files in the side hall. A great many people in there are recorded as settled. Its last adjuster is standing in the nave with forty thousand folders and a stamp, and it is very sorry to have kept you.",
+      "steps": [
+        {"text": "Get past five adjusters", "goal": {"slay": ["adjuster", 5]}, "map": "choir", "place": "file_room"},
+        {"text": "Pull the file on the forty thousand", "goal": {"touch": ["choir", "file_room"]}, "map": "choir", "place": "file_room"},
+        {"text": "Close the Final Adjuster", "goal": {"slay": ["lossadjuster", 1]}, "map": "choir", "place": "nave"},
+        {"text": "Go to the terminal", "goal": {"reach": ["choir", "terminal"]}, "map": "choir", "place": "terminal"}
+      ],
+      "xp": 9900,
+      "cells": 845
+    },
+    {
+      "id": "a4_sign",
+      "name": "Signature",
+      "act": "four",
+      "level": 30,
+      "note": "It is quiet. Those with a slip can be sent for. The screen would like to know who stands for the others. It has one line on it, and the line is empty.",
+      "steps": [
+        {"text": "Sign", "goal": {"talk": "carrier"}, "map": "choir", "place": "terminal"},
+        {"text": "Have Mirela Voss witness it", "goal": {"talk": "mirela"}, "map": "tether", "place": "container_open"},
+        {"text": "Be at the night radio at 04:10", "goal": {"listen": ["halfway", "radio_shack"]}, "map": "halfway", "place": "radio_shack"},
+        {"text": "Sit down with Teo", "goal": {"talk": "teo"}, "map": "halfway", "place": "radio_shack"}
+      ],
+      "xp": 9900,
+      "cells": 845
+    },
+    {
+      "id": "e1_container",
+      "name": "A Hundred People",
+      "act": "four",
+      "level": 30,
+      "note": "One container is a hundred people, near enough. They need blankets, because they come out at four degrees, and meals, medicine, warm cells and somewhere to stand while they work out what year it is. Lio Marchetti has a table, a list and a pencil on a string.",
+      "steps": [
+        {"text": "See Lio Marchetti at the Intake", "goal": {"talk": "lio"}, "map": "tether", "place": "intake"},
+        {"text": "Supply ten things to the Intake", "goal": {"supply": 10}, "map": "tether", "place": "intake"},
+        {"text": "Tell Lio the list is moving", "goal": {"talk": "lio"}, "map": "tether", "place": "intake"},
+        {"text": "Meet Edda Halloran", "goal": {"talk": "halloran"}, "map": "tether", "place": "intake"},
+        {"text": "Tell Ines Calder", "goal": {"talk": "ines"}, "map": "halfway", "place": "generator"}
+      ],
+      "xp": 9900,
+      "cells": 845,
+      "gives": [["long_table", 1]]
+    }
+  ]
+}

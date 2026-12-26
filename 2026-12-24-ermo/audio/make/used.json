@@ -1,0 +1,1543 @@
+{
+ "ambience": {
+  "anvil-2": [
+   "amb/halfway_b"
+  ],
+  "bath": [
+   "amb/choir_b",
+   "amb/lowwater_a"
+  ],
+  "bed-servo": [
+   "amb/fulfilment_b"
+  ],
+  "big-pipe": [
+   "amb/lowwater_b"
+  ],
+  "campfire": [
+   "amb/cinder_a"
+  ],
+  "cave-many": [
+   "amb/lowwater_a"
+  ],
+  "chain-drag": [
+   "amb/tether_b"
+  ],
+  "cocktail": [
+   "amb/glasswood_b"
+  ],
+  "crane-shroud": [
+   "amb/tether_b"
+  ],
+  "creak-quiet": [
+   "amb/verge_b"
+  ],
+  "creak-slow": [
+   "amb/tether_b"
+  ],
+  "crickets-quiet": [
+   "amb/verge_a"
+  ],
+  "debris": [
+   "amb/cinder_b"
+  ],
+  "debris-fall": [
+   "amb/cinder_b"
+  ],
+  "door-ruin": [
+   "amb/cinder_b"
+  ],
+  "factory": [
+   "amb/fulfilment_a"
+  ],
+  "fire-massive": [
+   "amb/cinder_a"
+  ],
+  "flag-cloth": [
+   "amb/relay_b"
+  ],
+  "floor-creak": [
+   "amb/verge_b"
+  ],
+  "fluoro": [
+   "amb/fulfilment_a"
+  ],
+  "gate-hit": [
+   "amb/tether_b"
+  ],
+  "generator-diesel": [
+   "amb/halfway_b"
+  ],
+  "glass-bowed": [
+   "amb/glasswood_a"
+  ],
+  "grass-wind": [
+   "amb/verge_a"
+  ],
+  "harbour-calm": [
+   "amb/tether_a"
+  ],
+  "hatch": [
+   "amb/fulfilment_b"
+  ],
+  "heater": [
+   "amb/tether_b"
+  ],
+  "lake-fractures": [
+   "amb/glasswood_b"
+  ],
+  "lap-erie": [
+   "amb/tether_a"
+  ],
+  "lap-hudson": [
+   "amb/lowwater_a"
+  ],
+  "lap-hull": [
+   "amb/lowwater_b",
+   "amb/tether_a"
+  ],
+  "men-murmur": [
+   "amb/halfway_b"
+  ],
+  "overhang": [
+   "amb/glasswood_a"
+  ],
+  "pipe-scrape": [
+   "amb/cinder_b"
+  ],
+  "pot": [
+   "amb/halfway_b"
+  ],
+  "radio-ssb": [
+   "amb/relay_b"
+  ],
+  "rail-scrape": [
+   "amb/cinder_b"
+  ],
+  "rain-light": [
+   "amb/halfway_a"
+  ],
+  "rain-porch": [
+   "amb/halfway_a"
+  ],
+  "rain-roof-2": [
+   "amb/halfway_a"
+  ],
+  "ramp-van": [
+   "amb/fulfilment_b"
+  ],
+  "reeds": [
+   "amb/glasswood_a",
+   "amb/verge_a"
+  ],
+  "rollers": [
+   "amb/fulfilment_b"
+  ],
+  "rubble-bag": [
+   "amb/cinder_b"
+  ],
+  "rumble-low": [
+   "amb/cinder_a"
+  ],
+  "saloon-sign": [
+   "amb/verge_b"
+  ],
+  "salt-pour": [
+   "amb/white_a"
+  ],
+  "scrape-dark": [
+   "amb/cinder_b"
+  ],
+  "server-binaural": [
+   "amb/choir_b"
+  ],
+  "server-fans": [
+   "amb/choir_a"
+  ],
+  "server-room": [
+   "amb/choir_a"
+  ],
+  "servo-sg90": [
+   "amb/white_b"
+  ],
+  "shed-13": [
+   "amb/fulfilment_b"
+  ],
+  "sprinkler-pulse": [
+   "amb/verge_b"
+  ],
+  "squeak-wheels": [
+   "amb/fulfilment_b"
+  ],
+  "thud-pipe": [
+   "amb/halfway_b"
+  ],
+  "truck-night": [
+   "amb/halfway_a"
+  ],
+  "underwater-hum": [
+   "amb/lowwater_b"
+  ],
+  "vent-airy": [
+   "amb/fulfilment_a"
+  ],
+  "walla": [
+   "amb/halfway_b"
+  ],
+  "wind-door": [
+   "amb/lowwater_b"
+  ],
+  "wind-gusty": [
+   "amb/verge_a"
+  ],
+  "wind-howl": [
+   "amb/relay_a",
+   "amb/tether_a"
+  ],
+  "wind-inside": [
+   "amb/cinder_b"
+  ],
+  "wind-lines": [
+   "amb/relay_b",
+   "amb/verge_b"
+  ],
+  "wind-plain": [
+   "amb/lowwater_a",
+   "amb/white_a"
+  ],
+  "wind-storm": [
+   "amb/cinder_a",
+   "amb/relay_a"
+  ],
+  "wind-whistle": [
+   "amb/glasswood_b",
+   "amb/white_a"
+  ],
+  "wind-winter": [
+   "amb/relay_a"
+  ],
+  "wine-glass": [
+   "amb/glasswood_b"
+  ],
+  "wire-contact": [
+   "amb/relay_b",
+   "amb/white_b"
+  ],
+  "wood-clatter": [
+   "amb/halfway_b"
+  ]
+ },
+ "effects": {
+  "VCSL:Chordophones/Zithers/Upright Piano, Knight/Sustains": [
+   "player/level",
+   "player/trade",
+   "ui/quest",
+   "ui/quest_done"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Anvil": [
+   "craft/anvil"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Hand Chimes": [
+   "carrier/chime",
+   "ui/skill"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Tubular Bells 1": [
+   "mirror/bell"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Vibraphone/Bowed": [
+   "player/level"
+  ],
+  "VSCO-2-CE:Strings/Cello Section/susvib": [
+   "player/rise",
+   "ui/quest_done"
+  ],
+  "VSCO-2-CE:Strings/Solo Contrabass/SusNV": [
+   "player/down"
+  ],
+  "aerosol": [
+   "gas/spray"
+  ],
+  "air-compressor": [
+   "craft/cold_bench",
+   "gun/prime"
+  ],
+  "air-line": [
+   "gun/nail",
+   "machine/burst"
+  ],
+  "air-rifle": [
+   "injector/shot"
+  ],
+  "apples": [
+   "dog/hurt",
+   "hit/flesh"
+  ],
+  "arc-20kv": [
+   "shock/hit"
+  ],
+  "arc-weld": [
+   "cable/die",
+   "cable/lash",
+   "hand/charge",
+   "machine/burst",
+   "machine/die",
+   "machine/hum",
+   "machine/hurt",
+   "shock/arc"
+  ],
+  "bacon": [
+   "craft/stove"
+  ],
+  "bamboo-1": [
+   "swing/heavy",
+   "swing/knife",
+   "swing/light"
+  ],
+  "bamboo-2": [
+   "swing/knife",
+   "swing/light"
+  ],
+  "bamboo-long": [
+   "cable/lash",
+   "chain/whirl",
+   "swing/heavy",
+   "swing/light",
+   "swing/sledge"
+  ],
+  "bed-servo": [
+   "machine/arm",
+   "machine/servo"
+  ],
+  "big-pipe": [
+   "machine/stomp",
+   "world/clang"
+  ],
+  "body-heavy": [
+   "body/fall",
+   "cloth/roll"
+  ],
+  "bolt-22": [
+   "gun/prime",
+   "ui/equip_metal"
+  ],
+  "boots-stone": [
+   "step/asphalt",
+   "step/glass"
+  ],
+  "bottle-again": [
+   "gas/bottle"
+  ],
+  "bottle-break": [
+   "hit/glass"
+  ],
+  "bottle-smash": [
+   "deer/die",
+   "gas/bottle"
+  ],
+  "branch-crack": [
+   "gather/pry"
+  ],
+  "branch-cut": [
+   "gather/cut"
+  ],
+  "breath-h5": [
+   "dog/die",
+   "player/rise"
+  ],
+  "breath-machine": [
+   "diver/breath"
+  ],
+  "breath-man": [
+   "human/breath"
+  ],
+  "breath-mask": [
+   "glass/breath"
+  ],
+  "brick-25": [
+   "hit/stone",
+   "shield/slam",
+   "step/heavy"
+  ],
+  "brick-bricks": [
+   "hit/stone"
+  ],
+  "bubbles-glass": [
+   "craft/still",
+   "diver/breath",
+   "pick/liquid",
+   "world/bubbles"
+  ],
+  "buzzer-factory": [
+   "machine/klaxon"
+  ],
+  "cabbage": [
+   "hit/crit",
+   "hit/flesh"
+  ],
+  "car-door": [
+   "shield/block"
+  ],
+  "cave-many": [
+   "world/drip"
+  ],
+  "cemetery-gate": [
+   "world/gate"
+  ],
+  "chain-armed": [
+   "chain/whirl"
+  ],
+  "chain-drag": [
+   "cable/die",
+   "cable/drag",
+   "diver/hook"
+  ],
+  "claw-relay": [
+   "world/relay_trip"
+  ],
+  "clothing": [
+   "blade/draw",
+   "cloth/roll",
+   "pick/cloth",
+   "shield/raise",
+   "swing/sledge",
+   "ui/equip_cloth",
+   "ui/equip_metal",
+   "world/portal"
+  ],
+  "cocktail": [
+   "craft/still",
+   "deer/bark",
+   "deer/snort",
+   "gather/glass",
+   "glass/chime",
+   "glass/crack",
+   "pick/glass",
+   "pick/liquid"
+  ],
+  "cold-compressor": [
+   "craft/cold_bench"
+  ],
+  "cone-bite": [
+   "lamprey/bite"
+  ],
+  "container-door": [
+   "world/door"
+  ],
+  "container-door-2": [
+   "world/container"
+  ],
+  "cow-limousin": [
+   "cattle/die",
+   "world/far_cattle"
+  ],
+  "cows": [
+   "cattle/low"
+  ],
+  "crack-crunch": [
+   "glass/crack"
+  ],
+  "creak-quiet": [
+   "world/creak"
+  ],
+  "crow-one": [
+   "crow/call"
+  ],
+  "crow-single": [
+   "crow/call"
+  ],
+  "crow-two": [
+   "crow/call"
+  ],
+  "crowd-whispers": [
+   "unlit/whisper"
+  ],
+  "crystal-bell": [
+   "glass/chime",
+   "pick/glass"
+  ],
+  "debris": [
+   "blast/small",
+   "hit/stone",
+   "machine/scrape",
+   "world/settle"
+  ],
+  "debris-fall": [
+   "blast/large",
+   "world/settle"
+  ],
+  "diesel-start": [
+   "van/engine"
+  ],
+  "dog-cry": [
+   "dog/die"
+  ],
+  "dog-garden": [
+   "world/far_dog"
+  ],
+  "dog-morning": [
+   "world/far_dog"
+  ],
+  "dogs": [
+   "dog/bark"
+  ],
+  "door-ruin": [
+   "world/container"
+  ],
+  "door-slam-dead": [
+   "craft/furnace",
+   "shield/slam"
+  ],
+  "drain-sink": [
+   "water/draw"
+  ],
+  "drawer-1": [
+   "ui/drawer_open"
+  ],
+  "drawer-2": [
+   "ui/drawer_close"
+  ],
+  "drawer-long": [
+   "ui/drawer_close",
+   "ui/drawer_open"
+  ],
+  "dying-1": [
+   "human/die"
+  ],
+  "dying-2": [
+   "human/die"
+  ],
+  "explosion-far": [
+   "blast/large"
+  ],
+  "fabric-grab": [
+   "cloth/tape",
+   "drop/thing",
+   "mend/gear",
+   "pick/cloth"
+  ],
+  "fabric-soft": [
+   "cloth/move"
+  ],
+  "fight-grunts": [
+   "human/effort",
+   "human/shout"
+  ],
+  "fire-massive": [
+   "craft/furnace",
+   "flame/ignite"
+  ],
+  "firework-far": [
+   "blast/large",
+   "blast/small"
+  ],
+  "flame-asphalt": [
+   "flame/burst"
+  ],
+  "flame-bursts": [
+   "flame/burst"
+  ],
+  "flashlight": [
+   "drop/thing",
+   "pick/metal",
+   "use/cell"
+  ],
+  "floor-creak": [
+   "world/creak"
+  ],
+  "foghorn-pvc": [
+   "world/far_horn"
+  ],
+  "foghorn-ship": [
+   "world/far_horn"
+  ],
+  "gas-torch": [
+   "flame/ignite"
+  ],
+  "gate-hit": [
+   "hand/step",
+   "world/clang"
+  ],
+  "gate-screech": [
+   "gather/pry",
+   "mirror/turn"
+  ],
+  "glass-bowed": [
+   "glass/breath",
+   "glass/stress",
+   "mirror/focus"
+  ],
+  "glass-break-2": [
+   "glass/shatter",
+   "hit/glass"
+  ],
+  "glass-tiny": [
+   "step/glass"
+  ],
+  "glug": [
+   "water/draw"
+  ],
+  "gravel-single": [
+   "step/dirt",
+   "step/gravel"
+  ],
+  "groans": [
+   "human/hurt",
+   "player/hurt"
+  ],
+  "growl-low": [
+   "dog/growl",
+   "dog/snarl"
+  ],
+  "heart-clean": [
+   "player/heartbeat",
+   "player/rise"
+  ],
+  "hoist": [
+   "lamprey/spin",
+   "machine/hoist"
+  ],
+  "hooves-mud": [
+   "step/hoof"
+  ],
+  "horn-1929": [
+   "van/horn"
+  ],
+  "horn-air": [
+   "van/horn"
+  ],
+  "horse-paw": [
+   "cattle/paw"
+  ],
+  "horse-snort": [
+   "cattle/snort",
+   "deer/snort"
+  ],
+  "ice-hand": [
+   "glass/stress"
+  ],
+  "ice-sheet": [
+   "gather/glass",
+   "glass/crack"
+  ],
+  "iron-hits": [
+   "cable/lash",
+   "craft/stove",
+   "diver/hook",
+   "gather/pry",
+   "hit/metal",
+   "machine/hurt",
+   "machine/leg",
+   "shield/block",
+   "trap/spring",
+   "world/cable"
+  ],
+  "key-flat": [
+   "terminal/hack",
+   "ui/type"
+  ],
+  "key-press": [
+   "terminal/hack",
+   "ui/type"
+  ],
+  "key-retro": [
+   "ui/type"
+  ],
+  "key-tap": [
+   "ui/hover",
+   "ui/type"
+  ],
+  "klaxon-motor": [
+   "machine/klaxon"
+  ],
+  "knife-fork": [
+   "blade/draw"
+  ],
+  "label": [
+   "craft/done",
+   "ui/print"
+  ],
+  "lake-fractures": [
+   "world/ice"
+  ],
+  "large-door": [
+   "world/gate"
+  ],
+  "light-switch": [
+   "ui/switch"
+  ],
+  "mains": [
+   "cable/die"
+  ],
+  "map-unfold": [
+   "paper/unfold"
+  ],
+  "mason-jar": [
+   "glass/shatter",
+   "hit/glass"
+  ],
+  "mech-walk": [
+   "machine/stomp"
+  ],
+  "metal-bar": [
+   "hit/metal"
+  ],
+  "metal-door": [
+   "world/door"
+  ],
+  "metal-steps": [
+   "step/metal"
+  ],
+  "mice": [
+   "rat/squeak"
+  ],
+  "nailer": [
+   "gun/nail",
+   "machine/burst"
+  ],
+  "nails": [
+   "craft/workbench"
+  ],
+  "old:body-1": [
+   "body/fall",
+   "deer/die",
+   "dog/die",
+   "human/die"
+  ],
+  "old:body-2": [
+   "body/fall",
+   "cattle/die",
+   "human/die",
+   "player/down"
+  ],
+  "old:bone-1": [
+   "hit/crit"
+  ],
+  "old:bone-3": [
+   "hit/crit"
+  ],
+  "old:click-1": [
+   "ui/click"
+  ],
+  "old:click-2": [
+   "ui/click"
+  ],
+  "old:click-3": [
+   "ui/click"
+  ],
+  "old:coin-1": [
+   "cell/many",
+   "cell/one"
+  ],
+  "old:coin-2": [
+   "cell/many",
+   "cell/one"
+  ],
+  "old:creak-1": [
+   "world/creak"
+  ],
+  "old:growl-1": [
+   "dog/growl"
+  ],
+  "old:growl-2": [
+   "dog/growl",
+   "dog/snarl"
+  ],
+  "old:log-1": [
+   "pick/wood"
+  ],
+  "old:mule-1": [
+   "cattle/snort"
+  ],
+  "old:step-1": [
+   "step/dirt"
+  ],
+  "old:step-2": [
+   "step/dirt"
+  ],
+  "old:step-3": [
+   "step/dirt"
+  ],
+  "old:step-5": [
+   "step/dirt"
+  ],
+  "page-1": [
+   "ui/page"
+  ],
+  "pages": [
+   "ui/page",
+   "ui/step"
+  ],
+  "panel-pin": [
+   "craft/workbench",
+   "mend/gear"
+  ],
+  "paper-2": [
+   "pick/paper"
+  ],
+  "paper-3": [
+   "pick/paper"
+  ],
+  "paper-open": [
+   "paper/unfold"
+  ],
+  "paws": [
+   "step/paw"
+  ],
+  "phone-usa": [
+   "phone/ring"
+  ],
+  "phone-w48": [
+   "phone/ring"
+  ],
+  "pipe-concrete": [
+   "machine/scrape",
+   "metal/drag"
+  ],
+  "pipe-drop": [
+   "lamprey/die",
+   "machine/die"
+  ],
+  "pipe-scrape": [
+   "lamprey/crawl",
+   "machine/claw"
+  ],
+  "pistol-b": [
+   "gun/pistol"
+  ],
+  "punch-major": [
+   "hit/crit",
+   "hit/flesh",
+   "player/hurt"
+  ],
+  "puppy": [
+   "dog/hurt"
+  ],
+  "radio-short": [
+   "ui/message"
+  ],
+  "radio-switch": [
+   "ui/quest",
+   "ui/relay",
+   "world/relay_trip"
+  ],
+  "rail-scrape": [
+   "machine/hoist"
+  ],
+  "ramp-press": [
+   "machine/windup"
+  ],
+  "ramp-van": [
+   "machine/windup",
+   "mirror/turn"
+  ],
+  "range-9mm": [
+   "gun/pistol"
+  ],
+  "rat-one": [
+   "rat/squeak"
+  ],
+  "ratchet": [
+   "craft/screws",
+   "craft/workbench",
+   "mend/gear",
+   "player/trade"
+  ],
+  "raven-solo": [
+   "crow/call"
+  ],
+  "receipt-2": [
+   "craft/done",
+   "ui/limit",
+   "ui/print"
+  ],
+  "reeds": [
+   "cable/drag"
+  ],
+  "relay-3": [
+   "machine/charge",
+   "underwriter/aim",
+   "underwriter/click"
+  ],
+  "relay-loud": [
+   "craft/cold_bench",
+   "hand/charge",
+   "hand/down",
+   "machine/hoist",
+   "machine/windup",
+   "player/level",
+   "terminal/jam",
+   "ui/deny",
+   "ui/limit",
+   "ui/relay",
+   "use/cell",
+   "world/eleven_off",
+   "world/eleven_on",
+   "world/relay_trip"
+  ],
+  "relay-rotary": [
+   "hand/wake",
+   "machine/alert",
+   "machine/arm",
+   "machine/servo",
+   "player/level",
+   "terminal/hack",
+   "ui/relay",
+   "ui/skill",
+   "use/cell",
+   "world/relay_trip"
+  ],
+  "rev-jump": [
+   "van/rev"
+  ],
+  "ricochet-four": [
+   "gun/ricochet"
+  ],
+  "rifle-a": [
+   "gun/rifle"
+  ],
+  "rifle-bolt": [
+   "gun/reload"
+  ],
+  "rifle-bolt-fast": [
+   "gun/reload"
+  ],
+  "rifle-bolt-slow": [
+   "trap/set",
+   "ui/equip_metal"
+  ],
+  "rind": [
+   "use/eat"
+  ],
+  "robot-motor": [
+   "machine/claw"
+  ],
+  "rock-cage": [
+   "hit/stone",
+   "shield/slam"
+  ],
+  "rollers": [
+   "machine/tote"
+  ],
+  "rubble-bag": [
+   "world/settle"
+  ],
+  "saloon-sign": [
+   "world/creak"
+  ],
+  "servo-sg90": [
+   "carrier/scan",
+   "hand/down",
+   "hand/hurt",
+   "hand/step",
+   "hand/wake",
+   "lamprey/die",
+   "lamprey/spin",
+   "machine/alert",
+   "machine/arm",
+   "machine/die",
+   "machine/hurt",
+   "machine/leg",
+   "machine/servo",
+   "machine/tote",
+   "ui/skill"
+  ],
+  "sewing": [
+   "craft/loom"
+  ],
+  "sewing-2": [
+   "craft/loom"
+  ],
+  "shed-12": [
+   "hand/step",
+   "machine/die"
+  ],
+  "shed-13": [
+   "hand/step",
+   "machine/die",
+   "shield/raise"
+  ],
+  "shed-kick": [
+   "hand/down",
+   "hand/hurt",
+   "machine/claw",
+   "machine/stomp",
+   "shield/slam",
+   "step/heavy",
+   "world/clang",
+   "world/gate"
+  ],
+  "shot-50": [
+   "blast/large",
+   "blast/small",
+   "gun/rifle"
+  ],
+  "shot-far": [
+   "gun/rifle"
+  ],
+  "shovel-bucket": [
+   "gather/dig"
+  ],
+  "shovel-gravel": [
+   "gather/dig"
+  ],
+  "skitter": [
+   "rat/scurry"
+  ],
+  "snow-clean": [
+   "step/snow"
+  ],
+  "socket": [
+   "carrier/scan",
+   "craft/bench_fine",
+   "gun/prime",
+   "hand/charge",
+   "trap/set",
+   "underwriter/strobe"
+  ],
+  "soda": [
+   "craft/still",
+   "gas/bottle",
+   "injector/shot"
+  ],
+  "splash-walk": [
+   "gather/water",
+   "step/water",
+   "water/burst"
+  ],
+  "sponge": [
+   "lamprey/bite",
+   "lamprey/crawl",
+   "lamprey/die",
+   "lamprey/notice",
+   "lamprey/spin"
+  ],
+  "sprinkler-click": [
+   "world/sprinkler"
+  ],
+  "sprinkler-pulse": [
+   "world/sprinkler"
+  ],
+  "stag-2": [
+   "deer/bark",
+   "deer/die",
+   "world/far_deer"
+  ],
+  "stamp": [
+   "craft/done",
+   "player/trade",
+   "ui/quest_done",
+   "ui/stamp"
+  ],
+  "stamp-lock": [
+   "underwriter/click"
+  ],
+  "static-1010": [
+   "terminal/jam"
+  ],
+  "steam-hiss": [
+   "craft/cold_bench",
+   "gun/prime",
+   "injector/heal",
+   "injector/shot",
+   "lamprey/die",
+   "machine/die"
+  ],
+  "steam-safety": [
+   "steam/build"
+  ],
+  "steam-vent": [
+   "world/container"
+  ],
+  "stick-swing": [
+   "swing/heavy"
+  ],
+  "sticks": [
+   "crow/peck",
+   "pick/wood"
+  ],
+  "stun-gun": [
+   "shock/arc",
+   "shock/hit",
+   "underwriter/strobe"
+  ],
+  "switch-3": [
+   "player/level",
+   "ui/skill"
+  ],
+  "swoosh-low": [
+   "swing/heavy",
+   "swing/sledge",
+   "world/portal"
+  ],
+  "sword-swing": [
+   "blade/draw",
+   "swing/knife"
+  ],
+  "syringe-pop": [
+   "injector/heal",
+   "injector/shot"
+  ],
+  "syringe-pop-2": [
+   "injector/shot"
+  ],
+  "thunder-far": [
+   "world/thunder"
+  ],
+  "thunder-roll": [
+   "world/thunder"
+  ],
+  "toggle": [
+   "carrier/chime",
+   "craft/bench_fine",
+   "hand/call",
+   "hand/step",
+   "hand/wake",
+   "ui/message",
+   "ui/step",
+   "ui/switch"
+  ],
+  "torch-switch": [
+   "ui/hover"
+  ],
+  "toy-switch": [
+   "underwriter/click"
+  ],
+  "trap-shut": [
+   "lamprey/bite",
+   "trap/spring"
+  ],
+  "tree-creak-2": [
+   "glass/groan"
+  ],
+  "tree-creak-4": [
+   "glass/groan"
+  ],
+  "truck-noisy": [
+   "world/far_truck"
+  ],
+  "valve-thing": [
+   "valve/turn"
+  ],
+  "van-door-slide": [
+   "van/door"
+  ],
+  "van-door-small": [
+   "shield/block",
+   "shield/raise",
+   "van/door"
+  ],
+  "van-inside": [
+   "van/engine"
+  ],
+  "van-pass": [
+   "world/far_truck"
+  ],
+  "walk-grass": [
+   "gather/cut",
+   "metal/drag",
+   "step/grass"
+  ],
+  "walla": [
+   "world/voices"
+  ],
+  "water-drink": [
+   "lamprey/notice",
+   "use/drink"
+  ],
+  "wheel-rusty": [
+   "valve/turn"
+  ],
+  "whine-short": [
+   "dog/hurt"
+  ],
+  "wind-gusty": [
+   "world/portal"
+  ],
+  "wine-glass": [
+   "deer/die",
+   "glass/chime",
+   "glass/groan",
+   "glass/shatter",
+   "injector/heal"
+  ],
+  "wings-large": [
+   "crow/wings"
+  ],
+  "wings-pigeon": [
+   "crow/wings"
+  ],
+  "wood-clatter": [
+   "drop/thing",
+   "hand/down",
+   "hand/hurt",
+   "machine/burst"
+  ],
+  "work-boots": [
+   "hand/step",
+   "step/wood"
+  ],
+  "wrench": [
+   "pick/metal"
+  ],
+  "zipper": [
+   "cloth/tape",
+   "ui/equip_cloth"
+  ]
+ },
+ "loops": {
+  "VCSL:Chordophones/Zithers/Upright Piano, Knight/Sustains": [
+   "loop/radio_song"
+  ],
+  "arc-20kv": [
+   "loop/arc"
+  ],
+  "arc-weld": [
+   "loop/arc",
+   "loop/spark"
+  ],
+  "bacon": [
+   "loop/stove"
+  ],
+  "bath": [
+   "loop/pump",
+   "loop/still",
+   "loop/water"
+  ],
+  "biplane-sputter": [
+   "loop/generator_failing"
+  ],
+  "bonfire-pine": [
+   "loop/heap"
+  ],
+  "bubbles-deep": [
+   "loop/still"
+  ],
+  "campfire": [
+   "loop/fire",
+   "loop/furnace"
+  ],
+  "cold-compressor": [
+   "loop/cooler"
+  ],
+  "drone-fpv": [
+   "loop/rotor"
+  ],
+  "drone-indoor": [
+   "loop/rotor"
+  ],
+  "factory": [
+   "loop/machine"
+  ],
+  "fire-massive": [
+   "loop/fire",
+   "loop/flame",
+   "loop/furnace",
+   "loop/heap"
+  ],
+  "flag-cloth": [
+   "loop/flag"
+  ],
+  "flame-bursts": [
+   "loop/flame"
+  ],
+  "flame-loop": [
+   "loop/beam",
+   "loop/flame",
+   "loop/still",
+   "loop/stove"
+  ],
+  "fluoro": [
+   "loop/strip_light"
+  ],
+  "fluoro-fixture": [
+   "loop/tube"
+  ],
+  "fluoro-on": [
+   "loop/tube"
+  ],
+  "fridge-in": [
+   "loop/locker"
+  ],
+  "fridge-old": [
+   "loop/cooler"
+  ],
+  "furnace-home": [
+   "loop/furnace"
+  ],
+  "gas-leak": [
+   "loop/gas",
+   "loop/still"
+  ],
+  "generator-cabin": [
+   "loop/generator",
+   "loop/generator_failing",
+   "loop/generator_small"
+  ],
+  "generator-diesel": [
+   "loop/generator",
+   "loop/generator_failing",
+   "loop/tracks",
+   "loop/van"
+  ],
+  "grass-wind": [
+   "loop/glass"
+  ],
+  "heater": [
+   "loop/container"
+  ],
+  "hv-buzz": [
+   "loop/beam"
+  ],
+  "lap-hudson": [
+   "loop/water"
+  ],
+  "light-buzz": [
+   "loop/buzz",
+   "loop/tube"
+  ],
+  "men-dice": [
+   "loop/crowd"
+  ],
+  "men-murmur": [
+   "loop/crowd"
+  ],
+  "motor-pump": [
+   "loop/generator_small"
+  ],
+  "pump-basement": [
+   "loop/pump"
+  ],
+  "radio-ssb": [
+   "loop/line",
+   "loop/radio",
+   "loop/radio_count",
+   "loop/radio_song"
+  ],
+  "radio-tuning": [
+   "loop/radio_count",
+   "loop/radio_song"
+  ],
+  "rain-light": [
+   "loop/sprinkler"
+  ],
+  "rollers": [
+   "loop/conveyor"
+  ],
+  "server-fans": [
+   "loop/choir",
+   "loop/server"
+  ],
+  "spark-weld": [
+   "loop/spark"
+  ],
+  "sprinkler-click": [
+   "loop/sprinkler"
+  ],
+  "sprinkler-pulse": [
+   "loop/sprinkler"
+  ],
+  "squeak-wheels": [
+   "loop/conveyor",
+   "loop/machine"
+  ],
+  "static-2": [
+   "loop/radio"
+  ],
+  "steam-vent": [
+   "loop/gas",
+   "loop/heap"
+  ],
+  "tank": [
+   "loop/tracks"
+  ],
+  "tracked": [
+   "loop/tracks"
+  ],
+  "van-inside": [
+   "loop/van"
+  ],
+  "vent-airy": [
+   "loop/fan",
+   "loop/vent"
+  ],
+  "vent-rich": [
+   "loop/vent"
+  ],
+  "walla": [
+   "loop/crowd"
+  ],
+  "wind-gusty": [
+   "loop/flag"
+  ],
+  "wind-inside": [
+   "loop/container"
+  ],
+  "wine-glass": [
+   "loop/glass"
+  ],
+  "wire-contact": [
+   "loop/mirror"
+  ]
+ },
+ "music": {
+  "VCSL:Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal": [
+   "music/choir_calm",
+   "music/choir_danger",
+   "music/tether_calm",
+   "music/tether_danger"
+  ],
+  "VCSL:Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet": [
+   "music/choir_calm",
+   "music/choir_danger",
+   "music/fulfilment_calm",
+   "music/fulfilment_danger",
+   "music/tether_calm",
+   "music/tether_danger"
+  ],
+  "VCSL:Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal": [
+   "music/choir_calm",
+   "music/choir_danger",
+   "music/fulfilment_calm",
+   "music/fulfilment_danger",
+   "music/tether_calm",
+   "music/tether_danger"
+  ],
+  "VCSL:Chordophones/Zithers/Upright Piano, Knight/Sustains": [
+   "music/fulfilment_calm",
+   "music/fulfilment_danger",
+   "music/glasswood_calm",
+   "music/glasswood_danger",
+   "music/halfway_calm",
+   "music/halfway_danger",
+   "music/lowwater_calm",
+   "music/lowwater_danger",
+   "music/title",
+   "music/verge_calm",
+   "music/white_calm",
+   "music/white_danger"
+  ],
+  "VCSL:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow": [
+   "music/glasswood_calm",
+   "music/glasswood_danger"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Brake Drum": [
+   "music/cinder_calm",
+   "music/cinder_danger",
+   "music/fulfilment_calm",
+   "music/fulfilment_danger",
+   "music/tether_calm",
+   "music/tether_danger"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Gong 1": [
+   "music/cinder_calm",
+   "music/cinder_danger",
+   "music/glasswood_calm",
+   "music/glasswood_danger",
+   "music/lowwater_calm",
+   "music/lowwater_danger"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Hand Chimes": [
+   "music/white_calm",
+   "music/white_danger"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Suspended Cymbal 1": [
+   "music/glasswood_calm",
+   "music/glasswood_danger"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Tubular Bells 1": [
+   "music/tether_calm",
+   "music/tether_danger"
+  ],
+  "VCSL:Idiophones/Struck Idiophones/Vibraphone/Bowed": [
+   "music/glasswood_calm",
+   "music/glasswood_danger",
+   "music/lowwater_calm",
+   "music/lowwater_danger",
+   "music/relay_calm",
+   "music/relay_danger",
+   "music/title"
+  ],
+  "VCSL:Membranophones/Struck Membranophones/Bass Drum 2": [
+   "music/choir_calm",
+   "music/choir_danger",
+   "music/cinder_calm",
+   "music/cinder_danger",
+   "music/fulfilment_calm",
+   "music/fulfilment_danger",
+   "music/glasswood_calm",
+   "music/glasswood_danger",
+   "music/halfway_calm",
+   "music/halfway_danger",
+   "music/tether_calm",
+   "music/tether_danger"
+  ],
+  "VCSL:Membranophones/Struck Membranophones/Frame Drum": [
+   "music/fulfilment_calm",
+   "music/fulfilment_danger",
+   "music/glasswood_calm",
+   "music/glasswood_danger",
+   "music/halfway_calm",
+   "music/halfway_danger",
+   "music/verge_calm"
+  ],
+  "VSCO-2-CE:Brass/F Horn/sus": [
+   "music/tether_calm",
+   "music/tether_danger"
+  ],
+  "VSCO-2-CE:Brass/Tenor Trombone/sus": [
+   "music/choir_calm",
+   "music/choir_danger",
+   "music/cinder_calm",
+   "music/cinder_danger"
+  ],
+  "VSCO-2-CE:Brass/Tuba/sus": [
+   "music/cinder_calm",
+   "music/cinder_danger",
+   "music/tether_calm",
+   "music/tether_danger"
+  ],
+  "VSCO-2-CE:Strings/Cello Section/susvib": [
+   "music/choir_calm",
+   "music/choir_danger",
+   "music/relay_calm",
+   "music/relay_danger",
+   "music/title"
+  ],
+  "VSCO-2-CE:Strings/Cello Section/trem": [
+   "music/halfway_calm",
+   "music/halfway_danger",
+   "music/verge_calm"
+  ],
+  "VSCO-2-CE:Strings/Solo Contrabass/SusNV": [
+   "music/halfway_calm",
+   "music/halfway_danger",
+   "music/verge_calm"
+  ],
+  "VSCO-2-CE:Strings/Solo Contrabass/SusVib": [
+   "music/lowwater_calm",
+   "music/lowwater_danger",
+   "music/relay_calm",
+   "music/relay_danger",
+   "music/title"
+  ],
+  "VSCO-2-CE:Strings/Viola Section/susvib": [
+   "music/halfway_calm",
+   "music/halfway_danger",
+   "music/verge_calm",
+   "music/white_calm",
+   "music/white_danger"
+  ],
+  "VSCO-2-CE:Strings/Violin Section/susVib": [
+   "music/fulfilment_calm",
+   "music/fulfilment_danger",
+   "music/verge_calm",
+   "music/white_calm",
+   "music/white_danger"
+  ],
+  "VSCO-2-CE:Woodwinds/Clarinet/susLong": [
+   "music/halfway_calm",
+   "music/halfway_danger",
+   "music/lowwater_calm",
+   "music/lowwater_danger"
+  ]
+ }
+}

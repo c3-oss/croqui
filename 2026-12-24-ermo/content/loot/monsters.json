@@ -1,0 +1,206 @@
+{
+  "loot": [
+    {"id": "nothing"},
+    {"id": "stray", "cells": [0, 0],
+      "rolls": [
+        {"chance": 0.45, "item": "stray_hide"},
+        {"chance": 0.4, "item": "stringy_meat"},
+        {"chance": 0.045, "gear": [1, 6]}
+      ]},
+    {"id": "courier", "cells": [0, 2],
+      "rolls": [
+        {"chance": 0.25, "item": "rotor"},
+        {"chance": 0.3, "item": "spent_cell"},
+        {"chance": 0.3, "item": "copper_wire", "count": [1, 2]},
+        {"chance": 0.1, "item": "foam"},
+        {"chance": 0.045, "gear": [1, 7]}
+      ]},
+    {"id": "collector", "cells": [1, 4],
+      "rolls": [
+        {"chance": 0.4, "item": "rag", "count": [1, 2]},
+        {"chance": 0.3, "item": "scrap_iron", "count": [1, 2]},
+        {"chance": 0.2, "item": "dented_tin"},
+        {"chance": 0.1, "item": "bandage"},
+        {"chance": 0.05, "gear": [2, 10]}
+      ]},
+    {"id": "lienman", "cells": [1, 4],
+      "rolls": [
+        {"chance": 0.4, "item": "scrap_iron", "count": [1, 2]},
+        {"chance": 0.3, "item": "rag"},
+        {"chance": 0.2, "item": "spent_cell"},
+        {"chance": 0.08, "item": "warm_cell"},
+        {"chance": 0.05, "gear": [3, 11]}
+      ]},
+    {"id": "van", "cells": [44, 131],
+      "rolls": [
+        {"chance": 1, "item": "van_spring"},
+        {"chance": 0.35, "item": "route_soles"},
+        {"chance": 1, "item": "rotor", "count": [2, 3]},
+        {"chance": 1, "item": "rubber_waste", "count": [2, 4]},
+        {"chance": 0.5, "item": "patch_kit"},
+        {"chance": 1, "gear": [6, 8], "count": [2, 3]}
+      ]},
+    {"id": "cinderhound", "cells": [0, 0],
+      "rolls": [
+        {"chance": 0.4, "item": "stringy_meat", "count": [1, 2]},
+        {"chance": 0.4, "item": "char", "count": [1, 2]},
+        {"chance": 0.2, "item": "stray_hide"},
+        {"chance": 0.045, "gear": [5, 12]}
+      ]},
+    {"id": "compactor", "cells": [1, 4],
+      "rolls": [
+        {"chance": 0.2, "item": "hydraulic_ram"},
+        {"chance": 0.8, "item": "scrap_iron", "count": [1, 3]},
+        {"chance": 0.2, "item": "bearing"},
+        {"chance": 0.2, "item": "rubber_waste"},
+        {"chance": 0.045, "gear": [7, 13]}
+      ]},
+    {"id": "raker", "cells": [3, 10],
+      "rolls": [
+        {"chance": 0.25, "item": "servo"},
+        {"chance": 0.3, "item": "bearing"},
+        {"chance": 0.5, "item": "scrap_iron", "count": [1, 2]},
+        {"chance": 0.045, "gear": [8, 18]}
+      ]},
+    {"id": "foreman", "cells": [85, 255],
+      "rolls": [
+        {"chance": 1, "item": "sorter_tooth"},
+        {"chance": 0.35, "item": "press_gauntlets"},
+        {"chance": 1, "item": "hydraulic_ram", "count": [2, 3]},
+        {"chance": 1, "item": "slag", "count": [3, 6]},
+        {"chance": 1, "item": "servo", "count": [1, 2]},
+        {"chance": 0.6, "item": "tincture", "count": [1, 2]},
+        {"chance": 1, "gear": [12, 14], "count": [2, 3]}
+      ]},
+    {"id": "wader", "cells": [3, 9],
+      "rolls": [
+        {"chance": 0.35, "item": "brass_fittings"},
+        {"chance": 0.3, "item": "rubber_waste"},
+        {"chance": 0.15, "item": "sealed_canister"},
+        {"chance": 0.2, "item": "silt_fish"},
+        {"chance": 0.04, "gear": [9, 16]}
+      ]},
+    {"id": "lamprey", "cells": [4, 11],
+      "rolls": [
+        {"chance": 0.35, "item": "brass_fittings"},
+        {"chance": 0.35, "item": "copper_wire", "count": [1, 2]},
+        {"chance": 0.15, "item": "bearing"},
+        {"chance": 0.045, "gear": [10, 17]}
+      ]},
+    {"id": "attendant", "cells": [4, 12],
+      "rolls": [
+        {"chance": 0.3, "item": "headset"},
+        {"chance": 0.3, "item": "spent_cell", "count": [1, 2]},
+        {"chance": 0.2, "item": "rag"},
+        {"chance": 0.04, "gear": [12, 29]}
+      ]},
+    {"id": "pumpsix", "cells": [120, 360],
+      "rolls": [
+        {"chance": 1, "item": "pump_heart"},
+        {"chance": 0.35, "item": "pump_regulator"},
+        {"chance": 1, "item": "brass_fittings", "count": [4, 7]},
+        {"chance": 1, "item": "coolant", "count": [1, 3]},
+        {"chance": 0.6, "item": "cell_pack"},
+        {"chance": 1, "gear": [16, 18], "count": [2, 3]}
+      ]},
+    {"id": "tote", "cells": [1, 4],
+      "rolls": [
+        {"chance": 0.18, "item": "foam"},
+        {"chance": 0.12, "item": "spent_cell"},
+        {"chance": 0.013, "gear": [12, 20]}
+      ]},
+    {"id": "picker", "cells": [3, 9],
+      "rolls": [
+        {"chance": 0.3, "item": "servo"},
+        {"chance": 0.4, "item": "bearing"},
+        {"chance": 0.25, "item": "foam", "count": [1, 2]},
+        {"chance": 0.045, "gear": [13, 20]}
+      ]},
+    {"id": "shiftlead", "cells": [140, 420],
+      "rolls": [
+        {"chance": 1, "item": "shift_core"},
+        {"chance": 0.35, "item": "floor_visor"},
+        {"chance": 1, "item": "servo", "count": [2, 4]},
+        {"chance": 1, "item": "coolant", "count": [2, 4]},
+        {"chance": 0.6, "item": "clinic_dose"},
+        {"chance": 1, "gear": [18, 20], "count": [2, 3]}
+      ]},
+    {"id": "tracker", "cells": [4, 10],
+      "rolls": [
+        {"chance": 0.5, "item": "mirror_shard"},
+        {"chance": 0.15, "item": "servo"},
+        {"chance": 0.15, "item": "lithium_brine"},
+        {"chance": 0.035, "gear": [15, 22]}
+      ]},
+    {"id": "bleached", "cells": [0, 0],
+      "rolls": [
+        {"chance": 0.5, "item": "white_hide"},
+        {"chance": 0.4, "item": "salt", "count": [1, 2]},
+        {"chance": 0.4, "item": "stringy_meat", "count": [1, 3]},
+        {"chance": 0.045, "gear": [15, 22]}
+      ]},
+    {"id": "adjuster", "cells": [5, 14],
+      "rolls": [
+        {"chance": 0.18, "item": "strobe_unit"},
+        {"chance": 0.2, "item": "servo"},
+        {"chance": 0.12, "item": "optical_fibre"},
+        {"chance": 0.05, "item": "memory_core"},
+        {"chance": 0.035, "gear": [17, 30]}
+      ]},
+    {"id": "noon", "cells": [170, 510],
+      "rolls": [
+        {"chance": 1, "item": "noon_mirror"},
+        {"chance": 0.35, "item": "noon_door"},
+        {"chance": 1, "item": "mirror_shard", "count": [4, 7]},
+        {"chance": 1, "item": "lithium_brine", "count": [2, 4]},
+        {"chance": 0.6, "item": "dense_cell"},
+        {"chance": 1, "gear": [21, 23], "count": [2, 3]}
+      ]},
+    {"id": "glassdeer", "cells": [0, 0],
+      "rolls": [
+        {"chance": 0.45, "item": "antler"},
+        {"chance": 0.4, "item": "glass_splinter"},
+        {"chance": 0.045, "gear": [19, 26]}
+      ]},
+    {"id": "bloomed", "cells": [0, 0],
+      "rolls": [
+        {"chance": 0.4, "item": "glass_splinter"},
+        {"chance": 0.25, "item": "blackwood"},
+        {"chance": 0.045, "gear": [20, 27]}
+      ]},
+    {"id": "unlit", "cells": [8, 24],
+      "rolls": [
+        {"chance": 0.3, "item": "char", "count": [1, 2]},
+        {"chance": 0.3, "item": "rag", "count": [1, 2]},
+        {"chance": 0.08, "item": "cell_pack"},
+        {"chance": 0.02, "item": "keepsake_ampoule"},
+        {"chance": 0.045, "gear": [20, 30]}
+      ]},
+    {"id": "orchard", "cells": [210, 630],
+      "rolls": [
+        {"chance": 1, "item": "orchard_heartwood"},
+        {"chance": 0.35, "item": "orchard_coat"},
+        {"chance": 1, "item": "glass_splinter", "count": [4, 7]},
+        {"chance": 1, "item": "blackwood", "count": [3, 5]},
+        {"chance": 0.6, "item": "keepsake_ampoule"},
+        {"chance": 1, "gear": [25, 27], "count": [2, 3]}
+      ]},
+    {"id": "splice", "cells": [6, 18],
+      "rolls": [
+        {"chance": 0.3, "item": "live_cable"},
+        {"chance": 0.25, "item": "optical_fibre"},
+        {"chance": 0.3, "item": "copper_wire", "count": [2, 4]},
+        {"chance": 0.035, "gear": [24, 30]}
+      ]},
+    {"id": "lossadjuster", "cells": [250, 750],
+      "rolls": [
+        {"chance": 1, "item": "adjuster_seal"},
+        {"chance": 0.25, "item": "settled_claim"},
+        {"chance": 0.25, "item": "final_notice"},
+        {"chance": 1, "item": "strobe_unit", "count": [2, 3]},
+        {"chance": 1, "item": "memory_core", "count": [2, 4]},
+        {"chance": 1, "item": "keepsake_ampoule", "count": [1, 2]},
+        {"chance": 1, "gear": [29, 30], "count": [2, 3]}
+      ]}
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "quests": [
+    {
+      "id": "a3_loss",
+      "name": "Total Loss",
+      "act": "three",
+      "level": 19,
+      "note": "There is a letter bolted to the door of E-0001. Nobody has claimed the forty thousand in five years, and there is not enough energy to keep everything that is being kept. Underwriter has written them off, and has sent staff to switch them off. They walk in across the White.",
+      "steps": [
+        {"text": "Have Mirela Voss read you the letter", "goal": {"talk": "mirela"}, "map": "tether", "place": "container_open"},
+        {"text": "Turn back four adjusters", "goal": {"slay": ["adjuster", 4]}, "map": "white", "place": "claims_post"},
+        {"text": "See what they nailed to the post", "goal": {"touch": ["white", "claims_post"]}, "map": "white", "place": "claims_post"},
+        {"text": "Take the claim up to Saint Relay", "goal": {"reach": ["white", "relay_road"]}, "map": "white", "place": "relay_road"},
+        {"text": "Find whoever keeps the dishes", "goal": {"talk": "anselm"}, "map": "relay", "place": "great_dish"}
+      ],
+      "xp": 5050,
+      "cells": 355
+    },
+    {
+      "id": "a3_noon",
+      "name": "Noon",
+      "act": "three",
+      "level": 21,
+      "note": "Saint Relay has a ridge full of dishes and can hear a faucet drip in Halfway, except when ten thousand mirrors turn to follow a sun that is not there. They all look at one tower, and for a quarter of an hour in the middle of the day the tower shines on Saint Relay. Anselm would like it to be told that the day is over.",
+      "steps": [
+        {"text": "Ask Tomas Eide how near one can get", "goal": {"talk": "tomas"}, "map": "white", "place": "herder_camp"},
+        {"text": "Bring Noon down", "goal": {"slay": ["noon", 1]}, "map": "white", "place": "mirror_tower"},
+        {"text": "Unhook the drive", "goal": {"touch": ["white", "mirror_tower"]}, "map": "white", "place": "mirror_tower"},
+        {"text": "Tell Anselm it is evening", "goal": {"talk": "anselm"}, "map": "relay", "place": "great_dish"}
+      ],
+      "xp": 5900,
+      "cells": 425
+    },
+    {
+      "id": "a3_dish",
+      "name": "Are You Still There",
+      "act": "three",
+      "level": 22,
+      "note": "Homeward has a dispatcher somewhere. It has been asking the whole valley for a signature every night at ten past four, and nobody has ever answered, because nobody thought it was a question. The dishes can point at it. Then somebody has to say something.",
+      "steps": [
+        {"text": "Buy two lenses, or grind them", "goal": {"hold": ["lens", 2]}, "map": "relay", "place": "fine_bench"},
+        {"text": "Have Fenn fit them", "goal": {"talk": "fenn"}, "map": "relay", "place": "fine_bench"},
+        {"text": "Turn the dish on the salt side", "goal": {"touch": ["relay", "dish_salt"]}, "map": "relay", "place": "dish_salt"},
+        {"text": "Turn the dish on the ridge", "goal": {"touch": ["relay", "dish_ridge"]}, "map": "relay", "place": "dish_ridge"},
+        {"text": "Turn the dish on the glass side", "goal": {"touch": ["relay", "dish_glass"]}, "map": "relay", "place": "dish_glass"},
+        {"text": "Be at the great dish at 04:10", "goal": {"listen": ["relay", "great_dish"]}, "map": "relay", "place": "great_dish"},
+        {"text": "Ask Anselm what it said", "goal": {"talk": "anselm"}, "map": "relay", "place": "great_dish"}
+      ],
+      "xp": 6450,
+      "cells": 465
+    },
+    {
+      "id": "a3_clinic",
+      "name": "Clinic One",
+      "act": "three",
+      "level": 23,
+      "note": "The goods may be released with care instructions, and only with care instructions. They were written at the first Deferral clinic, which is in the Glasswood, or is the Glasswood. Yusra used to work there. She tells people it was a dental office.",
+      "steps": [
+        {"text": "Ask Yusra about the clinic", "goal": {"talk": "yusra"}, "map": "relay", "place": "infirmary"},
+        {"text": "See if the ambulance has anything", "goal": {"touch": ["glasswood", "ambulance"]}, "map": "glasswood", "place": "ambulance"},
+        {"text": "Let five of the bloomed lie down", "goal": {"slay": ["bloomed", 5]}, "map": "glasswood", "place": "ward"},
+        {"text": "Take the ledger from the front desk", "goal": {"touch": ["glasswood", "front_desk"]}, "map": "glasswood", "place": "front_desk"},
+        {"text": "Bring the ledger to Yusra", "goal": {"talk": "yusra"}, "map": "relay", "place": "infirmary"}
+      ],
+      "xp": 7000,
+      "cells": 505
+    },
+    {
+      "id": "a3_orchard",
+      "name": "Eleven Names",
+      "act": "three",
+      "level": 25,
+      "note": "Before there were forty thousand there were eleven, in one room, with the heating on. The ledger has their names. Yusra can make a waking dose, but she needs to know what the lattice does when nobody stops it, and only one thing out there is old enough to say.",
+      "steps": [
+        {"text": "Get the list from Yusra", "goal": {"talk": "yusra"}, "map": "relay", "place": "infirmary"},
+        {"text": "Stop the Orchard", "goal": {"slay": ["orchard", 1]}, "map": "glasswood", "place": "orchard"},
+        {"text": "Take a piece of the heartwood", "goal": {"hold": ["orchard_heartwood", 1]}, "map": "glasswood", "place": "orchard"},
+        {"text": "Tie the names to it", "goal": {"touch": ["glasswood", "orchard"]}, "map": "glasswood", "place": "orchard"},
+        {"text": "Bring the heartwood to Yusra", "goal": {"talk": "yusra"}, "map": "relay", "place": "infirmary"}
+      ],
+      "xp": 8150,
+      "cells": 595
+    },
+    {
+      "id": "a3_answers",
+      "name": "In Writing",
+      "act": "three",
+      "level": 26,
+      "note": "Forty thousand people can be woken, a hundred at a time, for years. A few hundred of them have somebody with half a slip of paper. What should be done about the rest is a different matter, and every hold has a view. Mirela Voss wants it on paper: one sentence each, from someone who will stand behind it.",
+      "steps": [
+        {"text": "Get Anselm's sentence", "goal": {"talk": "anselm"}, "map": "relay", "place": "great_dish"},
+        {"text": "Get Ilse's sentence, in the dark", "goal": {"talk": "ilse"}, "map": "glasswood", "place": "dark_camp"},
+        {"text": "Get Hollis's sentence", "goal": {"talk": "hollis"}, "map": "cinder", "place": "impound"},
+        {"text": "Get Odile Ranft's sentence", "goal": {"talk": "odile"}, "map": "halfway", "place": "exchange"},
+        {"text": "Get Ines Calder's sentence", "goal": {"talk": "ines"}, "map": "halfway", "place": "generator"},
+        {"text": "Get Pilar's sentence", "goal": {"talk": "pilar"}, "map": "tether", "place": "harbour_office"},
+        {"text": "Bring them to Mirela Voss", "goal": {"talk": "mirela"}, "map": "tether", "place": "container_open"}
+      ],
+      "xp": 8800,
+      "cells": 640,
+      "gives": [["signature_card", 1]]
+    }
+  ]
+}

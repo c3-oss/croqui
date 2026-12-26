@@ -1,0 +1,33 @@
+{
+  "monsters": [
+    {"id": "spare_drone", "name": "Spare Drone", "note": "It used to deliver. It likes this better.",
+      "sheet": "beasts/helper_drone", "family": "stale", "brain": "hover", "level": [1, 30], "life": 60, "armor": 10, "resists": {"toxin": 0.8},
+      "speed": [4, 6.5], "radius": 0.35, "height": 0.45, "sight": 12,
+      "flies": true,
+      "skills": [
+        {"skill": "spare_drone_bolt", "near": 0, "far": 9}
+      ],
+      "xp": 0, "loot": "nothing", "lamps": [{"at": [0.15, 0, 1.6], "color": "#54c3b4", "radius": 4, "power": 0.9, "flicker": "steady"}]},
+    {"id": "jammer_post", "name": "Jammer", "note": "Three legs, and it talks on every band at once.",
+      "sheet": "beasts/helper_turret", "family": "stale", "brain": "sentinel", "level": [1, 30], "life": 75, "armor": 20, "resists": {"toxin": 0.8},
+      "speed": [0, 0], "radius": 0.4, "height": 1.2, "sight": 11,
+      "skills": [
+        {"skill": "jammer_post_shot", "near": 0, "far": 9}
+      ],
+      "xp": 0, "loot": "nothing", "lamps": [{"at": [0.1, 0, 0.95], "color": "#54c3b4", "radius": 5, "power": 1, "flicker": "strobe"}], "fx": [{"kind": "arcs", "at": [0, 0, 0.9], "size": 0.5}]}
+  ],
+  "skills": [
+    {"id": "spare_drone_bolt", "name": "Bolt", "note": "Small, but it does not get bored.",
+      "rest": 0.9, "windup": 0.25, "recover": 0.2, "motion": "attack", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "shoot", "speed": 20, "range": 10, "power": 4.5, "harm": "shock", "width": 0.3, "look": "bolt"}
+      ],
+      "fx": ["", "arc"], "sound": "drone_bolt"},
+    {"id": "jammer_post_shot", "name": "Interrupt", "note": "Two short ones and a pause.",
+      "rest": 0.7, "windup": 0.2, "recover": 0.2, "motion": "attack", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "shoot", "speed": 22, "range": 9.5, "power": 4, "harm": "shock", "width": 0.3, "look": "bolt"}
+      ],
+      "fx": ["", "arc"], "sound": "sentry_shot"}
+  ]
+}

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Work on ermo"
+  short_description: "Change, run, test and look at the online game in Rust"

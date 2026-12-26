@@ -1,0 +1,13 @@
+{"recipes": [
+  {"id": "strip_rotor", "station": "workbench", "trade": "salvage", "level": 2, "takes": [["rotor", 2]], "gives": ["bearing", 3], "seconds": 8, "xp": 6},
+  {"id": "strip_ram", "station": "workbench", "trade": "salvage", "level": 6, "takes": [["hydraulic_ram", 1]], "gives": ["valve", 1], "seconds": 10, "xp": 15},
+  {"id": "strip_servo", "station": "workbench", "trade": "salvage", "level": 9, "takes": [["servo", 1]], "gives": ["bearing", 2], "seconds": 8, "xp": 17},
+  {"id": "strip_strobe", "station": "workbench", "trade": "salvage", "level": 12, "takes": [["strobe_unit", 1]], "gives": ["lens", 1], "seconds": 10, "xp": 27},
+  {"id": "strip_cable", "station": "workbench", "trade": "salvage", "level": 15, "takes": [["live_cable", 1]], "gives": ["copper_coil", 4], "seconds": 8, "xp": 27},
+  {"id": "pry_bar", "station": "workbench", "trade": "salvage", "level": 1, "takes": [["scrap_iron", 3], ["rag", 1]], "gives": ["pry_bar", 1], "seconds": 10, "xp": 28},
+  {"id": "bolt_cutter", "station": "workbench", "trade": "salvage", "level": 5, "takes": [["cutting_edge", 1], ["iron_bar", 4], ["fasteners", 8]], "gives": ["bolt_cutter", 1], "seconds": 25, "xp": 66},
+  {"id": "gas_torch", "station": "workbench", "trade": "salvage", "level": 10, "takes": [["steel_tube", 3], ["valve", 3], ["diesel", 5]], "gives": ["gas_torch", 1], "seconds": 40, "xp": 114},
+  {"id": "survey_set", "station": "bench_fine", "trade": "salvage", "level": 16, "takes": [["lens", 7], ["circuit_board", 9], ["radio_core", 3]], "gives": ["survey_set", 1], "seconds": 70, "xp": 172},
+  {"id": "strip_headset", "station": "workbench", "trade": "salvage", "level": 8, "takes": [["headset", 3]], "gives": ["circuit_board", 2], "seconds": 14, "xp": 24},
+  {"id": "strip_ram_set", "station": "workbench", "trade": "salvage", "level": 18, "takes": [["hydraulic_ram", 4]], "gives": ["valve", 5], "seconds": 34, "xp": 90}
+]}

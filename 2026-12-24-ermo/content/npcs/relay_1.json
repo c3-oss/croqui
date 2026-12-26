@@ -1,0 +1,468 @@
+{
+  "npcs": [
+    {
+      "id": "anselm",
+      "name": "Anselm",
+      "title": "Keeps the dishes",
+      "sheet": "people/anselm",
+      "again": ["(He finds the note again.) Yes?", "Mm. Go on."],
+      "talk": [
+        {
+          "id": "arrive",
+          "when": [{"at": ["a3_loss", 4]}],
+          "says": [
+            "(The old man is humming. He lifts a finger: wait. He finishes the breath first.)",
+            "You let the lady out of the box. She's been on the radio. She says thank you to it."
+          ],
+          "answers": [{"text": "They've written the rest of them off. We have to talk to Homeward.", "to": "arrive_b"}]
+        },
+        {
+          "id": "quiet",
+          "when": [{"at": ["a3_noon", 3]}],
+          "says": [
+            "(It's quiet. He has stopped humming, and that's quiet too.)",
+            "Those mirrors put a little of it on us, off the tower. A quarter of an hour, middle of the day. You could see what color a thing was.",
+            "We took the benches out for it. Did Tomas tell you?"
+          ],
+          "answers": [{"text": "He said you'd say you knew.", "to": "quiet_b"}]
+        },
+        {
+          "id": "said",
+          "when": [{"at": ["a3_dish", 6]}],
+          "says": [
+            "\"Thank you for holding.\" That's how it began. I said hello, and it thanked me for holding."
+          ],
+          "answers": [
+            {"text": "What did it want?", "when": [{"flag": ["signed_for", 1]}], "to": "said_mine"},
+            {"text": "What did it want?", "when": [{"flag": ["signed_for", 2]}], "to": "said_hers"},
+            {"text": "What did it want?", "when": [{"not": {"flag": ["signed_for", 1]}}, {"not": {"flag": ["signed_for", 2]}}], "to": "said_foot"}
+          ]
+        },
+        {
+          "id": "posts",
+          "when": [{"at": ["w_poles", 3]}],
+          "says": ["Read me the numbers."],
+          "answers": [{"text": "\"Lives assured: sixty-two.\" Then \"sixty-one\". Then \"sixty\".", "to": "posts_b"}]
+        },
+        {
+          "id": "ans",
+          "when": [{"at": ["a3_answers", 0]}],
+          "says": ["One sentence? \"Wake them.\" Two words. Is that allowed?"],
+          "answers": [{"text": "Why wake them?", "to": "ans_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}, {"no_flag": "met_anselm"}],
+          "says": [
+            "Good evening. Come in, come in. (He pulls out a crate for you with his foot. Then he sees that you don't sit, and leaves it there anyway.)",
+            "You'll have good ears. What have you got tonight?"
+          ],
+          "answers": [{"text": "4.1, 5.5, 7.2. On 8.0 there is one low note.", "to": "hand_b"}]
+        },
+        {
+          "id": "hand_more",
+          "when": [{"hand": true}],
+          "says": ["Good evening. There's your crate."],
+          "answers": [
+            {"text": "What are the posts on the salt?", "when": [{"new": "w_poles"}, {"level": 21}], "to": "posts_ask"},
+            {"text": "What do you hear?", "to": "hear"},
+            {"text": "(Listen with him for a while.)", "to": "hub"}
+          ]
+        },
+        {
+          "id": "noon",
+          "when": [{"new": "a3_noon"}, {"done": "a3_loss"}],
+          "says": ["There's a tower in the middle of the mirrors that calls itself Noon. It hasn't been told.", "I'd go, but I'm seventy-six, and I've gotten fond of it."],
+          "answers": [
+            {"text": "I'll tell it.", "when": [{"level": 18}], "deeds": [{"start": "a3_noon"}]},
+            {"text": "(Come back at level 18.)", "when": [{"not": {"level": 18}}]},
+            {"text": "Will it take it well?", "to": "noon_b"},
+            {"text": "Not yet.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "dish",
+          "when": [{"new": "a3_dish"}, {"done": "a3_noon"}],
+          "says": [
+            "Now we can hear. And be heard, which is worse.",
+            "Fenn wants two lenses. Then three dishes, all turned to one corner of the sky. Then ten past four, and one of us says something."
+          ],
+          "answers": [{"text": "What are you going to say?", "to": "dish_b"}, {"text": "Two lenses.", "deeds": [{"start": "a3_dish"}]}]
+        },
+        {
+          "id": "answers",
+          "when": [{"new": "a3_answers"}, {"done": "a3_orchard"}],
+          "says": [
+            "The lady from the box wants it in writing. What each of us thinks. One sentence, she says, and somebody standing behind it.",
+            "I said I'd go first. I'm nearest the door."
+          ],
+          "answers": [{"text": "Go on, then.", "deeds": [{"start": "a3_answers"}], "to": "ans"}, {"text": "Not yet.", "to": "hub"}]
+        },
+        {
+          "id": "r_end",
+          "when": [{"done": "a4_sign"}, {"no_flag": "r_anselm"}],
+          "says": [
+            "(He hums the note. Then he hums another one, just under it.)",
+            "It came down. Did you hear? It's been about to do that for five years.",
+            "I don't know what to hum now."
+          ],
+          "answers": [
+            {"text": "Something with words.", "deeds": [{"flag": ["r_anselm", 1]}], "to": "hub"},
+            {"text": "Nothing, for a while.", "deeds": [{"flag": ["r_anselm", 1]}], "to": "hub"}
+          ]
+        },
+        {
+          "id": "hub",
+          "says": ["There's a crate. I'd get up, but I'm in the middle of a note."],
+          "answers": [
+            {"text": "What are the posts on the salt?", "when": [{"new": "w_poles"}, {"done": "a3_loss"}], "to": "posts_ask"},
+            {"text": "What do you hear?", "to": "hear"},
+            {"text": "What's ten past four?", "to": "eleven"},
+            {"text": "(Sit for a while.)"}
+          ]
+        },
+        {
+          "id": "arrive_b",
+          "says": [
+            "Ah. Then you'd better hear this. No, wait, it's this knob.",
+            "Like a full stadium, isn't it? That's the mirrors. Ten thousand little motors, chasing the noon. When they turn, we're deaf."
+          ],
+          "answers": [{"text": "Can they be stopped?", "deeds": [{"advance": "a3_loss"}], "to": "noon"}]
+        },
+        {
+          "id": "quiet_b",
+          "says": ["I knew.", "(Outside someone is carrying a bench in.)"],
+          "answers": [{"text": "I'm sorry about the light.", "deeds": [{"advance": "a3_noon"}], "to": "dish"}]
+        },
+        {
+          "id": "said_mine",
+          "says": ["You, first of all. It has your signature on file. One parcel, in the Verge.", "It would like to know if you were satisfied with the service."],
+          "answers": [{"text": "I was.", "to": "said_b"}, {"text": "And the forty thousand?", "to": "said_b"}]
+        },
+        {
+          "id": "said_hers",
+          "says": ["It asked after an E. Halloran. She'd signed for a parcel, it said. This year. It was so pleased.", "It thought one of them had come home."],
+          "answers": [{"text": "That was me.", "to": "said_b"}, {"text": "And the others?", "to": "said_b"}]
+        },
+        {
+          "id": "said_foot",
+          "says": ["It has your photograph, and a locker with a dent. It isn't angry. It would like to hear your side of it."],
+          "answers": [{"text": "And the forty thousand?", "to": "said_b"}]
+        },
+        {
+          "id": "said_b",
+          "says": [
+            "\"Alternative signatory accepted, in person, at Dispatch. Goods are released with care instructions only.\"",
+            "Dispatch is the Choir. It sings, you know. It turns out that's what I've been humming. Five years, and nobody told me it was a place."
+          ],
+          "answers": [{"text": "What care instructions?", "to": "said_c"}]
+        },
+        {
+          "id": "said_c",
+          "says": ["Ask Yusra. She was a nurse at the first one of those clinics. She tells people it was a dental office.", "Ask it sideways."],
+          "answers": [{"text": "I'll be careful.", "deeds": [{"advance": "a3_dish"}]}]
+        },
+        {
+          "id": "posts_b",
+          "says": [
+            "We're sixty. We buried Ludo on Monday. Somebody's keeping that up to date."
+          ],
+          "answers": [{"text": "Underwriter has insured you.", "to": "posts_c"}]
+        },
+        {
+          "id": "posts_c",
+          "says": ["Well. It's one way of being thought about.", "Hedda's niece is due in March. Will you go and look, then? I'd like to know if it goes up."],
+          "answers": [{"text": "I'll look.", "deeds": [{"advance": "w_poles"}]}]
+        },
+        {
+          "id": "ans_b",
+          "says": [
+            "Because they asked. There's a line on the form for anything you'd like to say. She's read me some. Half of them put, \"Wake me when you get there.\"",
+            "Well, we got here. It doesn't say who \"you\" has to be."
+          ],
+          "answers": [{"text": "There might not be enough soup.", "to": "ans_c"}, {"text": "I'll carry it.", "deeds": [{"flag": ["ans_relay", 1]}, {"advance": "a3_answers"}], "to": "ans_d"}]
+        },
+        {
+          "id": "ans_c",
+          "says": [
+            "There wasn't enough before they lay down. There was never a day there was enough, and people had supper.",
+            "Marguerite says I'm a sentimental old goat. Write that down too, so they've had both sides."
+          ],
+          "answers": [{"text": "Both sides.", "deeds": [{"flag": ["ans_relay", 1]}, {"advance": "a3_answers"}], "to": "ans_d"}]
+        },
+        {
+          "id": "ans_d",
+          "says": [
+            "She has five of us on her list: a harbor master, a woman with a generator, a woman with a scale, a man who collects debts, and me.",
+            "I've put a sixth on it. Somebody ought to write down the opposite as well.",
+            "Her name's Ilse. She sits in the Glasswood without a lamp. She used to come up here to listen, and ask me to put the dial out."
+          ],
+          "answers": [{"text": "I'll find her.", "when": [{"no_flag": "pass_open"}]}, {"text": "I know where she sits.", "when": [{"not": {"no_flag": "pass_open"}}]}]
+        },
+        {
+          "id": "hand_b",
+          "says": ["That's me!", "What do I sound like? Nobody's ever been able to say."],
+          "answers": [{"text": "Steady. A little flat after midnight.", "deeds": [{"flag": ["met_anselm", 1]}], "to": "hand_c"}]
+        },
+        {
+          "id": "hand_c",
+          "says": ["After midnight, yes. That'll be my back.", "(He hums it a hair higher.) Like that?"],
+          "answers": [{"text": "There.", "to": "hand_more"}]
+        },
+        {
+          "id": "noon_b",
+          "says": ["Would you?"],
+          "answers": [
+            {"text": "I'll tell it.", "when": [{"level": 18}], "deeds": [{"start": "a3_noon"}]},
+            {"text": "(Come back at level 18.)", "when": [{"not": {"level": 18}}]},
+            {"text": "Not yet.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "dish_b",
+          "says": ["I've had thirty years to prepare. I've got as far as \"hello\"."],
+          "answers": [{"text": "That'll do. Two lenses.", "deeds": [{"start": "a3_dish"}]}, {"text": "Not yet.", "to": "hub"}]
+        },
+        {
+          "id": "posts_ask",
+          "says": ["Steel posts. Three of them, in a line, and the line points at my window. I can't read them from here, and I don't like that I've tried."],
+          "answers": [{"text": "I'll read them to you.", "deeds": [{"start": "w_poles"}]}, {"text": "Not now.", "to": "hub"}]
+        },
+        {
+          "id": "hear",
+          "says": ["Halfway frying. Tether hammering. A man on 6.6 who says hello, and waits."],
+          "answers": [{"text": "Does anyone say hello back?", "to": "hear_b"}]
+        },
+        {
+          "id": "hear_b",
+          "says": ["Every night. He never hears me. I think his receiver's gone and he doesn't know it."],
+          "answers": [{"text": "Somebody ought to tell him.", "to": "hub"}]
+        },
+        {
+          "id": "eleven",
+          "says": ["Somebody listening. You click it on, you listen, you count to eleven, you click it off. That's how I'd do it.", "That's how I do it."],
+          "answers": [{"text": "(Count to eleven with him.)", "to": "hub"}]
+        }
+      ],
+      "barks": ["(He hums one low note, and stops to listen to where it went.)", "Not that one. That one's a kettle.", "Good evening, whoever you are. No? Good evening anyway."]
+    },
+    {
+      "id": "yusra",
+      "name": "Yusra",
+      "title": "Infirmary",
+      "sheet": "people/yusra",
+      "again": ["What else hurts? No. Sorry. What else?", "(She washes her hands.) Go on."],
+      "talk": [
+        {
+          "id": "clinic_a",
+          "when": [{"at": ["a3_clinic", 0]}],
+          "says": [
+            "There'll be people on the ward. They were my... They were the clinic's. The early ones. They had the cold, until the night it failed.",
+            "They walk about. They'll tell you to lie down. If you can get them to do it instead, please do."
+          ],
+          "answers": [{"text": "Go on.", "to": "clinic_b"}]
+        },
+        {
+          "id": "led",
+          "when": [{"at": ["a3_clinic", 4]}],
+          "says": ["You found it.", "(She doesn't open it. She lays her hand on the cover to see if it's warm.)", "Did you read the page?"],
+          "answers": [
+            {"text": "Your name's on it. Eleven times.", "to": "led_yes"},
+            {"text": "I only carried it.", "to": "led_no"},
+            {"text": "I tore it out. Here.", "to": "led_torn"}
+          ]
+        },
+        {
+          "id": "orch_a",
+          "when": [{"at": ["a3_orchard", 0]}],
+          "says": [
+            "Here's the list. Bettany, Coyle, Fontaine, Haddad. The two Lindqvists. Mbeki, Novak, Oyelaran, Pruitt, Sato.",
+            "They'd pushed the beds together. They'd gotten to be friends."
+          ],
+          "answers": [{"text": "What do you need from it?", "to": "orch_b"}]
+        },
+        {
+          "id": "wood",
+          "when": [{"at": ["a3_orchard", 4]}, {"has": ["orchard_heartwood", 1]}],
+          "says": [
+            "Hold it to the lamp. Every ring, there's less room for the person. That's in the warm. In the cold it waits, it only... It mostly waits.",
+            "So that's the dose. Two parts to keep, three to thaw, and slowly."
+          ],
+          "answers": [{"text": "How long, for all of them?", "to": "wood_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}],
+          "says": [
+            "Sit. Shirt... No. You haven't got a... Stand, then.",
+            "(She has put two fingers on your neck, out of habit, and she leaves them there.) What is that, the fan? It's very regular. I don't get many regular ones."
+          ],
+          "answers": [
+            {"text": "It is the fan.", "to": "hand_b"},
+            {"text": "Can you patch me up?", "deeds": ["heal"], "to": "hand_heal"},
+            {"text": "Is there work?", "when": [{"new": "w_lungs"}, {"level": 23}], "to": "lungs"},
+            {
+              "text": "Three filters.",
+              "when": [{"at": ["w_lungs", 1]}, {"has": ["filter", 3]}],
+              "deeds": [{"take": ["filter", 3]}, {"advance": "w_lungs"}],
+              "to": "lungs_done"
+            },
+            {"text": "What do you sell?", "deeds": [{"open": "shop"}]},
+            {"text": "Something else.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "clinic",
+          "when": [{"new": "a3_clinic"}, {"done": "a3_dish"}],
+          "says": [
+            "Anselm says you're after care instructions.",
+            "(She washes her hands, up to the elbows, the way one does before and not after.)",
+            "It was a dental office. Before. Then it wasn't. There's an ambulance on the road, and it's past that. The front desk will have a ledger."
+          ],
+          "answers": [
+            {"text": "Will you tell me what to expect?", "when": [{"level": 20}], "deeds": [{"start": "a3_clinic"}], "to": "clinic_a"},
+            {"text": "(Come back at level 20.)", "when": [{"not": {"level": 20}}]},
+            {"text": "I'll come back when I'm stronger.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "orch",
+          "when": [{"new": "a3_orchard"}, {"done": "a3_clinic"}],
+          "says": ["They'll have grown. All that time in one warm room.", "I need to see the wood. It's the only thing out there that's old enough to tell me what I'm doing."],
+          "answers": [
+            {"text": "I'll go.", "when": [{"level": 22}], "deeds": [{"start": "a3_orchard"}], "to": "orch_a"},
+            {"text": "(Come back at level 22.)", "when": [{"not": {"level": 22}}]},
+            {"text": "Not yet.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "r_end",
+          "when": [{"done": "e1_container"}, {"no_flag": "r_yusra"}],
+          "says": [
+            "Lio's been holding hands. All hundred. I went down there to do it and he'd done it. He'd put gloves on.",
+            "I held one anyway. She asked me if it had been like a nap."
+          ],
+          "answers": [{"text": "What did you say?", "deeds": [{"flag": ["r_yusra", 1]}], "to": "r_end2"}]
+        },
+        {
+          "id": "hub",
+          "says": ["Sit. Shirt open. Breathe in and stop where it hurts. There. That's salt, or it's glass. We'll know when you cough."],
+          "answers": [
+            {"text": "How many filters?", "when": [{"at": ["w_lungs", 1]}, {"not": {"has": ["filter", 3]}}], "to": "lungs_short"},
+            {"text": "What did you want from the Orchard?", "when": [{"at": ["a3_orchard", 4]}], "to": "wood_short"},
+            {"text": "Can you patch me up?", "deeds": ["heal"], "to": "heal"},
+            {
+              "text": "Three filters.",
+              "when": [{"at": ["w_lungs", 1]}, {"has": ["filter", 3]}],
+              "deeds": [{"take": ["filter", 3]}, {"advance": "w_lungs"}],
+              "to": "lungs_done"
+            },
+            {"text": "What do you sell?", "deeds": [{"open": "shop"}]},
+            {"text": "I've learned everything wrong.", "to": "wrong"},
+            {"text": "How are the cutters?", "when": [{"new": "w_lungs"}, {"done": "a3_dish"}], "to": "lungs"},
+            {"text": "I'm fine."}
+          ]
+        },
+        {
+          "id": "lungs_short",
+          "says": ["Three. They're passing one around at the moment, and it... Three."],
+          "answers": [{"text": "I'll bring them.", "to": "hub"}]
+        },
+        {
+          "id": "wood_short",
+          "says": ["A piece of the heartwood, from the middle. The bark tells me nothing. I've had bark."],
+          "answers": [{"text": "I'll bring it.", "to": "hub"}]
+        },
+        {
+          "id": "clinic_b",
+          "says": ["The ledger is green. The instructions are at the back.", "There's a page of signatures. You needn't read that one."],
+          "answers": [{"text": "Why not?", "to": "clinic_c"}, {"text": "All right.", "deeds": [{"advance": "a3_clinic"}]}]
+        },
+        {"id": "clinic_c", "says": ["It's only signatures."], "answers": [{"text": "All right.", "deeds": [{"advance": "a3_clinic"}]}]},
+        {
+          "id": "led_yes",
+          "says": [
+            "As witness. I told them it was like a nap. I'd been told it was like a nap.",
+            "Then I went to lunch. You'd like there to be more to it than that. I came back from lunch and it was the next thing on the list."
+          ],
+          "answers": [{"text": "And the instructions?", "deeds": [{"flag": ["yusra_page", 1]}, {"advance": "a3_clinic"}], "to": "care"}]
+        },
+        {
+          "id": "led_no",
+          "says": ["There's green on your thumb. I had the only green pen in the building.", "Thank you, though. It's a while since anyone lied to me nicely."],
+          "answers": [{"text": "And the instructions?", "deeds": [{"flag": ["yusra_page", 2]}, {"advance": "a3_clinic"}], "to": "care"}]
+        },
+        {
+          "id": "led_torn",
+          "says": ["(She folds it in four and puts it in her breast pocket, behind the thermometer.)", "I'll keep it there. I'd like to know where it is."],
+          "answers": [{"text": "And the instructions?", "deeds": [{"flag": ["yusra_page", 3]}, {"advance": "a3_clinic"}], "to": "care"}]
+        },
+        {
+          "id": "care",
+          "says": [
+            "One degree an hour. A dose at four, a dose at twenty. \"A member of staff should hold the patient's hand.\" It really says that. I wrote it.",
+            "It's for one week asleep. They've had five years. I don't know what the lattice does in five years."
+          ],
+          "answers": [{"text": "Who would?", "to": "care_b"}]
+        },
+        {
+          "id": "care_b",
+          "says": ["Eleven people. They were first. We kept the room at twenty-one degrees, because they complained."],
+          "answers": [{"text": "The Orchard.", "to": "orch"}]
+        },
+        {
+          "id": "orch_b",
+          "says": [
+            "A piece of the wood, from low down. It'll have a ring for each year.",
+            "And I'd like somebody to say the names. If there's anywhere to tie them, tie them on."
+          ],
+          "answers": [{"text": "I'll say them.", "deeds": [{"advance": "a3_orchard"}]}]
+        },
+        {
+          "id": "wood_b",
+          "says": ["A hundred at a time. That's what a clinic can do, if it's a good one and somebody brings me everything I ask for.", "Did you say the names?"],
+          "answers": [{"text": "All eleven.", "to": "wood_c"}, {"text": "I got as far as the Lindqvists.", "to": "wood_d"}]
+        },
+        {
+          "id": "wood_c",
+          "says": ["Did the... No. They wouldn't have. Thank you."],
+          "answers": [{"text": "What now?", "deeds": [{"take": ["orchard_heartwood", 1]}, {"advance": "a3_orchard"}], "to": "wood_e"}]
+        },
+        {
+          "id": "wood_d",
+          "says": ["That's six. That's further than I get."],
+          "answers": [{"text": "What now?", "deeds": [{"take": ["orchard_heartwood", 1]}, {"advance": "a3_orchard"}], "to": "wood_e"}]
+        },
+        {
+          "id": "wood_e",
+          "says": ["Your notary's been on the radio. She wants it in writing, from everybody, before anyone wakes anyone.", "Start with Anselm. He's been rehearsing."],
+          "answers": [{"text": "I'll see him.", "deeds": [{"start": "a3_answers"}]}]
+        },
+        {"id": "hand_b", "says": ["Yes. Well. Don't let anyone tell you to rest it."], "answers": [{"text": "I will not rest it.", "to": "hub"}]},
+        {
+          "id": "hand_heal",
+          "says": ["It's only a cable. I've put a stitch in it. I don't know how else to do it."],
+          "answers": [{"text": "It will hold.", "to": "hub"}]
+        },
+        {"id": "r_end2", "says": ["I said, \"No.\""], "answers": [{"text": "(Nod.)", "to": "hub"}]},
+        {"id": "heal", "says": ["It'll itch. If it stops itching, come back quickly."], "answers": [{"text": "I will."}]},
+        {
+          "id": "wrong",
+          "says": ["Most people have. I can take the habit out of the hands. The regret stays in. I've tried, with... I've tried."],
+          "answers": [{"text": "Take it out.", "deeds": [{"open": "respec"}]}, {"text": "Leave it.", "to": "hub"}]
+        },
+        {
+          "id": "lungs",
+          "says": [
+            "I have them breathe into a cloth, and I hold it up to the lamp. If it glitters they get a filter. If it hums they get the chair by the hearth.",
+            "I'm out of filters. I'd like to not be out of chairs."
+          ],
+          "answers": [{"text": "Three filters.", "deeds": [{"start": "w_lungs"}]}, {"text": "Not now.", "to": "hub"}]
+        },
+        {"id": "lungs_done", "says": ["Three more people who'll complain about their masks. Good."], "answers": [{"text": "Something else.", "to": "hub"}]}
+      ],
+      "sells": ["bandage", "purge", "clinic_dose"],
+      "barks": ["Breathe out. All of it. No, there's more.", "That's not a cough, that's a tune. Come here.", "Clean hands. Show me. Other side."]
+    }
+  ]
+}

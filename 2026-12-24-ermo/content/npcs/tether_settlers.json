@@ -1,0 +1,452 @@
+{
+  "npcs": [
+    {
+      "id": "th_settler_1",
+      "name": "Ondine",
+      "title": "On the landward gate",
+      "sheet": "people/guard_2",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "They come up from the road with the paper held out in front of them, as if I'd ask to see it.",
+            "I've stopped asking for a ship. I say, end of the street, on the left, and I say it quietly."
+          ],
+          "answers": [{"text": "On foot."}]
+        },
+        {
+          "id": "hello",
+          "says": ["Pilar wants a ship's name for everyone who comes in. If you don't have one, make one up. She checks the spelling."],
+          "answers": [{"text": "The Second Attempt."}, {"text": "No name."}]
+        }
+      ],
+      "barks": ["Wet boots left, dry boots right. Nobody's ever gone right.", "Tide's out. Tide's been out five years."]
+    },
+    {
+      "id": "th_settler_2",
+      "name": "Isak",
+      "title": "Net loft",
+      "sheet": "people/settler_6",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": ["I've let this one out a row every year, so it would fit. Now they tell me she'll be the same size she was. To the centimeter.", "So I'm taking it in."],
+          "answers": [{"text": "(Hold the end for him.)"}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "There's no fish within four kilometers of this net. People buy it for the holes.",
+            "That small one isn't for sale. (He holds a hand out, about as high as the table. Then he lifts it a little.)"
+          ],
+          "answers": [{"text": "I'll take a few of the holes."}, {"text": "Good knots."}]
+        }
+      ],
+      "barks": ["Over, under, through, swear. Over, under, through.", "It's a hammock now. It was always going to be a hammock."]
+    },
+    {
+      "id": "th_settler_3",
+      "name": "Lucía",
+      "title": "The warm wall",
+      "sheet": "people/settler_12",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "There's a hundred of them on the other side of that. I dry pillowcases on it.",
+            "I used to knock on it, last thing at night. You do, with a wall. I still do it. I do it with one finger."
+          ],
+          "answers": [{"text": "(Knock, with one finger.)"}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "Put your hand on it. Quick, and off again. It'll dry a sheet in an hour, and nothing else in this town dries. So that's the rent.",
+            "It's no place to sleep. (Behind the sheets a child asks for water.) In a minute, love."
+          ],
+          "answers": [{"text": "I'll leave you to it."}]
+        }
+      ],
+      "barks": ["Feel that? Dry by noon.", "In a minute, love. Drink the one you've got."]
+    },
+    {
+      "id": "th_settler_4",
+      "name": "Gus",
+      "title": "Fishing",
+      "sheet": "people/settler_6",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": ["I came down here to meet a boat. Five years I've had my eye on that water.", "(He hasn't turned around.) They were behind me."],
+          "answers": [{"text": "It's not far. I'll walk with you."}]
+        },
+        {
+          "id": "hello",
+          "says": ["It's ten meters of fog and then mud. I know. I've got a line in it, that's all.", "I was told there'd be a boat."],
+          "answers": [{"text": "There might still be one."}, {"text": "I hope it bites."}]
+        }
+      ],
+      "barks": ["Had a bite.", "That's the anchor of the Marianne. I catch it most days."]
+    },
+    {
+      "id": "th_settler_5",
+      "name": "Dagny",
+      "title": "Barrels",
+      "sheet": "people/settler_9",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "This one's not Rurik's. It's diesel, it's mine, I'd been keeping it. It's going in the Marianne.",
+            "It's one barrel. I know what one barrel is. Watch your feet."
+          ],
+          "answers": [{"text": "(Push.)"}]
+        },
+        {
+          "id": "hello",
+          "says": ["Hold this. Don't hold it like that. If it gets warmer than you are, walk to the rail and throw it in, and don't run."],
+          "answers": [{"text": "It's getting warm."}, {"text": "(Give it back.)"}]
+        }
+      ],
+      "barks": ["Green lid, don't roll it. Blue lid, roll it. Why are they all green?", "Rurik! It's hissing! Rurik!"]
+    },
+    {
+      "id": "th_settler_6",
+      "name": "Bashir",
+      "title": "Eating",
+      "sheet": "people/settler_14",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "That engine was keeping them cold. Five years I've banged on the pipe and told it to shut up.",
+            "Last night it ran for an hour and stopped. I lay there listening for it."
+          ],
+          "answers": [{"text": "Dagny's found it a barrel."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "My cabin's the wrong way up, so I sleep on the ceiling. You get used to it.",
+            "What you don't get used to is the engine. It runs all night. I've been down with a lamp, and there's nobody to complain to."
+          ],
+          "answers": [{"text": "Sleep well, on the ceiling."}, {"text": "Enjoy the fish."}]
+        }
+      ],
+      "barks": ["It's fish. It's going to be fish. It was fish.", "You can have the head. I've stopped being able to look at it."]
+    },
+    {
+      "id": "th_settler_7",
+      "name": "Perpetua",
+      "title": "Buying",
+      "sheet": "people/settler_3",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": ["I asked Benno for a blanket. Wool. He said, \"In this heat? Who's it...\" and then he folded it and gave it to me.", "I'd counted it twice. It was all there. He wouldn't look at it."],
+          "answers": [{"text": "It's a good blanket."}]
+        },
+        {
+          "id": "hello",
+          "says": ["Benno says the price went up because I asked for it. So now I ask for things I don't want, and then buy the other one."],
+          "answers": [{"text": "I'll try that."}, {"text": "Clever."}]
+        }
+      ],
+      "barks": ["How much? No. How much really?", "I'm not buying. I'm asking what it would be if I were."]
+    },
+    {
+      "id": "th_settler_8",
+      "name": "Lamar",
+      "title": "Crane watch",
+      "sheet": "people/guard_1",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": ["\"Like an egg.\" I've told that as a funny story, how it puts them down. I used to do the crane with my arm."],
+          "answers": [{"text": "Do the arm."}, {"text": "(Watch it with him.)"}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "Every night the crane wakes up, lifts a box off a truck, sets it down like an egg and goes back to sleep.",
+            "Nobody's in the cab. I've looked. The seat's warm, though. It's got a heater."
+          ],
+          "answers": [{"text": "It's careful, at least."}, {"text": "Keep watching."}]
+        }
+      ],
+      "barks": ["It moved. I'm not saying it moved much.", "Ambers on the north road. Two, and two behind. Slow as ever."]
+    },
+    {
+      "id": "th_settler_9",
+      "name": "Farida",
+      "title": "Used to drive",
+      "sheet": "people/settler_2",
+      "talk": [
+        {"id": "end_1", "when": [{"done": "a4_sign"}, {"flag": ["signature", 1]}], "says": ["The Assay's sent someone to sit with me. He counts the trucks. I tell him when the bend's coming, so he has his pencil ready."], "answers": [{"text": "Is he any company?"}]},
+        {"id": "end_2", "when": [{"done": "a4_sign"}, {"flag": ["signature", 2]}], "says": ["Each hold was sending somebody to meet the trucks. They all came on different nights, and then they stopped. So I meet the trucks."], "answers": [{"text": "Then somebody does."}]},
+        {"id": "end_3", "when": [{"done": "a4_sign"}, {"flag": ["signature", 3]}], "says": ["I said your name to one of them, as it came out of the bend. It slowed down.", "It always slows down there. I've gone over it a few times."], "answers": [{"text": "(Sit down at the other end.)"}]},
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": ["Sixteen years, and I couldn't tell you what was in one of those loads. It never crossed my mind to ask.", "They go into that bend at a walk, so nobody in the back rolls over. I used to take it at seventy."],
+          "answers": [{"text": "(Sit down at the other end.)"}]
+        },
+        {
+          "id": "hello",
+          "says": ["I drove the north road for sixteen years. Then they sent the trucks out without us. I come down most nights to see them park.", "I looked for a whole year for something they do worse than I did."],
+          "answers": [{"text": "Did you find anything?", "to": "worse"}, {"text": "I'll let you watch."}]
+        },
+        {
+          "id": "worse",
+          "says": ["They don't wave."],
+          "answers": [{"text": "(Wave at the next one.)"}]
+        }
+      ],
+      "barks": ["Here's the bend. Now it brakes. There.", "That end of the sofa's the dry one."]
+    },
+    {
+      "id": "th_settler_10",
+      "name": "Halima",
+      "title": "The counter",
+      "sheet": "people/settler_12",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "Lio sent over for a hundred bowls of something with nothing in it. I said, that's water. He said, warm.",
+            "So the big pot's on, for water. I've put one bone in."
+          ],
+          "answers": [{"text": "I didn't see a bone."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "Fish and reed, two cells. Sit down, the bowl stays here.",
+            "I had a board up with the dishes on. People read it, and then they asked for something off it."
+          ],
+          "answers": [{"text": "Fish and reed."}, {"text": "Another time."}]
+        }
+      ],
+      "barks": ["Elbows. Other people eat here.", "Who asked for the head? Somebody asked for the head."]
+    },
+    {
+      "id": "th_settler_11",
+      "name": "Agata",
+      "title": "Arguing",
+      "sheet": "people/settler_3",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "Row E. Box eighty-eight. All this time I've been keeping his place, and he was four hundred meters off, flat on his back.",
+            "I've got five years of things to tell him he was wrong about. I don't know where to start."
+          ],
+          "answers": [{"text": "Start with the sea."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "The sea didn't go out. If it had gone out, it would come back in. It was taken. There's a difference, and I've explained it.",
+            "(She moves the full bowl in front of the empty stool a little to the left, out of the way of your arm.)"
+          ],
+          "answers": [{"text": "Taken by who?", "to": "who"}, {"text": "It's gone, either way."}]
+        },
+        {
+          "id": "who",
+          "says": ["That's what he always says. \"By who?\" As if that were an argument."],
+          "answers": [{"text": "(Leave the stool free.)"}]
+        }
+      ],
+      "barks": ["No. No. That was the spring.", "That stool's taken."]
+    },
+    {
+      "id": "th_settler_12",
+      "name": "Renske",
+      "title": "Coats, curtains",
+      "sheet": "people/settler_2",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": ["I asked Lio what sizes. He said, a hundred.", "So I've cut a hundred the same, with a tie at the side, and they can settle it among themselves."],
+          "answers": [{"text": "(Feel the cloth.)"}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "It isn't warm. It's shut. That's what you want on the salt. Do it up to the neck, and when you're back, shake it out away from people.",
+            "It was the mainsail of a yacht. There were two coats in her and one curtain."
+          ],
+          "answers": [{"text": "Who buys a curtain?", "to": "curtain"}, {"text": "I'll think about it."}]
+        },
+        {
+          "id": "curtain",
+          "says": ["Anybody with a wall that's a tarp. You'd be surprised what people want, once there's a thing they can pull across."],
+          "answers": [{"text": "I wouldn't, really."}]
+        }
+      ],
+      "barks": ["Coats by the person, curtains by the meter.", "Feel that. No, with a dry hand."]
+    },
+    {
+      "id": "th_settler_13",
+      "name": "Mina",
+      "title": "Waiting",
+      "sheet": "people/settler_9",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "He came. He went straight past me with a piece of paper in his hand, down to the end of the street.",
+            "That was this morning. I've still got his door."
+          ],
+          "answers": [{"text": "He'll be a while."}]
+        },
+        {
+          "id": "hello",
+          "says": ["Forty meters of cable, two pumps, and a door. It's sold. He's coming at noon with the money.", "I've sat here for three noons."],
+          "answers": [{"text": "What does he want with a door?", "to": "door"}, {"text": "Good luck with the cart."}]
+        },
+        {
+          "id": "door",
+          "says": ["He's got his brother coming to stay, he says. He's been saying it as long as I've known him. He wants the room to have a door."],
+          "answers": [{"text": "It's a good door."}]
+        }
+      ],
+      "barks": ["It's not for sale. It's sold.", "Noon, he said."]
+    },
+    {
+      "id": "th_settler_14",
+      "name": "Philippa",
+      "title": "On the north gate",
+      "sheet": "people/guard_2",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "It's batteries. It's the light out of our own walls, nine trucks of it a night, and I hold the gate for them.",
+            "I went down and stood in Row E for a bit. Then I came back up here and opened the gate."
+          ],
+          "answers": [{"text": "I'd have done the same."}, {"text": "(Stand with her till the next one.)"}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "If a truck comes, stay off the paint. It'll stop for you. It'll stop all night, and there's another one behind it.",
+            "I did that once. I'd had enough of them, and I sat down in the road."
+          ],
+          "answers": [{"text": "What did it do?", "to": "did"}, {"text": "I'll stay off the paint."}]
+        },
+        {
+          "id": "did",
+          "says": ["It put its lights down, so they weren't in my eyes. It told me to take my time."],
+          "answers": [{"text": "And did you?", "to": "time"}]
+        },
+        {
+          "id": "time",
+          "says": ["Twenty minutes. Then I got up. There were five more behind it by then, with their lights down as well."],
+          "answers": [{"text": "I'll stay off the paint."}]
+        }
+      ],
+      "barks": ["Off the paint!", "Lights. That's one of theirs."]
+    },
+    {
+      "id": "th_settler_15",
+      "name": "Magda",
+      "title": "Cutting",
+      "sheet": "people/settler_2",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": ["I've stopped cutting at night. It lights up the whole street, and the new ones come out and stand in it.", "They think it's morning."],
+          "answers": [{"text": "(Look down the street.)"}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "A hull that nobody lives in lasts me four months. It goes to Benno by weight, and up the road, and it comes back to us as hinges.",
+            "I was a welder. I put this one together."
+          ],
+          "answers": [{"text": "Do you mind it?", "to": "mind"}, {"text": "I'll keep clear of the sparks."}]
+        },
+        {
+          "id": "mind",
+          "says": ["I know where the bad welds are. It's saved me a lot of time."],
+          "answers": [{"text": "I'll let you cut."}]
+        }
+      ],
+      "barks": ["Eyes! Don't look at it!", "That's plate. That's plate. That's somebody's bath."]
+    },
+    {
+      "id": "th_settler_16",
+      "name": "Tariq",
+      "title": "Carrying",
+      "sheet": "people/settler_13",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"flag": ["lid", 1]}],
+          "says": [
+            "I carried one of them up from Row E last night. He couldn't manage the steps yet. He kept telling me to mind my back.",
+            "Eighty kilos, it says on his form. He's nothing like eighty kilos."
+          ],
+          "answers": [{"text": "(Take the next sack.)"}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "From the office to the market, it's a sack. From the market to the office, it's cargo, and there's a form to fill in.",
+            "So I go down full and I come back empty."
+          ],
+          "answers": [{"text": "What's in it?", "to": "what"}, {"text": "After you."}]
+        },
+        {
+          "id": "what",
+          "says": ["Forms."],
+          "answers": [{"text": "(Hold the tarp open for him.)"}]
+        }
+      ],
+      "barks": ["Mind. Mind. Thank you.", "On your left. My left."]
+    },
+    {
+      "id": "th_settler_17",
+      "name": "Josef",
+      "title": "From E-0001",
+      "sheet": "people/settler_8",
+      "when": [{"flag": ["halloran_up", 1]}],
+      "talk": [
+        {
+          "id": "hello",
+          "says": [
+            "(He holds the photograph up beside your face, and takes it away again.) No. Thank you.",
+            "She's seven in this. It's been five years, they tell me. So I've stood here all morning looking for the wrong girl."
+          ],
+          "answers": [{"text": "What's her name?", "to": "name"}, {"text": "Look for a tall one."}]
+        },
+        {
+          "id": "name",
+          "says": ["Klara. She'll be with her mother. Her mother has the other half of the paper."],
+          "answers": [{"text": "They read the names out on the radio.", "to": "radio"}]
+        },
+        {
+          "id": "radio",
+          "says": ["That's a good idea.", "(He turns the photograph over, to see if there is anything on the back. Then he holds it up beside the next one who comes past.)"],
+          "answers": [{"text": "(Go past again, slowly.)"}]
+        }
+      ],
+      "barks": ["Excuse me. Were you ever called Klara?", "No. Sorry. No."]
+    }
+  ]
+}

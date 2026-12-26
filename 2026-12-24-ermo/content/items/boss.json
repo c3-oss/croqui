@@ -1,0 +1,9 @@
+{"items": [
+  {"id": "van_spring", "name": "Route 9 leaf spring", "note": "One thousand four hundred and eleven trips are in it.", "icon": "boss/van_spring", "kind": "material", "tier": 5, "weight": 6.0, "stack": 10, "value": 110},
+  {"id": "sorter_tooth", "name": "Sorter tooth", "note": "Longer than your arm. It has a part number.", "icon": "boss/sorter_tooth", "kind": "material", "tier": 5, "weight": 7.0, "stack": 10, "value": 240},
+  {"id": "pump_heart", "name": "Pump Six impeller", "note": "Bronze, a hundred kilos when it was whole. Take the good half.", "icon": "boss/pump_heart", "kind": "material", "tier": 5, "weight": 8.0, "stack": 10, "value": 360},
+  {"id": "shift_core", "name": "Shift Lead core", "note": "It still has the schedule. You are on it.", "icon": "boss/shift_core", "kind": "material", "tier": 5, "weight": 1.5, "stack": 10, "value": 440},
+  {"id": "noon_mirror", "name": "Noon mirror", "note": "No scratch, no dust. Wrap it before you look.", "icon": "boss/noon_mirror", "kind": "material", "tier": 5, "weight": 3.0, "stack": 10, "value": 580},
+  {"id": "orchard_heartwood", "name": "Orchard heartwood", "note": "There is a ring for every year and a pulse in two of them.", "icon": "boss/orchard_heartwood", "kind": "material", "tier": 5, "weight": 4.0, "stack": 10, "value": 760},
+  {"id": "adjuster_seal", "name": "Adjuster seal", "note": "Stamps CLOSED on anything soft.", "icon": "boss/adjuster_seal", "kind": "material", "tier": 5, "weight": 0.5, "stack": 10, "value": 1100}
+]}

@@ -1,0 +1,97 @@
+{
+  "monsters": [
+    {"id": "splice", "name": "Splice", "note": "A cable run that learned to stand. It is trying to reach the next socket.",
+      "sheet": "beasts/splice", "family": "stale", "brain": "rush", "level": [25, 29], "life": 106, "armor": 30, "resists": {"shock": 0.15, "toxin": 0.15, "fire": -0.25, "pierce": -0.1},
+      "speed": [0.8, 1.9], "radius": 0.45, "height": 2.4, "sight": 13,
+      "skills": [
+        {"skill": "splice_lash", "near": 0, "far": 3.2, "weight": 3},
+        {"skill": "splice_arc", "near": 2, "far": 9},
+        {"skill": "splice_pull", "near": 3, "far": 9, "weight": 3}
+      ],
+      "xp": 2, "loot": "splice", "lamps": [{"at": [0, 0, 2.1], "color": "#ff3b2f", "radius": 3, "power": 0.9, "flicker": "failing"}], "fx": [{"kind": "sparks", "at": [0, 0, 1.6], "size": 0.6}], "lines": ["Is this the port?", "No carrier."]},
+    {"id": "lossadjuster", "name": "The Final Adjuster", "note": "It has one file left open.",
+      "sheet": "beasts/lossadjuster", "scale": 1.5, "family": "stale", "brain": "boss", "level": [30, 30], "life": 2894, "armor": 90, "resists": {"shock": -0.35, "toxin": 0.15, "cold": 0.1},
+      "speed": [1.5, 4], "radius": 1, "height": 5.6, "sight": 26,
+      "skills": [
+        {"skill": "lossadjuster_burst", "near": 3, "far": 15, "weight": 3},
+        {"skill": "lossadjuster_stamp", "near": 0, "far": 3.1, "weight": 3},
+        {"skill": "lossadjuster_writeoff", "near": 2, "far": 16, "weight": 2},
+        {"skill": "lossadjuster_claim", "near": 2, "far": 18}
+      ],
+      "xp": 54, "loot": "lossadjuster", "lamps": [{"at": [2.6, 0, 3.6], "color": "#eef4ff", "radius": 10, "power": 0.4, "flicker": "strobe"}, {"at": [1.8, 0, 4.8], "color": "#ff3b2f", "radius": 9, "power": 0.7, "flicker": "steady"}], "lines": ["Good evening. I am here about forty thousand people.", "There is no need to sign. That is what I am for."],
+      "phases": [
+        {"below": 0.7, "skills": [{"skill": "lossadjuster_documents", "near": 0, "far": 26, "weight": 2}, {"skill": "lossadjuster_audit", "near": 3, "far": 20, "weight": 2}], "says": "I have brought supporting documents."},
+        {"below": 0.4, "skills": [{"skill": "lossadjuster_queue", "near": 0, "far": 26, "weight": 2}], "says": "Are there any witnesses? Thank you. Please form a line.", "gives": [{"effect": "guard", "seconds": 6, "power": 0.5}]},
+        {"below": 0.18, "skills": [{"skill": "lossadjuster_close", "near": 0, "far": 12, "weight": 3}], "says": "Then let us close the file together.", "gives": [{"effect": "haste", "seconds": 600, "power": 0.25}]}
+      ]}
+  ],
+  "skills": [
+    {"id": "splice_lash", "name": "Lash", "note": "One long swing with everything it is made of.",
+      "rest": 2.2, "windup": 0.6, "recover": 0.6, "motion": "attack", "aim": "way", "range": 3.2,
+      "acts": [
+        {"do": "strike", "arc": 130, "reach": 3.2, "power": 8, "harm": "shock", "gives": [{"effect": "shocked", "seconds": 3, "power": 0.15}]}
+      ],
+      "fx": ["arc", "sparks"], "sound": "cable_lash"},
+    {"id": "splice_arc", "name": "Shared medium", "note": "Current that jumps to whoever stands close to you.",
+      "rest": 7, "windup": 0.9, "recover": 0.6, "motion": "cast", "aim": "target", "range": 9,
+      "acts": [
+        {"do": "chain", "jumps": 3, "range": 4, "power": 12, "more": 0, "harm": "shock"}
+      ],
+      "fx": ["arc", "arc"], "sound": "arc_jump"},
+    {"id": "splice_pull", "name": "Patch", "note": "A cable along the floor. It is slow, so it brings you over.",
+      "rest": 4.5, "windup": 0.75, "recover": 0.5, "motion": "attack", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "shoot", "speed": 15, "range": 9.5, "power": 4.8, "harm": "blunt", "width": 0.4, "push": -6, "gives": [{"effect": "root", "seconds": 0.8}], "look": "cable"}
+      ],
+      "fx": ["", "sparks"], "sound": "cable_throw"},
+    {"id": "lossadjuster_burst", "name": "Itemized loss", "note": "Five shots, from left to right.",
+      "rest": 3.2, "windup": 0.7, "recover": 0.6, "motion": "attack", "aim": "way", "range": 15,
+      "acts": [
+        {"do": "shoot", "speed": 24, "range": 16, "power": 3.9, "harm": "pierce", "count": 5, "spread": 26, "width": 0.3, "look": "tracer"}
+      ],
+      "fx": ["", "muzzle"], "sound": "strobe_shot"},
+    {"id": "lossadjuster_stamp", "name": "Stamp", "note": "A foot, or a signature.",
+      "rest": 3.5, "windup": 0.75, "recover": 0.7, "motion": "attack", "aim": "way", "range": 3,
+      "acts": [
+        {"do": "strike", "arc": 150, "reach": 3, "power": 9.8, "harm": "blunt", "push": 2.5}
+      ],
+      "fx": ["dust", "ring"], "sound": "stamp_slam"},
+    {"id": "lossadjuster_writeoff", "name": "Write-off", "note": "A white square on the ground. Things inside it stop existing.",
+      "rest": 6, "windup": 1.2, "recover": 0.6, "motion": "attack", "aim": "point", "range": 16,
+      "acts": [
+        {"do": "blast", "radius": 3, "power": 10.4, "harm": "shock"},
+        {"do": "blast", "radius": 3, "power": 5.2, "delay": 0.9, "harm": "shock"}
+      ],
+      "fx": ["arc", "glass"], "sound": "writeoff"},
+    {"id": "lossadjuster_claim", "name": "Open a claim", "note": "Your name, on every screen. The next blow counts for more.",
+      "rest": 15, "windup": 0.8, "recover": 0.4, "motion": "cast", "aim": "target", "range": 18,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "marked", "seconds": 8, "power": 0.3}, {"effect": "silence", "seconds": 1.5}], "who": "foes"}
+      ],
+      "fx": ["ring", "ring"], "sound": "strobe_flag"},
+    {"id": "lossadjuster_documents", "name": "Supporting documents", "note": "An adjuster steps out of the racks.",
+      "rest": 40, "windup": 1.3, "recover": 0.7, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "adjuster", "count": 1, "seconds": 90}
+      ],
+      "fx": ["", "smoke"], "sound": "file_summon"},
+    {"id": "lossadjuster_audit", "name": "Audit", "note": "A line of white light across the whole hall. It goes around. So should you.",
+      "rest": 13, "windup": 1.4, "recover": 0.8, "motion": "attack", "aim": "way", "range": 20,
+      "acts": [
+        {"do": "beam", "length": 20, "width": 1, "seconds": 3.6, "power": 6.5, "more": 0, "harm": "shock", "sweep": -190}
+      ],
+      "fx": ["arc", "arc"], "sound": "audit_beam"},
+    {"id": "lossadjuster_queue", "name": "Witnesses", "note": "Two attendants stand and take a number.",
+      "rest": 45, "windup": 1.3, "recover": 0.7, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "attendant", "count": 2, "seconds": 90}
+      ],
+      "fx": ["ring", "rise"], "sound": "call_next"},
+    {"id": "lossadjuster_close", "name": "Close the file", "note": "Kneels in the middle of the hall. Leave the circle.",
+      "rest": 24, "windup": 2.8, "recover": 1.8, "motion": "cast", "aim": "own", "range": 11,
+      "acts": [
+        {"do": "blast", "radius": 11, "power": 19.6, "harm": "shock", "gives": [{"effect": "stun", "seconds": 1}], "push": 3}
+      ],
+      "fx": ["arc", "glass"], "sound": "file_close"}
+  ]
+}
