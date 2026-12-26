@@ -1,0 +1,11 @@
+{
+  // Pictures, sounds and maps for the page. `make assets` writes them, and Cloudflare hands them out by itself.
+  // The script is asked only for what is not there: it says so without the long life that `_headers` gives to files.
+  "name": "ermo-assets",
+  "main": "missing.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../.build/assets" },
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false
+}
