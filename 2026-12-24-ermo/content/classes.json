@@ -1,0 +1,31 @@
+{
+  "classes": [
+    {"id": "warden", "name": "Warden", "note": "Stands in the door. Usually brings the door.",
+      "sheets": ["people/warden_m", "people/warden_f"], "attributes": [12, 7, 14, 7], "life": [134, 13], "charge": [52, 2], "weapons": ["baton", "axe"], "strike": "warden_strike", "gear": ["road_baton", "car_door", "work_coat", "taped_shoes", "pry_bar"],
+      "bag": [["bandage", 4], ["warm_cell", 2], ["tin_stew", 1]], "accent": "#7fa3c7"},
+    {"id": "breaker", "name": "Breaker", "note": "Took buildings down for a living. The buildings ran out.",
+      "sheets": ["people/breaker_m", "people/breaker_f"], "attributes": [15, 6, 12, 7], "life": [145, 18], "charge": [50, 2], "weapons": ["sledge"], "strike": "breaker_strike", "gear": ["post_maul", "work_coat", "taped_shoes", "pry_bar"],
+      "bag": [["bandage", 4], ["warm_cell", 2], ["tin_stew", 1]], "accent": "#d0703c"},
+    {"id": "outrider", "name": "Outrider", "note": "Sees you first. Decides later.",
+      "sheets": ["people/outrider_m", "people/outrider_f"], "attributes": [7, 16, 8, 9], "life": [84, 9], "charge": [60, 2.4], "weapons": ["rifle"], "strike": "outrider_strike", "gear": ["nail_rifle", "work_coat", "taped_shoes", "pry_bar"],
+      "bag": [["bandage", 4], ["warm_cell", 2], ["tin_stew", 1]], "accent": "#b9a56a"},
+    {"id": "operator", "name": "Operator", "note": "Still knows the passwords.",
+      "sheets": ["people/operator_m", "people/operator_f"], "attributes": [6, 12, 8, 14], "life": [92, 10], "charge": [72, 3], "weapons": ["terminal", "pistol"], "strike": "operator_strike", "gear": ["cracked_tablet", "work_coat", "taped_shoes", "pry_bar"],
+      "bag": [["bandage", 3], ["warm_cell", 3], ["tin_stew", 1]], "accent": "#54c3b4"},
+    {"id": "burner", "name": "Burner", "note": "Knows what burns, and for how long.",
+      "sheets": ["people/burner_m", "people/burner_f"], "attributes": [8, 13, 10, 9], "life": [92, 10], "charge": [64, 2.6], "weapons": ["lance"], "strike": "burner_strike", "gear": ["weed_burner", "work_coat", "taped_shoes", "pry_bar"],
+      "bag": [["bandage", 4], ["warm_cell", 2], ["tin_stew", 1]], "accent": "#f08a2c"},
+    {"id": "medic", "name": "Medic", "note": "The dose makes the difference.",
+      "sheets": ["people/medic_m", "people/medic_f"], "attributes": [6, 12, 10, 12], "life": [90, 11], "charge": [70, 2.8], "weapons": ["injector"], "strike": "medic_strike", "gear": ["vet_injector", "work_coat", "taped_shoes", "pry_bar"],
+      "bag": [["bandage", 3], ["warm_cell", 3], ["tin_stew", 1]], "accent": "#8fbf6a"},
+    {"id": "porter", "name": "Porter", "note": "A pack frame with a truck jack for a back. It has never dropped anything. Ask it.",
+      "sheets": ["people/porter"], "attributes": [14, 5, 14, 7], "life": [114, 12], "charge": [90, 2], "weapons": ["baton", "axe", "sledge"], "strike": "porter_strike", "gear": ["road_baton", "work_coat", "taped_shoes", "feed_sack", "pry_bar"],
+      "bag": [["warm_cell", 4], ["bandage", 3]], "accent": "#a08f6c", "hand": true},
+    {"id": "fitter", "name": "Fitter", "note": "Long arms and a drawer of fuses. It fixed its own left hand and would like you to look.",
+      "sheets": ["people/fitter"], "attributes": [9, 10, 11, 10], "life": [106, 8.5], "charge": [96, 2.4], "weapons": ["baton", "lance"], "strike": "fitter_strike", "gear": ["road_baton", "work_coat", "taped_shoes", "pry_bar"],
+      "bag": [["warm_cell", 4], ["bandage", 2]], "accent": "#c08a4e", "hand": true},
+    {"id": "lookout", "name": "Lookout", "note": "One good lens, two quick legs. It saw you first and wrote down the time.",
+      "sheets": ["people/lookout"], "attributes": [6, 17, 7, 10], "life": [76, 8], "charge": [90, 2.2], "weapons": ["rifle", "pistol"], "strike": "lookout_strike", "gear": ["nail_rifle", "work_coat", "taped_shoes", "pry_bar"],
+      "bag": [["warm_cell", 4], ["bandage", 2]], "accent": "#7f9c78", "hand": true}
+  ]
+}

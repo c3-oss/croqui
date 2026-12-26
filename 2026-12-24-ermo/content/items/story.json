@@ -1,0 +1,7 @@
+{"items": [
+  {"id": "receiver", "name": "Night receiver", "note": "Built to hear eleven seconds.", "icon": "story/receiver", "kind": "key", "tier": 1, "weight": 0, "stack": 1, "bound": true, "value": 0},
+  {"id": "delivery_receipt", "name": "Delivery receipt", "note": "ONE BATTERY. CONDITION: FAIR. ONE SCRATCH (PRIOR). COLLECTED WITH THANKS.", "icon": "story/delivery_receipt", "kind": "key", "tier": 1, "weight": 0, "stack": 1, "value": 0, "bound": true},
+  {"id": "route_log", "name": "Route 9 log", "note": "No one home. No one home. No one home.", "icon": "story/route_log", "kind": "key", "tier": 1, "weight": 0, "stack": 1, "value": 0, "bound": true},
+  {"id": "deferral_tag", "name": "Deferral tag", "note": "A wrist tag. Four degrees, a name, no date of return.", "icon": "story/deferral_tag", "kind": "key", "tier": 1, "weight": 0, "stack": 1, "value": 0, "bound": true},
+  {"id": "signature_card", "name": "Signature card", "note": "One line, left blank.", "icon": "story/signature_card", "kind": "key", "tier": 1, "weight": 0, "stack": 1, "value": 0, "bound": true}
+]}

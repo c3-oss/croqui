@@ -1,0 +1,147 @@
+{
+  "quests": [
+    {
+      "id": "w_notice",
+      "name": "Service of Notice",
+      "act": "work",
+      "level": 10,
+      "note": "Hollis has a paper for Dov, of Halfway: sixty-one cells outstanding on a refrigerator, bought on installments in 2031, one payment short. The Collectors may not enter a hold. You may.",
+      "steps": [
+        {"text": "Put the paper in Dov's hand", "goal": {"talk": "dov"}, "map": "halfway", "place": "market"},
+        {"text": "Report to Hollis", "goal": {"talk": "hollis"}, "map": "cinder", "place": "impound"}
+      ],
+      "xp": 900,
+      "cells": 80
+    },
+    {
+      "id": "w_kilos",
+      "name": "Ninety Kilos",
+      "act": "work",
+      "level": 7,
+      "note": "A picker lives on ninety kilos a day. Marisol Quint has a bad knee this week and is about ten short. She will show you where to put your feet.",
+      "steps": [
+        {"text": "Dig ten pieces of slag out of the heaps", "goal": {"hold": ["slag", 10]}, "map": "cinder", "place": "pickers_row"},
+        {"text": "Drop them at Marisol's hut", "goal": {"talk": "marisol"}, "map": "cinder", "place": "pickers_row"}
+      ],
+      "xp": 220,
+      "cells": 65,
+      "trade": ["foundry", 35],
+      "again": 6.0
+    },
+    {
+      "id": "w_feet",
+      "name": "Warm Feet",
+      "act": "work",
+      "level": 9,
+      "note": "Cinderhounds come down off the seams at night and sleep under the huts, because the huts are cool. Then the huts are not. Pickers' Row has burned twice this month, and both times something underneath had only wanted a nap.",
+      "steps": [
+        {"text": "Put down five cinderhounds around the Row", "goal": {"slay": ["cinderhound", 5]}, "map": "cinder", "place": "pickers_row"},
+        {"text": "Tell Marisol Quint she can go to bed", "goal": {"talk": "marisol"}, "map": "cinder", "place": "pickers_row"}
+      ],
+      "xp": 720,
+      "cells": 65,
+      "gives": [["burn_salve", 3]]
+    },
+    {
+      "id": "w_air",
+      "name": "Air",
+      "act": "work",
+      "level": 13,
+      "note": "Nine divers went down in sealed suits to salvage the center, and were told to stay down until they heard a bell. The bell was on a boat. They still walk about down there. Oren Blau has a list, and he knows which of them had good knees.",
+      "steps": [
+        {"text": "Bring up four waders", "goal": {"slay": ["wader", 4]}, "map": "lowwater", "place": "dive_rope"},
+        {"text": "Tell Oren Blau which names", "goal": {"talk": "oren"}, "map": "lowwater", "place": "dive_rope"}
+      ],
+      "xp": 1400,
+      "cells": 130,
+      "gives": [["waders", 1]]
+    },
+    {
+      "id": "w_hold",
+      "name": "Hold Music",
+      "act": "work",
+      "level": 15,
+      "note": "Number Sixty-One sat for three years listening to four minutes of music. Somebody in the next chair told him it was longer than that, and that hardly anyone had reached the end. He would like to know. He would also like you to stay in the room.",
+      "steps": [
+        {"text": "Bring three headsets from attendants", "goal": {"hold": ["headset", 3]}, "map": "lowwater", "place": "dispatch_board"},
+        {"text": "Sit with Number Sixty-One", "goal": {"talk": "sixtyone"}, "map": "lowwater", "place": "call_centre"}
+      ],
+      "xp": 1850,
+      "cells": 170,
+      "trade": ["electrics", 120]
+    },
+    {
+      "id": "w_drums",
+      "name": "Label Everything",
+      "act": "work",
+      "level": 12,
+      "note": "Rurik Haas buys drums out of Cinder without labels, because they are cheaper, and then has to find out what is in them, which is not. He would like you to go and read whatever is written on the ones at the bottom.",
+      "steps": [
+        {"text": "Read the drums at the bottom of the stack", "goal": {"touch": ["cinder", "drum_yard"]}, "map": "cinder", "place": "drum_yard"},
+        {"text": "Get four measures of coolant, from cooler units or bought", "goal": {"hold": ["coolant", 4]}, "map": "fulfilment", "place": "cooler_hall"},
+        {"text": "Tell Rurik Haas, slowly", "goal": {"talk": "rurik"}, "map": "tether", "place": "still"}
+      ],
+      "xp": 1250,
+      "cells": 110,
+      "gives": [["purge", 2]],
+      "trade": ["chemistry", 130]
+    },
+    {
+      "id": "w_desk",
+      "name": "Lane 9",
+      "act": "work",
+      "level": 18,
+      "note": "Benno Osei found an order from the Assay in an old ledger: one item, placed in 2032, status PICKING. It has been picking for five years. It has a name on it that he is not going to say, and he is smiling.",
+      "steps": [
+        {"text": "Find the parcel in Lane 9", "goal": {"touch": ["fulfilment", "lane_nine"]}, "map": "fulfilment", "place": "lane_nine"},
+        {"text": "Stop three pickers from filing it again", "goal": {"slay": ["picker", 3]}, "map": "fulfilment", "place": "lane_nine"},
+        {"text": "Deliver it to Odile Ranft", "goal": {"talk": "odile"}, "map": "halfway", "place": "exchange"}
+      ],
+      "xp": 2600,
+      "cells": 240
+    },
+    {
+      "id": "w_blind",
+      "name": "Blind",
+      "act": "work",
+      "level": 20,
+      "note": "The herd on the White cannot see. It goes toward light, all of it, at once. Tomas Eide keeps them quiet with his voice. Five of them have stopped listening, and the others follow whoever runs first.",
+      "steps": [
+        {"text": "Put down the five that lead", "goal": {"slay": ["bleached", 5]}, "map": "white", "place": "herder_camp"},
+        {"text": "Come back quietly", "goal": {"talk": "tomas"}, "map": "white", "place": "herder_camp"}
+      ],
+      "xp": 3150,
+      "cells": 290,
+      "gives": [["jerky", 4]],
+      "trade": ["tailoring", 120]
+    },
+    {
+      "id": "w_courtesy",
+      "name": "Courtesy",
+      "act": "work",
+      "level": 24,
+      "note": "The ambulance on the Glasswood road has a small light in the cab, over the seat, and it has been on for years. Ilse cannot reach the switch, she says; it is on the driver's side, and the driver is still in it. She would like it dark. She says so would he.",
+      "steps": [
+        {"text": "Put out the light in the ambulance", "goal": {"touch": ["glasswood", "ambulance"]}, "map": "glasswood", "place": "ambulance"},
+        {"text": "Tell Ilse", "goal": {"talk": "ilse"}, "map": "glasswood", "place": "dark_camp"}
+      ],
+      "xp": 4450,
+      "cells": 415,
+      "gives": [["keepsake_ampoule", 1]]
+    },
+    {
+      "id": "w_estimate",
+      "name": "Estimated Waiting Time",
+      "act": "work",
+      "level": 28,
+      "note": "The Clerk has a sign that says how long the wait is. It has said FOUR MINUTES since 2033. It is not in the Clerk's power to change it. It might be in yours, with two memory cores and a kind lie, or the truth.",
+      "steps": [
+        {"text": "Take two memory cores out of fallen servers", "goal": {"hold": ["memory_core", 2]}, "map": "choir", "place": "cold_aisle"},
+        {"text": "Tell the Clerk what to put", "goal": {"talk": "clerk"}, "map": "choir", "place": "ticket_hall"}
+      ],
+      "xp": 5900,
+      "cells": 555,
+      "gives": [["dense_cell", 3]]
+    }
+  ]
+}

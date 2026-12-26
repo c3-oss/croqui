@@ -1,0 +1,114 @@
+{
+  "monsters": [
+    {"id": "tote", "name": "Tote", "note": "Carries one item. Today it is a battery.",
+      "sheet": "beasts/tote", "family": "stale", "brain": "swarm", "level": [13, 19], "life": 21, "armor": 0, "resists": {"shock": -0.35, "toxin": 0.15, "cold": 0.1},
+      "speed": [2, 5], "radius": 0.35, "height": 0.5, "sight": 12,
+      "skills": [
+        {"skill": "tote_bump", "near": 0, "far": 1, "weight": 2},
+        {"skill": "tote_burst", "near": 0, "far": 1.4, "weight": 1.5}
+      ],
+      "xp": 2, "loot": "tote", "lamps": [{"at": [0.3, 0, 0.2], "color": "#ff9226", "radius": 2, "power": 0.6, "flicker": "pulse"}]},
+    {"id": "picker", "name": "Picker", "note": "Ninety-nine point nine percent accurate, and looking for the rest.",
+      "sheet": "beasts/picker", "family": "stale", "brain": "rush", "level": [14, 19], "life": 94, "armor": 35, "resists": {"shock": -0.35, "toxin": 0.15, "cold": 0.1},
+      "speed": [1.8, 4.3], "radius": 0.55, "height": 2.6, "sight": 13,
+      "skills": [
+        {"skill": "picker_pick", "near": 0, "far": 2.2, "weight": 3},
+        {"skill": "picker_reach", "near": 2.5, "far": 4.5, "weight": 2},
+        {"skill": "picker_place", "near": 0, "far": 2.3}
+      ],
+      "xp": 6, "loot": "picker", "lamps": [{"at": [0.15, 0, 2.45], "color": "#ff9226", "radius": 4, "power": 0.8, "flicker": "steady"}], "lines": ["Item located.", "This item is not on the shelf.", "Picking.", "Please do not re-shelve yourself."]},
+    {"id": "shiftlead", "name": "Shift Lead", "note": "The floor has not missed a target since it was left alone.",
+      "sheet": "beasts/shiftlead", "scale": 1.25, "family": "stale", "brain": "boss", "level": [19, 19], "life": 2556, "armor": 55, "resists": {"shock": -0.35, "toxin": 0.15, "cold": 0.1},
+      "speed": [1.6, 4], "radius": 0.9, "height": 4.2, "sight": 22,
+      "skills": [
+        {"skill": "shiftlead_baton", "near": 0, "far": 2.5, "weight": 3},
+        {"skill": "shiftlead_shelves", "near": 4, "far": 18, "weight": 2},
+        {"skill": "shiftlead_lights", "near": 0, "far": 20},
+        {"skill": "shiftlead_totes", "near": 0, "far": 20, "weight": 1.5}
+      ],
+      "xp": 123, "loot": "shiftlead", "lamps": [{"at": [0.35, 0, 3.05], "color": "#ff9226", "radius": 9, "power": 0.5, "flicker": "steady"}, {"at": [0.5, 0.3, 2.6], "color": "#eaf2ff", "radius": 8, "power": 0.9, "flicker": "steady"}], "lines": ["Welcome to the floor. You are late.", "Visitors must be accompanied or picked."],
+      "phases": [
+        {"below": 0.66, "skills": [{"skill": "shiftlead_pickers", "near": 0, "far": 22, "weight": 2}, {"skill": "shiftlead_pointer", "near": 2, "far": 13, "weight": 2}], "says": "Shift two to the floor, please. Take your time. No, less."},
+        {"below": 0.33, "skills": [{"skill": "shiftlead_quota", "near": 0, "far": 7, "weight": 2}], "says": "We are four units behind. I am not angry.", "gives": [{"effect": "haste", "seconds": 600, "power": 0.2}]}
+      ]}
+  ],
+  "skills": [
+    {"id": "tote_burst", "name": "Damaged in transit", "note": "Beeps three times and bursts.",
+      "rest": 1, "windup": 0.8, "recover": 0.1, "motion": "cast", "aim": "own", "range": 1.9,
+      "acts": [
+        {"do": "blast", "radius": 1.9, "power": 27, "harm": "shock", "push": 1},
+        {"do": "heal", "amount": -9, "who": "me"}
+      ],
+      "fx": ["sparks", "explosion"], "sound": "battery_burst"},
+    {"id": "tote_bump", "name": "Excuse me", "note": "At ankle height.",
+      "rest": 2.2, "windup": 0.45, "recover": 0.6, "motion": "attack", "aim": "way", "range": 1,
+      "acts": [
+        {"do": "strike", "arc": 60, "reach": 0.9, "power": 8.1, "harm": "blunt"}
+      ],
+      "fx": ["", "sparks"], "sound": "plastic_bump"},
+    {"id": "picker_pick", "name": "Two at once", "note": "Both arms, one right after the other.",
+      "rest": 2, "windup": 0.55, "recover": 0.6, "motion": "attack", "aim": "way", "range": 2.2,
+      "acts": [
+        {"do": "strike", "arc": 60, "reach": 2, "power": 15.6, "harm": "pierce"},
+        {"do": "strike", "arc": 60, "reach": 2, "power": 15.6, "harm": "pierce"}
+      ],
+      "fx": ["", "sparks"], "sound": "arm_stab"},
+    {"id": "picker_reach", "name": "Reach", "note": "One arm goes out four meters and comes back with you.",
+      "rest": 6, "windup": 0.7, "recover": 0.6, "motion": "attack", "aim": "way", "range": 4.5,
+      "acts": [
+        {"do": "shoot", "speed": 18, "range": 4.5, "power": 26, "harm": "pierce", "width": 0.4, "push": -4, "look": "arm"}
+      ],
+      "fx": ["", "sparks"], "sound": "arm_reach"},
+    {"id": "picker_place", "name": "Place", "note": "Puts you where the order says, hard.",
+      "rest": 7, "windup": 1, "recover": 0.9, "motion": "cast", "aim": "way", "range": 2.4,
+      "acts": [
+        {"do": "strike", "arc": 90, "reach": 2.4, "power": 57.3, "harm": "blunt", "gives": [{"effect": "stun", "seconds": 0.7}]}
+      ],
+      "fx": ["sparks", "scrap"], "sound": "arm_slam"},
+    {"id": "shiftlead_baton", "name": "Performance talk", "note": "Brief, and to the point.",
+      "rest": 2, "windup": 0.5, "recover": 0.6, "motion": "attack", "aim": "way", "range": 2.4,
+      "acts": [
+        {"do": "strike", "arc": 110, "reach": 2.3, "power": 7.2, "harm": "shock", "gives": [{"effect": "shocked", "seconds": 3, "power": 0.15}]}
+      ],
+      "fx": ["", "sparks"], "sound": "clamp_slam"},
+    {"id": "shiftlead_shelves", "name": "Aisle change", "note": "A row of shelving crosses the floor. Stand where it is not.",
+      "rest": 7, "windup": 1.2, "recover": 0.8, "motion": "attack", "aim": "way", "range": 18,
+      "acts": [
+        {"do": "shoot", "speed": 9, "range": 20, "power": 16.4, "harm": "blunt", "width": 2.6, "pierce": 20, "push": 4, "look": "shelf"}
+      ],
+      "fx": ["dust", "dust"], "sound": "shelves_move"},
+    {"id": "shiftlead_lights", "name": "Energy saving", "note": "Turns the lights off. It can still see.",
+      "rest": 22, "windup": 0.8, "recover": 0.5, "motion": "cast", "aim": "own", "range": 22,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "dark", "seconds": 9}], "who": "foes", "radius": 22},
+        {"do": "give", "gives": [{"effect": "haste", "seconds": 9, "power": 0.25}], "who": "me"}
+      ],
+      "fx": ["arc", "ring"], "sound": "breaker_off"},
+    {"id": "shiftlead_totes", "name": "All hands", "note": "Five totes from the charging wall.",
+      "rest": 24, "windup": 1, "recover": 0.6, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "tote", "count": 5, "seconds": 45}
+      ],
+      "fx": ["", "rise"], "sound": "tote_call"},
+    {"id": "shiftlead_pickers", "name": "Shift two", "note": "Two pickers come down from the rail.",
+      "rest": 40, "windup": 1.2, "recover": 0.8, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "picker", "count": 2, "seconds": 90}
+      ],
+      "fx": ["", "rise"], "sound": "rail_descend"},
+    {"id": "shiftlead_pointer", "name": "Highlighted", "note": "Marks a place on the floor. The mark grows twice.",
+      "rest": 6, "windup": 0.75, "recover": 0.6, "motion": "attack", "aim": "point", "range": 12,
+      "acts": [
+        {"do": "blast", "radius": 1.8, "power": 8.5, "harm": "shock"},
+        {"do": "blast", "radius": 2.6, "power": 8.5, "delay": 0.5, "harm": "shock"},
+        {"do": "blast", "radius": 3.4, "power": 8.5, "delay": 1, "harm": "shock"}
+      ],
+      "fx": ["", "arc"], "sound": "laser_mark"},
+    {"id": "shiftlead_quota", "name": "Quota", "note": "Everything within seven meters is behind schedule.",
+      "rest": 14, "windup": 1.5, "recover": 1.2, "motion": "attack", "aim": "own", "range": 7,
+      "acts": [
+        {"do": "blast", "radius": 7, "power": 23.7, "harm": "shock", "gives": [{"effect": "stun", "seconds": 0.8}]}
+      ],
+      "fx": ["arc", "sparks"], "sound": "alarm_discharge"}
+  ]
+}

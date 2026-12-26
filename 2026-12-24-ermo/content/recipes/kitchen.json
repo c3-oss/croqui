@@ -1,0 +1,14 @@
+{"recipes": [
+  {"id": "tallow", "station": "stove", "trade": "kitchen", "level": 1, "takes": [["stringy_meat", 2]], "gives": ["tallow", 1], "seconds": 5, "xp": 5},
+  {"id": "tin_stew", "station": "stove", "trade": "kitchen", "level": 1, "takes": [["dented_tin", 1], ["stringy_meat", 1], ["bittergrass", 1]], "gives": ["tin_stew", 1], "seconds": 6, "xp": 5},
+  {"id": "bone_broth", "station": "stove", "trade": "kitchen", "level": 3, "takes": [["stringy_meat", 2], ["tallow", 1], ["bittergrass", 1]], "gives": ["bone_broth", 1], "seconds": 7, "xp": 9},
+  {"id": "fish_skewer", "station": "stove", "trade": "kitchen", "level": 5, "takes": [["silt_fish", 2], ["char", 1]], "gives": ["fish_skewer", 1], "seconds": 7, "xp": 13},
+  {"id": "reed_bread", "station": "stove", "trade": "kitchen", "level": 6, "takes": [["reed", 4], ["tallow", 1]], "gives": ["reed_bread", 1], "seconds": 8, "xp": 15},
+  {"id": "jerky", "station": "stove", "trade": "kitchen", "level": 7, "takes": [["stringy_meat", 3], ["salt", 1]], "gives": ["jerky", 1], "seconds": 7, "xp": 17},
+  {"id": "reed_coffee", "station": "stove", "trade": "kitchen", "level": 8, "takes": [["reed", 3], ["char", 1], ["warm_cell", 1]], "gives": ["reed_coffee", 1], "seconds": 7, "xp": 19},
+  {"id": "fish_supper", "station": "stove", "trade": "kitchen", "level": 11, "takes": [["silt_fish", 3], ["reed_bread", 1], ["salt", 1]], "gives": ["fish_supper", 1], "seconds": 12, "xp": 41},
+  {"id": "long_table", "station": "stove", "trade": "kitchen", "level": 15, "takes": [["fish_supper", 1], ["tin_stew", 1], ["reed_coffee", 1], ["diesel", 1]], "gives": ["long_table", 1], "seconds": 20, "xp": 108},
+  {"id": "jerky_rack", "station": "stove", "trade": "kitchen", "level": 13, "takes": [["stringy_meat", 14], ["salt", 5]], "gives": ["jerky", 5], "seconds": 28, "xp": 70},
+  {"id": "long_table_hall", "station": "stove", "trade": "kitchen", "level": 17, "takes": [["fish_supper", 4], ["reed_coffee", 4], ["tin_stew", 4], ["reed_bread", 2], ["bone_broth", 2], ["diesel", 2]], "gives": ["long_table", 5], "seconds": 80, "xp": 360},
+  {"id": "fish_supper_pot", "station": "stove", "trade": "kitchen", "level": 19, "takes": [["silt_fish", 15], ["reed_bread", 6], ["salt", 6]], "gives": ["fish_supper", 6], "seconds": 54, "xp": 190}
+]}

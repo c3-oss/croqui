@@ -1,0 +1,146 @@
+{
+  "monsters": [
+    {"id": "glassdeer", "name": "Glass Stag", "note": "Beautiful at a distance. Keep it.",
+      "sheet": "beasts/glassdeer", "family": "glass", "brain": "rush", "level": [20, 25], "life": 84, "armor": 25, "resists": {"blunt": -0.35, "pierce": 0.25, "cold": 0.4, "toxin": 0.2},
+      "speed": [1.2, 6.2], "radius": 0.6, "height": 2.3, "sight": 14,
+      "skills": [
+        {"skill": "glassdeer_antler", "near": 0, "far": 2.1, "weight": 3},
+        {"skill": "glassdeer_charge", "near": 3, "far": 9, "weight": 2},
+        {"skill": "glassdeer_shed", "near": 0, "far": 5}
+      ],
+      "xp": 3, "loot": "glassdeer", "lamps": [{"at": [0, 0, 1.7], "color": "#93cdb9", "radius": 3, "power": 0.35, "flicker": "pulse"}], "fx": [{"kind": "glints", "at": [0, 0, 1.9], "size": 0.6}]},
+    {"id": "bloomed", "name": "Bloomed", "note": "Someone who lay down here for a minute.",
+      "sheet": "beasts/bloomed", "family": "glass", "brain": "rush", "level": [21, 26], "life": 117, "armor": 30, "resists": {"blunt": -0.35, "pierce": 0.25, "cold": 0.4, "toxin": 0.2},
+      "speed": [0.7, 1.8], "radius": 0.5, "height": 1.8, "sight": 9,
+      "skills": [
+        {"skill": "bloomed_hand", "near": 0, "far": 1.7, "weight": 3},
+        {"skill": "bloomed_bloom", "near": 0, "far": 3, "weight": 2},
+        {"skill": "bloomed_burst", "near": 2, "far": 5}
+      ],
+      "xp": 3, "loot": "bloomed", "lamps": [{"at": [0, 0, 1], "color": "#7a7bff", "radius": 4, "power": 0.9, "flicker": "pulse"}], "fx": [{"kind": "spores", "at": [0, 0, 0.6], "size": 1}], "lines": ["Is it morning?", "Lie down. It is warm.", "I only closed my eyes.", "Shh. They are nearly quiet."]},
+    {"id": "unlit", "name": "Unlit", "note": "Kind people, mostly. They will put your fire out while you sleep beside it.",
+      "sheet": "beasts/unlit", "family": "person", "brain": "ambush", "level": [21, 29], "life": 90, "armor": 20, "resists": {"toxin": -0.3, "fire": -0.1},
+      "speed": [1.2, 4.6], "radius": 0.38, "height": 1.8, "sight": 13,
+      "skills": [
+        {"skill": "unlit_knife", "near": 0, "far": 1.6, "weight": 3},
+        {"skill": "unlit_snuff", "near": 2, "far": 9, "weight": 1.5},
+        {"skill": "unlit_step", "near": 3, "far": 8, "weight": 2}
+      ],
+      "xp": 3, "loot": "unlit", "lines": ["You are very loud to look at.", "Let me get that light for you.", "It hears you when you shine.", "Sleep if you like. We will keep it dark."]},
+    {"id": "orchard", "name": "The Orchard", "note": "Eleven people who fell asleep close together.",
+      "sheet": "beasts/orchard", "family": "glass", "brain": "boss", "level": [26, 26], "life": 2956, "armor": 40, "resists": {"blunt": -0.35, "pierce": 0.25, "cold": 0.4, "toxin": 0.2},
+      "speed": [0, 0], "radius": 1.4, "height": 6, "sight": 24,
+      "skills": [
+        {"skill": "orchard_roots", "near": 2, "far": 15, "weight": 3},
+        {"skill": "orchard_limb", "near": 0, "far": 10, "weight": 3},
+        {"skill": "orchard_pollen", "near": 0, "far": 14, "weight": 1.5}
+      ],
+      "xp": 66, "loot": "orchard", "lamps": [{"at": [0, 0, 3.5], "color": "#93cdb9", "radius": 10, "power": 0.7, "flicker": "pulse"}], "fx": [{"kind": "glints", "at": [0, 0, 4.2], "size": 2}, {"kind": "spores", "at": [0, 0, 1], "size": 4}], "lines": ["Is it time?", "We were told someone would come."],
+      "phases": [
+        {"below": 0.66, "skills": [{"skill": "orchard_fruit", "near": 0, "far": 24, "weight": 2}, {"skill": "orchard_chord", "near": 0, "far": 10, "weight": 2}], "says": "There is room for one more. There is always room."},
+        {"below": 0.33, "skills": [{"skill": "orchard_lullaby", "near": 3, "far": 14, "weight": 2}, {"skill": "orchard_shatter", "near": 0, "far": 15, "weight": 2}], "says": "Wake us, or lie down. Please choose."}
+      ]}
+  ],
+  "skills": [
+    {"id": "glassdeer_antler", "name": "Crown", "note": "Lowers the crown and turns it.",
+      "rest": 2, "windup": 0.62, "recover": 0.6, "motion": "attack", "aim": "way", "range": 2.1,
+      "acts": [
+        {"do": "strike", "arc": 120, "reach": 2, "power": 10.8, "harm": "pierce", "gives": [{"effect": "bleed", "seconds": 3, "power": 0.96}]}
+      ],
+      "fx": ["", "glass"], "sound": "antler_swing"},
+    {"id": "glassdeer_charge", "name": "Clearing", "note": "One hoof scrapes. Then nine meters.",
+      "rest": 6, "windup": 0.85, "recover": 0.9, "motion": "run", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "dash", "distance": 9, "speed": 14, "power": 15.7, "push": 2, "gives": [{"effect": "bleed", "seconds": 4, "power": 1.45}]}
+      ],
+      "fx": ["glass", "glass"], "sound": "hoof_charge"},
+    {"id": "glassdeer_shed", "name": "Shed", "note": "Stands still and rings. The splinters go out on the last note.",
+      "rest": 7, "windup": 0.85, "recover": 0.8, "motion": "cast", "aim": "own", "range": 6,
+      "acts": [
+        {"do": "shoot", "speed": 14, "range": 6.5, "power": 8.4, "harm": "pierce", "count": 12, "spread": 360, "width": 0.3, "look": "glass", "gives": [{"effect": "bleed", "seconds": 3, "power": 1.21}]}
+      ],
+      "fx": ["glass", "glass"], "sound": "glass_shed"},
+    {"id": "bloomed_hand", "name": "Hand", "note": "It only wants help getting up.",
+      "rest": 2.2, "windup": 0.8, "recover": 0.7, "motion": "attack", "aim": "way", "range": 1.6,
+      "acts": [
+        {"do": "strike", "arc": 80, "reach": 1.5, "power": 17.3, "harm": "cold", "gives": [{"effect": "chill", "seconds": 3, "power": 0.3}]}
+      ],
+      "fx": ["", "glass"], "sound": "glass_hand"},
+    {"id": "bloomed_bloom", "name": "Bloom", "note": "Breathes out. The ground around it sets.",
+      "rest": 8, "windup": 0.9, "recover": 0.8, "motion": "cast", "aim": "own", "range": 3,
+      "acts": [
+        {"do": "field", "radius": 2.8, "seconds": 10, "every": 0.5, "who": "foes", "power": 3.11, "harm": "toxin", "gives": [{"effect": "slow", "seconds": 1, "power": 0.45}], "look": "spores"}
+      ],
+      "fx": ["spores", "glass"], "sound": "spore_breath"},
+    {"id": "bloomed_burst", "name": "Give way", "note": "Leans forward until something cracks.",
+      "rest": 9, "windup": 1.1, "recover": 1, "motion": "attack", "aim": "point", "range": 5,
+      "acts": [
+        {"do": "blast", "radius": 2.2, "power": 34.6, "harm": "pierce", "gives": [{"effect": "root", "seconds": 1}]}
+      ],
+      "fx": ["glass", "glass"], "sound": "glass_crack"},
+    {"id": "unlit_snuff", "name": "Snuff", "note": "Raises a hand, and your lamp goes out.",
+      "rest": 12, "windup": 0.8, "recover": 0.4, "motion": "cast", "aim": "target", "range": 9,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "dark", "seconds": 7}, {"effect": "exposed", "seconds": 7, "power": 0.15}], "who": "foes"}
+      ],
+      "fx": ["smoke", "ring"], "sound": "lamp_out"},
+    {"id": "unlit_knife", "name": "Kindness", "note": "A short knife, held low.",
+      "rest": 1.8, "windup": 0.6, "recover": 0.6, "motion": "attack", "aim": "way", "range": 1.6,
+      "acts": [
+        {"do": "strike", "arc": 70, "reach": 1.5, "power": 13, "harm": "pierce", "gives": [{"effect": "bleed", "seconds": 4, "power": 1.42}]}
+      ],
+      "fx": ["", "blood"], "sound": "knife"},
+    {"id": "unlit_step", "name": "Closer", "note": "Stops being there. Then is behind you.",
+      "rest": 9, "windup": 0.6, "recover": 0.3, "motion": "run", "aim": "point", "range": 8,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "hidden", "seconds": 2}], "who": "me"},
+        {"do": "dash", "distance": 8, "speed": 16},
+        {"do": "strike", "arc": 360, "reach": 1.8, "power": 15.4, "harm": "pierce"}
+      ],
+      "fx": ["smoke", "smoke"], "sound": "cloth_vanish"},
+    {"id": "orchard_roots", "name": "Roots", "note": "Five cracks run out along the ground.",
+      "rest": 5, "windup": 1, "recover": 0.7, "motion": "attack", "aim": "way", "range": 14,
+      "acts": [
+        {"do": "shoot", "speed": 10, "range": 15, "power": 10.1, "harm": "pierce", "count": 5, "spread": 100, "width": 0.8, "pierce": 9, "look": "roots", "gives": [{"effect": "slow", "seconds": 2, "power": 0.4}]}
+      ],
+      "fx": ["dust", "glass"], "sound": "root_crack"},
+    {"id": "orchard_limb", "name": "Branch", "note": "One of the eleven reaches down.",
+      "rest": 4, "windup": 1.1, "recover": 0.7, "motion": "attack", "aim": "point", "range": 10,
+      "acts": [
+        {"do": "blast", "radius": 2.6, "power": 17.1, "harm": "pierce", "gives": [{"effect": "bleed", "seconds": 4, "power": 0.76}]}
+      ],
+      "fx": ["glass", "glass"], "sound": "branch_slam"},
+    {"id": "orchard_pollen", "name": "Pollen", "note": "Slow violet air. Do not breathe much of it.",
+      "rest": 9, "windup": 0.9, "recover": 0.6, "motion": "attack", "aim": "point", "range": 14,
+      "acts": [
+        {"do": "field", "radius": 3.4, "seconds": 12, "every": 0.5, "who": "foes", "power": 1.14, "harm": "toxin", "gives": [{"effect": "slow", "seconds": 1, "power": 0.3}], "look": "spores"}
+      ],
+      "fx": ["spores", "spores"], "sound": "spore_cloud"},
+    {"id": "orchard_fruit", "name": "Fruit", "note": "Two more get up and walk.",
+      "rest": 32, "windup": 1.4, "recover": 0.8, "motion": "cast", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "bloomed", "count": 2, "seconds": 90}
+      ],
+      "fx": ["glass", "glass"], "sound": "glass_birth"},
+    {"id": "orchard_chord", "name": "Chord", "note": "All eleven breathe in. Get out of the circle, or hit it hard.",
+      "rest": 14, "windup": 1.9, "recover": 1.2, "motion": "cast", "aim": "own", "range": 9,
+      "acts": [
+        {"do": "blast", "radius": 9, "power": 22.7, "harm": "cold", "gives": [{"effect": "chill", "seconds": 5, "power": 0.3}, {"effect": "silence", "seconds": 3}]}
+      ],
+      "fx": ["glass", "ring"], "sound": "glass_chord"},
+    {"id": "orchard_lullaby", "name": "Lie down", "note": "Draws you in under the branches, gently.",
+      "rest": 17, "windup": 1.2, "recover": 1, "motion": "cast", "aim": "own", "range": 14,
+      "acts": [
+        {"do": "push", "distance": -9, "radius": 14},
+        {"do": "blast", "radius": 4.5, "power": 21.5, "delay": 1.3, "harm": "pierce", "gives": [{"effect": "root", "seconds": 1.2}]}
+      ],
+      "fx": ["spores", "spores"], "sound": "lullaby_pull"},
+    {"id": "orchard_shatter", "name": "Leaf fall", "note": "Everything it has left, outward, twice.",
+      "rest": 9, "windup": 1.2, "recover": 1, "motion": "attack", "aim": "own", "range": 15,
+      "acts": [
+        {"do": "shoot", "speed": 9, "range": 16, "power": 8.2, "harm": "pierce", "count": 14, "spread": 360, "width": 0.45, "pierce": 3, "look": "glass"},
+        {"do": "blast", "radius": 3.5, "power": 12.6, "delay": 0.6, "harm": "pierce"}
+      ],
+      "fx": ["glass", "glass"], "sound": "glass_storm"}
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "skills": [
+    {"id": "outrider_strike", "name": "Round", "note": "One round at what you aim at, up to twelve meters away.",
+      "icon": "skill_outrider/strike", "class": "outrider", "place": [1, 0], "level": 1, "ranks": 1, "windup": 0.2, "recover": 0.5, "motion": "shoot", "aim": "way", "range": 12,
+      "acts": [
+        {"do": "shoot", "speed": 30, "range": 12, "power": 1, "look": "bullet", "width": 0.3}
+      ],
+      "fx": ["", "muzzle"], "sound": "rifle_shot"},
+    {"id": "outrider_mark", "name": "Chalk", "note": "A shot that leaves a mark. For ten seconds whatever wears it takes more damage from everyone.",
+      "icon": "skill_outrider/mark", "class": "outrider", "place": [0, 0], "level": 1, "ranks": 5, "cost": [7, 0.5], "rest": 5, "windup": 0.2, "recover": 0.35, "motion": "shoot", "aim": "target", "range": 14,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "marked", "seconds": 10, "power": 0.15}], "who": "foes", "more": 0.03},
+        {"do": "shoot", "speed": 34, "range": 14, "power": 1.2, "more": 0.25, "look": "bullet", "width": 0.35}
+      ],
+      "fx": ["", "tracer"], "sound": "rifle_mark"},
+    {"id": "outrider_snare", "name": "Jaw Trap", "note": "Waits thirty seconds. Holds whoever steps in it, and all who stand close, and opens a wound.",
+      "icon": "skill_outrider/snare", "class": "outrider", "place": [2, 0], "level": 3, "ranks": 5, "cost": [10, 1], "rest": 6, "windup": 0.3, "recover": 0.3, "motion": "work", "aim": "point", "range": 7,
+      "acts": [
+        {"do": "trap", "trigger": 0.9, "seconds": 30, "acts": [{"do": "blast", "radius": 2, "power": 1.5, "more": 0.3, "harm": "pierce", "gives": [{"effect": "root", "seconds": 2.2}, {"effect": "bleed", "seconds": 5, "power": 0.25}]}], "look": "trap"}
+      ],
+      "fx": ["", "scrap"], "sound": "trap_set"},
+    {"id": "outrider_hands", "name": "Steady Hands", "note": "Reflex, and an eye for the soft part.",
+      "icon": "skill_outrider/hands", "class": "outrider", "place": [0, 1], "level": 3, "ranks": 5, "always": [["reflex", 2], ["crit_chance", 0.012]]},
+    {"id": "outrider_long", "name": "Long Round", "note": "Takes a breath first. Goes through everyone in the line.",
+      "icon": "skill_outrider/long", "class": "outrider", "place": [1, 1], "level": 6, "ranks": 5, "cost": [15, 1.4], "rest": 6, "windup": 0.6, "recover": 0.4, "motion": "shoot", "aim": "way", "range": 18,
+      "acts": [
+        {"do": "shoot", "speed": 44, "range": 18, "power": 2.5, "more": 0.48, "width": 0.45, "pierce": 12, "gives": [{"effect": "bleed", "seconds": 4, "power": 0.2}], "look": "bullet"}
+      ],
+      "fx": ["muzzle", "tracer"], "sound": "rifle_long"},
+    {"id": "outrider_feet", "name": "Light Feet", "note": "You walk faster and wait less.",
+      "icon": "skill_outrider/feet", "class": "outrider", "place": [2, 1], "level": 6, "ranks": 5, "always": [["move_speed", 0.02], ["cooldown", 0.02]]},
+    {"id": "outrider_back", "name": "Fall Back", "note": "Leaves a flash where you stood and lands six meters behind it.",
+      "icon": "skill_outrider/back", "class": "outrider", "place": [2, 2], "level": 10, "needs": "outrider_snare", "ranks": 5, "cost": [12, 0.8], "rest": 9, "windup": 0.1, "recover": 0.2, "motion": "cast", "aim": "way", "range": 6,
+      "acts": [
+        {"do": "blast", "radius": 3, "power": 1, "more": 0.2, "gives": [{"effect": "slow", "seconds": 3, "power": 0.5}, {"effect": "weak", "seconds": 3, "power": 0.2}]},
+        {"do": "dash", "distance": -6, "speed": 15},
+        {"do": "give", "gives": [{"effect": "haste", "seconds": 3, "power": 0.2}], "who": "me"}
+      ],
+      "fx": ["", "smoke"], "sound": "flashbang"},
+    {"id": "outrider_hollow", "name": "Hollow Points", "note": "When it goes well, it goes very well.",
+      "icon": "skill_outrider/hollow", "class": "outrider", "place": [0, 2], "level": 10, "ranks": 5, "always": [["crit_damage", 0.08], ["damage", 0.03]]},
+    {"id": "outrider_night", "name": "Night Eyes", "note": "You see farther in the dark, and find more in it.",
+      "icon": "skill_outrider/night", "class": "outrider", "place": [2, 3], "level": 15, "ranks": 5, "always": [["light", 0.8], ["find", 0.04], ["damage", 0.03]]},
+    {"id": "outrider_volley", "name": "Suppression", "note": "Seven rounds in a fan. Anyone it hits does less damage for four seconds.",
+      "icon": "skill_outrider/volley", "class": "outrider", "place": [1, 3], "level": 15, "needs": "outrider_long", "ranks": 5, "cost": [22, 2], "rest": 9, "windup": 0.35, "recover": 0.45, "motion": "shoot", "aim": "way", "range": 11,
+      "acts": [
+        {"do": "shoot", "speed": 28, "range": 11, "power": 0.75, "more": 0.14, "count": 7, "spread": 42, "pierce": 1, "push": 0.4, "gives": [{"effect": "weak", "seconds": 4, "power": 0.2}], "look": "bullet"}
+      ],
+      "fx": ["muzzle", "muzzle"], "sound": "rifle_volley"},
+    {"id": "outrider_zone", "name": "Beaten Zone", "note": "Five seconds of rounds falling on one place.",
+      "icon": "skill_outrider/zone", "class": "outrider", "place": [1, 4], "level": 20, "needs": "outrider_volley", "ranks": 5, "cost": [38, 3], "rest": 35, "windup": 0.5, "recover": 0.4, "motion": "shoot", "aim": "point", "range": 13,
+      "acts": [
+        {"do": "field", "radius": 4.2, "seconds": 5, "every": 0.5, "who": "foes", "power": 0.45, "more": 0.07, "harm": "pierce", "gives": [{"effect": "slow", "seconds": 1, "power": 0.4}], "look": "rounds"}
+      ],
+      "fx": ["muzzle", "dust"], "sound": "rifle_rain"}
+  ]
+}

@@ -1,0 +1,22 @@
+{"items": [
+  {"id": "fasteners", "name": "Fasteners", "note": "Nuts, bolts and four screws that match.", "icon": "parts/fasteners", "kind": "component", "tier": 3, "weight": 0.3, "stack": 40, "value": 5},
+  {"id": "gasket", "name": "Gasket", "note": "The difference between a pump and a fountain.", "icon": "parts/gasket", "kind": "component", "tier": 3, "weight": 0.2, "stack": 40, "value": 19},
+  {"id": "filter", "name": "Filter", "note": "Two layers of cloth with crushed char between them.", "icon": "parts/filter", "kind": "component", "tier": 3, "weight": 0.2, "stack": 40, "value": 26},
+  {"id": "webbing", "name": "Webbing", "note": "Reed cord and cloth, woven flat and riveted at the ends.", "icon": "parts/webbing", "kind": "component", "tier": 3, "weight": 0.6, "stack": 40, "value": 65},
+  {"id": "valve", "name": "Brass valve", "note": "A quarter turn, and a street has water.", "icon": "parts/valve", "kind": "component", "tier": 3, "weight": 0.9, "stack": 40, "value": 52},
+  {"id": "circuit_board", "name": "Circuit board", "note": "Soldered by hand, a little thick in the corners.", "icon": "parts/circuit_board", "kind": "component", "tier": 3, "weight": 0.2, "stack": 40, "value": 44},
+  {"id": "motor", "name": "Motor", "note": "Give it current and stand clear.", "icon": "parts/motor", "kind": "component", "tier": 3, "weight": 2.2, "stack": 40, "value": 81},
+  {"id": "actuator", "name": "Actuator", "note": "An elbow without the person.", "icon": "parts/actuator", "kind": "component", "tier": 3, "weight": 1.5, "stack": 40, "value": 110},
+  {"id": "lens", "name": "Lens", "note": "Ground on the ridge, where hands do not shake.", "icon": "parts/lens", "kind": "component", "tier": 3, "weight": 0.2, "stack": 40, "value": 67},
+  {"id": "lamp_head", "name": "Lamp head", "note": "A coil and a warm cell behind a dish cut from a tin.", "icon": "parts/lamp_head", "kind": "component", "tier": 3, "weight": 0.5, "stack": 40, "value": 28},
+  {"id": "battery_bank", "name": "Battery bank", "note": "Eats salt, gives light.", "icon": "parts/battery_bank", "kind": "component", "tier": 3, "weight": 2.4, "stack": 40, "value": 89},
+  {"id": "steel_tube", "name": "Steel tube", "note": "Rolled from one plate and cleaned out with acid.", "icon": "parts/steel_tube", "kind": "component", "tier": 3, "weight": 2.0, "stack": 40, "value": 76},
+  {"id": "cutting_edge", "name": "Cutting edge", "note": "Ground on slag, finished with tallow.", "icon": "parts/cutting_edge", "kind": "component", "tier": 3, "weight": 1.2, "stack": 40, "value": 65},
+  {"id": "armour_plate", "name": "Armor plate", "note": "Steel on the outside, rubber on the inside.", "icon": "parts/armour_plate", "kind": "component", "tier": 3, "weight": 2.6, "stack": 40, "value": 69},
+  {"id": "glassware", "name": "Glassware", "note": "For measuring, which is most of medicine.", "icon": "parts/glassware", "kind": "component", "tier": 3, "weight": 0.4, "stack": 40, "value": 33},
+  {"id": "compressor", "name": "Compressor", "note": "It goes in the foot of a refrigerator and sounds like a cat.", "icon": "parts/compressor", "kind": "component", "tier": 3, "weight": 9.0, "stack": 40, "value": 335},
+  {"id": "insulated_panel", "name": "Insulated panel", "note": "Foam behind a sheet of steel, with the cold side marked.", "icon": "parts/insulated_panel", "kind": "component", "tier": 3, "weight": 3.5, "stack": 40, "value": 98},
+  {"id": "radio_core", "name": "Radio core", "note": "Three bands and a hiss.", "icon": "parts/radio_core", "kind": "component", "tier": 3, "weight": 0.5, "stack": 40, "value": 110},
+  {"id": "light_guide", "name": "Light guide", "note": "Light goes in at one end and comes out around the corner.", "icon": "parts/light_guide", "kind": "component", "tier": 3, "weight": 0.3, "stack": 40, "value": 145},
+  {"id": "processor", "name": "Processor", "note": "A memory core that has been given one job.", "icon": "parts/processor", "kind": "component", "tier": 3, "weight": 0.2, "stack": 40, "value": 250}
+]}

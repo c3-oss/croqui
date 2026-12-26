@@ -1,0 +1,137 @@
+{
+  "monsters": [
+    {"id": "tracker", "name": "Tracker", "note": "It is still looking for the sun. You are the brightest thing here.",
+      "sheet": "beasts/tracker", "family": "stale", "brain": "sentinel", "level": [16, 21], "life": 100, "armor": 25, "resists": {"shock": -0.35, "toxin": 0.15, "fire": 0.5, "blunt": -0.15},
+      "speed": [1, 2.6], "radius": 0.7, "height": 2.6, "sight": 17,
+      "skills": [
+        {"skill": "tracker_line", "near": 3, "far": 14, "weight": 3},
+        {"skill": "tracker_glint", "near": 0, "far": 5},
+        {"skill": "tracker_leg", "near": 0, "far": 1.8, "weight": 2}
+      ],
+      "xp": 5, "loot": "tracker", "lamps": [{"at": [0, 0, 2.3], "color": "#fff4d8", "radius": 7, "power": 1.1, "flicker": "pulse"}]},
+    {"id": "bleached", "name": "Bleached", "note": "Cattle, blind with salt. They go toward light, all together.",
+      "sheet": "beasts/bleached", "family": "beast", "brain": "stampede", "level": [16, 21], "life": 78, "armor": 20, "resists": {"fire": -0.3, "pierce": -0.1, "cold": 0.3},
+      "speed": [0.9, 6], "radius": 0.7, "height": 1.5, "sight": 12,
+      "skills": [
+        {"skill": "bleached_gore", "near": 0, "far": 1.9, "weight": 2},
+        {"skill": "bleached_stampede", "near": 3, "far": 11, "weight": 3}
+      ],
+      "xp": 5, "loot": "bleached"},
+    {"id": "adjuster", "name": "Adjuster", "note": "It has read your file. It is sorry about the outcome.",
+      "sheet": "beasts/adjuster", "family": "stale", "brain": "skirmish", "level": [18, 29], "life": 104, "armor": 60, "resists": {"shock": -0.35, "toxin": 0.15, "cold": 0.1},
+      "speed": [1.4, 3.7], "radius": 0.5, "height": 2.3, "sight": 17,
+      "skills": [
+        {"skill": "adjuster_burst", "near": 3, "far": 13, "weight": 3},
+        {"skill": "adjuster_flag", "near": 3, "far": 14},
+        {"skill": "adjuster_step", "near": 0, "far": 3, "weight": 3},
+        {"skill": "adjuster_total", "near": 6, "far": 17}
+      ],
+      "xp": 4, "loot": "adjuster", "lamps": [{"at": [0.2, 0, 2.3], "color": "#eef4ff", "radius": 8, "power": 1.2, "flicker": "strobe"}], "lines": ["You have been assessed. Please remain where you are.", "This will not take long.", "Our records show that you no longer exist.", "Thank you for your cooperation in this matter."]},
+    {"id": "noon", "name": "Noon", "note": "The whole field looks at you.",
+      "sheet": "beasts/noon", "scale": 1.43, "family": "stale", "brain": "boss", "level": [22, 22], "life": 3475, "armor": 45, "resists": {"shock": -0.35, "toxin": 0.15, "fire": 0.3, "cold": -0.2},
+      "speed": [0, 0], "radius": 1.8, "height": 5, "sight": 26,
+      "skills": [
+        {"skill": "noon_focus", "near": 0, "far": 20, "weight": 3},
+        {"skill": "noon_sweep", "near": 0, "far": 22, "weight": 1.5},
+        {"skill": "noon_glare", "near": 0, "far": 7.5, "weight": 2}
+      ],
+      "xp": 96, "loot": "noon", "lamps": [{"at": [0, 0, 3], "color": "#ffdca0", "radius": 22, "power": 2, "flicker": "pulse"}], "fx": [{"kind": "steam", "at": [0, 0, 4.4], "size": 1.2}], "lines": ["Sun acquired."],
+      "phases": [
+        {"below": 0.66, "skills": [{"skill": "noon_walkers", "near": 0, "far": 26, "weight": 2}, {"skill": "noon_scatter", "near": 0, "far": 17, "weight": 2}], "says": "Output is below forecast. Adding rows."},
+        {"below": 0.33, "skills": [{"skill": "noon_zenith", "near": 0, "far": 13, "weight": 2}], "says": "It is twelve o'clock."}
+      ]}
+  ],
+  "skills": [
+    {"id": "tracker_line", "name": "Focus", "note": "Turns the mirror, finds you, and draws a line across the salt.",
+      "rest": 6, "windup": 1.1, "recover": 0.7, "motion": "cast", "aim": "way", "range": 14,
+      "acts": [
+        {"do": "beam", "length": 14, "width": 0.7, "seconds": 2, "power": 35.7, "more": 0, "harm": "fire", "sweep": 44}
+      ],
+      "fx": ["steam", "embers"], "sound": "mirror_beam"},
+    {"id": "tracker_glint", "name": "Glint", "note": "Looks straight at you.",
+      "rest": 7, "windup": 0.6, "recover": 0.6, "motion": "attack", "aim": "way", "range": 5,
+      "acts": [
+        {"do": "strike", "arc": 70, "reach": 5, "power": 11.9, "harm": "fire", "gives": [{"effect": "dark", "seconds": 3}, {"effect": "weak", "seconds": 3, "power": 0.2}]}
+      ],
+      "fx": ["", "ring"], "sound": "mirror_flash"},
+    {"id": "tracker_leg", "name": "Reposition", "note": "Steps on whatever is under it.",
+      "rest": 4, "windup": 0.7, "recover": 0.7, "motion": "attack", "aim": "own", "range": 1.8,
+      "acts": [
+        {"do": "blast", "radius": 1.8, "power": 23.8, "harm": "blunt", "push": 2}
+      ],
+      "fx": ["dust", "dust"], "sound": "metal_stomp"},
+    {"id": "bleached_gore", "name": "Horn", "note": "It hears you, and swings at the sound.",
+      "rest": 2, "windup": 0.55, "recover": 0.7, "motion": "attack", "aim": "way", "range": 1.8,
+      "acts": [
+        {"do": "strike", "arc": 80, "reach": 1.7, "power": 21.2, "harm": "pierce", "push": 1}
+      ],
+      "fx": ["", "blood"], "sound": "horn_hit"},
+    {"id": "bleached_stampede", "name": "Stampede", "note": "Puts its head down. Then nothing stops it for eleven meters.",
+      "rest": 7, "windup": 0.9, "recover": 1.1, "motion": "run", "aim": "way", "range": 11,
+      "acts": [
+        {"do": "dash", "distance": 11, "speed": 11, "power": 42.4, "push": 3, "gives": [{"effect": "stun", "seconds": 0.5}]}
+      ],
+      "fx": ["dust", "dust"], "sound": "stampede"},
+    {"id": "adjuster_burst", "name": "Assessment", "note": "Three shots, close together. It leads you, so turn.",
+      "rest": 3, "windup": 0.7, "recover": 0.6, "motion": "attack", "aim": "way", "range": 13,
+      "acts": [
+        {"do": "shoot", "speed": 24, "range": 14, "power": 8.1, "harm": "pierce", "count": 3, "spread": 7, "width": 0.25, "look": "tracer"}
+      ],
+      "fx": ["", "muzzle"], "sound": "strobe_shot"},
+    {"id": "adjuster_flag", "name": "Flagged", "note": "A white strobe on your chest. Everything hits it harder.",
+      "rest": 12, "windup": 0.6, "recover": 0.4, "motion": "cast", "aim": "target", "range": 14,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "marked", "seconds": 6, "power": 0.25}], "who": "foes"}
+      ],
+      "fx": ["ring", "ring"], "sound": "strobe_flag"},
+    {"id": "adjuster_step", "name": "Second opinion", "note": "Fires a plate at your feet and steps away from it.",
+      "rest": 8, "windup": 0.5, "recover": 0.3, "motion": "run", "aim": "way", "range": 3,
+      "acts": [
+        {"do": "blast", "radius": 2.2, "power": 11.8, "harm": "shock", "gives": [{"effect": "slow", "seconds": 2, "power": 0.4}]},
+        {"do": "dash", "distance": -6, "speed": 13}
+      ],
+      "fx": ["steam", "smoke"], "sound": "plate_burst"},
+    {"id": "adjuster_total", "name": "Total loss", "note": "Kneels, takes aim, and does not miss a thing that stands still.",
+      "rest": 10, "windup": 1.4, "recover": 0.8, "motion": "cast", "aim": "way", "range": 18,
+      "acts": [
+        {"do": "shoot", "speed": 46, "range": 18, "power": 38.4, "harm": "pierce", "width": 0.4, "pierce": 5, "look": "tracer"}
+      ],
+      "fx": ["arc", "tracer"], "sound": "aimed_shot"},
+    {"id": "noon_focus", "name": "Ten thousand mirrors", "note": "A circle of white on the ground. It gets warmer.",
+      "rest": 4, "windup": 1.3, "recover": 0.5, "motion": "attack", "aim": "point", "range": 20,
+      "acts": [
+        {"do": "blast", "radius": 2.8, "power": 24.3, "harm": "fire", "gives": [{"effect": "burn", "seconds": 3, "power": 1.21}]}
+      ],
+      "fx": ["steam", "ring"], "sound": "sun_focus"},
+    {"id": "noon_sweep", "name": "Morning", "note": "One line of light goes around the field like the hand of a clock.",
+      "rest": 12, "windup": 1.4, "recover": 0.8, "motion": "cast", "aim": "way", "range": 22,
+      "acts": [
+        {"do": "beam", "length": 22, "width": 1.1, "seconds": 4, "power": 13.7, "more": 0, "harm": "fire", "sweep": 170}
+      ],
+      "fx": ["steam", "embers"], "sound": "mirror_sweep"},
+    {"id": "noon_glare", "name": "Glare", "note": "The ground around the tower shines. Stand farther off.",
+      "rest": 14, "windup": 1, "recover": 0.6, "motion": "attack", "aim": "own", "range": 7,
+      "acts": [
+        {"do": "field", "radius": 7, "seconds": 5, "every": 0.5, "who": "foes", "power": 1.37, "harm": "fire", "gives": [{"effect": "dark", "seconds": 2}], "look": "steam"}
+      ],
+      "fx": ["", "ring"], "sound": "heat_glare"},
+    {"id": "noon_walkers", "name": "Outer rows", "note": "Two trackers leave the field and come.",
+      "rest": 34, "windup": 1.2, "recover": 0.6, "motion": "attack", "aim": "own", "range": 0,
+      "acts": [
+        {"do": "summon", "monster": "tracker", "count": 2, "seconds": 90}
+      ],
+      "fx": ["", "dust"], "sound": "mirror_walk"},
+    {"id": "noon_scatter", "name": "Scatter", "note": "Eight thin rays, all around, with gaps.",
+      "rest": 9, "windup": 1.1, "recover": 0.6, "motion": "cast", "aim": "own", "range": 16,
+      "acts": [
+        {"do": "shoot", "speed": 8, "range": 17, "power": 11.3, "harm": "fire", "count": 9, "spread": 360, "width": 0.5, "pierce": 9, "look": "ray"}
+      ],
+      "fx": ["steam", "embers"], "sound": "mirror_scatter"},
+    {"id": "noon_zenith", "name": "Noon", "note": "Every mirror at once, from the tower outward. Be far away, or be fast.",
+      "rest": 26, "windup": 2.6, "recover": 1.6, "motion": "cast", "aim": "own", "range": 12,
+      "acts": [
+        {"do": "blast", "radius": 12, "power": 36.4, "harm": "fire", "gives": [{"effect": "burn", "seconds": 4, "power": 1.62}], "push": 3}
+      ],
+      "fx": ["steam", "ring"], "sound": "noon_bell"}
+  ]
+}

@@ -1,0 +1,15 @@
+{"recipes": [
+  {"id": "iron_bar", "station": "furnace", "trade": "foundry", "level": 1, "takes": [["scrap_iron", 3], ["char", 1]], "gives": ["iron_bar", 1], "seconds": 6, "xp": 5},
+  {"id": "fasteners", "station": "anvil", "trade": "foundry", "level": 2, "takes": [["iron_bar", 1]], "gives": ["fasteners", 3], "seconds": 6, "xp": 6},
+  {"id": "steel_plate", "station": "furnace", "trade": "foundry", "level": 4, "takes": [["iron_bar", 2], ["slag", 2], ["char", 1]], "gives": ["steel_plate", 1], "seconds": 8, "xp": 9},
+  {"id": "brass_ingot", "station": "furnace", "trade": "foundry", "level": 5, "takes": [["brass_fittings", 2], ["char", 1]], "gives": ["brass_ingot", 1], "seconds": 7, "xp": 11},
+  {"id": "valve", "station": "anvil", "trade": "foundry", "level": 7, "takes": [["brass_ingot", 1], ["gasket", 1]], "gives": ["valve", 1], "seconds": 10, "xp": 21},
+  {"id": "steel_tube", "station": "anvil", "trade": "foundry", "level": 7, "takes": [["steel_plate", 1], ["acid", 1]], "gives": ["steel_tube", 1], "seconds": 10, "xp": 21},
+  {"id": "cutting_edge", "station": "anvil", "trade": "foundry", "level": 8, "takes": [["steel_plate", 1], ["slag", 1], ["tallow", 1]], "gives": ["cutting_edge", 1], "seconds": 10, "xp": 24},
+  {"id": "clear_glass", "station": "furnace", "trade": "foundry", "level": 9, "takes": [["mirror_shard", 2], ["salt", 1], ["char", 1]], "gives": ["clear_glass", 1], "seconds": 8, "xp": 17},
+  {"id": "glassware", "station": "furnace", "trade": "foundry", "level": 10, "takes": [["clear_glass", 1], ["solvent", 1]], "gives": ["glassware", 2], "seconds": 10, "xp": 28},
+  {"id": "water_still", "station": "anvil", "trade": "foundry", "level": 14, "takes": [["glassware", 6], ["valve", 4], ["copper_coil", 12], ["steel_plate", 5], ["brass_ingot", 5], ["filter", 6]], "gives": ["water_still", 1], "seconds": 120, "xp": 508},
+  {"id": "steel_plate_heat", "station": "furnace", "trade": "foundry", "level": 12, "takes": [["iron_bar", 11], ["slag", 10], ["char", 4]], "gives": ["steel_plate", 6], "seconds": 36, "xp": 44},
+  {"id": "steel_tube_draw", "station": "anvil", "trade": "foundry", "level": 16, "takes": [["steel_plate", 6], ["acid", 4]], "gives": ["steel_tube", 6], "seconds": 44, "xp": 96},
+  {"id": "glassware_pour", "station": "furnace", "trade": "foundry", "level": 18, "takes": [["clear_glass", 5], ["solvent", 3]], "gives": ["glassware", 10], "seconds": 38, "xp": 120}
+]}

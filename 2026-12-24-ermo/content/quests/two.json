@@ -1,0 +1,123 @@
+{
+  "quests": [
+    {
+      "id": "a2_receipt",
+      "name": "Collected With Thanks",
+      "act": "two",
+      "level": 10,
+      "note": "Something came through Halfway in the night. The fuel drums are empty and the clinic's battery is gone. The refrigerator stands where it stood, with its door shut and Dov's medicine getting warm inside. There is a receipt. Pell gives it nine days.",
+      "steps": [
+        {"text": "Look at the place where the battery stood", "goal": {"touch": ["halfway", "clinic_fridge"]}, "map": "halfway", "place": "clinic_fridge"},
+        {"text": "Ask Wick, who was up", "goal": {"talk": "wick"}, "map": "halfway", "place": "lamp_market"},
+        {"text": "Follow the wheel marks into Cinder", "goal": {"touch": ["cinder", "fridge_row"]}, "map": "cinder", "place": "fridge_row"},
+        {"text": "Show Hollis the receipt", "goal": {"talk": "hollis"}, "map": "cinder", "place": "impound"},
+        {"text": "Tell Corrie Pell", "goal": {"talk": "pell"}, "map": "halfway", "place": "clinic"}
+      ],
+      "xp": 1700,
+      "cells": 110
+    },
+    {
+      "id": "a2_sorter",
+      "name": "Sorted",
+      "act": "two",
+      "level": 13,
+      "note": "Every refrigerator in the row had its battery taken out by something careful. The Sorter, in the middle of Cinder, keeps what it cannot classify, and Marisol Quint has seen a whole battery on its shelf with the light still on. One would do. One would keep a clinic for years.",
+      "steps": [
+        {"text": "Ask Marisol Quint about the shelf", "goal": {"talk": "marisol"}, "map": "cinder", "place": "pickers_row"},
+        {"text": "Put the Sorter out of work", "goal": {"slay": ["foreman", 1]}, "map": "cinder", "place": "sorter_pit"},
+        {"text": "Take the battery from the shelf", "goal": {"touch": ["cinder", "sorter_shelf"]}, "map": "cinder", "place": "sorter_shelf"},
+        {"text": "Get it to Corrie Pell", "goal": {"talk": "pell"}, "map": "halfway", "place": "clinic"}
+      ],
+      "xp": 2750,
+      "cells": 175,
+      "gives": [["clinic_dose", 2]],
+      "trade": ["coldwork", 60]
+    },
+    {
+      "id": "a2_knees",
+      "name": "Up to the Knees",
+      "act": "two",
+      "level": 14,
+      "note": "The receipt has an address on it, and the address is in Low Water, where the center of the city stands in a meter of green water with its lights on. Somebody lives there, on the second floor. He used to know how freight was routed.",
+      "steps": [
+        {"text": "Cross the roofs of the buses", "goal": {"reach": ["lowwater", "bus_bridge"]}, "map": "lowwater", "place": "bus_bridge"},
+        {"text": "Find whoever lives in customer care", "goal": {"talk": "sixtyone"}, "map": "lowwater", "place": "call_centre"},
+        {"text": "Get four attendants away from the board", "goal": {"slay": ["attendant", 4]}, "map": "lowwater", "place": "dispatch_board"},
+        {"text": "Read the dispatch board", "goal": {"touch": ["lowwater", "dispatch_board"]}, "map": "lowwater", "place": "dispatch_board"},
+        {"text": "Tell Number Sixty-One what it says", "goal": {"talk": "sixtyone"}, "map": "lowwater", "place": "call_centre"}
+      ],
+      "xp": 3150,
+      "cells": 200
+    },
+    {
+      "id": "a2_pump",
+      "name": "Keep the Basement Dry",
+      "act": "two",
+      "level": 16,
+      "note": "The road to Tether is under water six minutes in every ten. A pumping station is keeping one basement dry, and the water has to go somewhere. Oren Blau has been holding a rope on the edge of it since spring, and somebody went down the other end.",
+      "steps": [
+        {"text": "Talk to the person with the rope", "goal": {"talk": "oren"}, "map": "lowwater", "place": "dive_rope"},
+        {"text": "See what is being kept dry", "goal": {"touch": ["lowwater", "basement_two"]}, "map": "lowwater", "place": "basement_two"},
+        {"text": "Stop Pump Six", "goal": {"slay": ["pumpsix", 1]}, "map": "lowwater", "place": "pump_yard"},
+        {"text": "Go back to Oren Blau", "goal": {"talk": "oren"}, "map": "lowwater", "place": "dive_rope"},
+        {"text": "Walk to Tether and find the harbor master", "goal": {"talk": "pilar"}, "map": "tether", "place": "harbour_office"}
+      ],
+      "xp": 3700,
+      "cells": 255
+    },
+    {
+      "id": "a2_dock",
+      "name": "Open All Night",
+      "act": "two",
+      "level": 18,
+      "note": "Pilar logs every truck that comes down the north road, because somebody should. They all come from one building: Fulfillment 9, beyond Cinder. Diesel, coal and gas go in at one end. Something else comes out at the other, on pallets, by a door that opens on her quay.",
+      "steps": [
+        {"text": "Enter Fulfillment 9 from Cinder", "goal": {"reach": ["fulfilment", "receiving"]}, "map": "fulfilment", "place": "receiving"},
+        {"text": "Speak to the person at Returns", "goal": {"talk": "returns"}, "map": "fulfilment", "place": "returns_desk"},
+        {"text": "Stop four pickers", "goal": {"slay": ["picker", 4]}, "map": "fulfilment", "place": "lane_nine"},
+        {"text": "Finish your shift", "goal": {"slay": ["shiftlead", 1]}, "map": "fulfilment", "place": "shift_floor"},
+        {"text": "Look into the cold hall", "goal": {"touch": ["fulfilment", "cooler_hall"]}, "map": "fulfilment", "place": "cooler_hall"},
+        {"text": "Get the loading door opened", "goal": {"talk": "dock"}, "map": "fulfilment", "place": "loading_door"}
+      ],
+      "xp": 4600,
+      "cells": 320,
+      "gives": [["cell_pack", 3]]
+    },
+    {
+      "id": "a2_hum",
+      "name": "Eleven Thousand",
+      "act": "two",
+      "level": 18,
+      "note": "Eleven thousand containers stand at Tether, humming. Nobody has opened one: at first they were locked, and then people got used to the sound. Everything that was taken from the holds ends up in there. One of them hums a little higher than it did last week.",
+      "steps": [
+        {"text": "Tell Pilar where the trucks go", "goal": {"talk": "pilar"}, "map": "tether", "place": "harbour_office"},
+        {"text": "Put your ear to a container in Row E", "goal": {"touch": ["tether", "row_e"]}, "map": "tether", "place": "row_e"},
+        {"text": "Tell Sun-hee Pyle what you heard", "goal": {"talk": "sunhee"}, "map": "tether", "place": "cold_shop"},
+        {"text": "Buy two gaskets, or make them", "goal": {"hold": ["gasket", 2]}, "map": "tether", "place": "market"},
+        {"text": "Buy or weave a blanket for the doorway", "goal": {"hold": ["blanket", 1]}, "map": "tether", "place": "loom"},
+        {"text": "Take them to Sun-hee", "goal": {"talk": "sunhee"}, "map": "tether", "place": "cold_shop"},
+        {"text": "Cut the seal on E-0001", "goal": {"touch": ["tether", "container_open"]}, "map": "tether", "place": "container_open"},
+        {"text": "Fetch Sun-hee", "goal": {"talk": "sunhee"}, "map": "tether", "place": "cold_shop"},
+        {"text": "Speak to the woman on the crate", "goal": {"talk": "mirela"}, "map": "tether", "place": "container_open"}
+      ],
+      "xp": 4600,
+      "cells": 320
+    },
+    {
+      "id": "a2_thursday",
+      "name": "Is It Thursday",
+      "act": "two",
+      "level": 19,
+      "note": "Her name is Mirela Voss. She has a laminated card that says what to do on waking, and she is on the second line of it: a member of staff will be with you shortly. She has been very patient.",
+      "steps": [
+        {"text": "Cook two bowls of bone broth, or buy them from Nkechi", "goal": {"hold": ["bone_broth", 2]}, "map": "tether", "place": "kitchen"},
+        {"text": "Bring them to Mirela Voss", "goal": {"talk": "mirela"}, "map": "tether", "place": "container_open"},
+        {"text": "Tell Pilar who lives under her town", "goal": {"talk": "pilar"}, "map": "tether", "place": "harbour_office"},
+        {"text": "Tell Ines Calder what forty thousand is", "goal": {"talk": "ines"}, "map": "halfway", "place": "generator"}
+      ],
+      "xp": 5050,
+      "cells": 355,
+      "gives": [["deferral_tag", 1]]
+    }
+  ]
+}

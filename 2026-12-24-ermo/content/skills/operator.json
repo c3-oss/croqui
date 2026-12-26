@@ -1,0 +1,56 @@
+{
+  "skills": [
+    {"id": "operator_strike", "name": "Ping", "note": "A jolt for one target, up to ten meters away. A short, impolite signal.",
+      "icon": "skill_operator/strike", "class": "operator", "place": [1, 0], "level": 1, "ranks": 1, "windup": 0.18, "recover": 0.42, "motion": "shoot", "aim": "way", "range": 10,
+      "acts": [
+        {"do": "shoot", "speed": 22, "range": 10, "power": 1.2, "look": "bolt", "width": 0.3}
+      ],
+      "fx": ["", "arc"], "sound": "ping"},
+    {"id": "operator_arc", "name": "Arc", "note": "Current that jumps to two more. Wet and cold ones take more damage.",
+      "icon": "skill_operator/arc", "class": "operator", "place": [0, 0], "level": 1, "ranks": 5, "cost": [10, 1], "rest": 4, "windup": 0.2, "recover": 0.35, "motion": "cast", "aim": "target", "range": 9,
+      "acts": [
+        {"do": "chain", "jumps": 2, "range": 5, "power": 1.45, "more": 0.29, "harm": "shock", "gives": [{"effect": "shocked", "seconds": 4, "power": 0.15}]}
+      ],
+      "fx": ["arc", "arc"], "sound": "arc"},
+    {"id": "operator_drone", "name": "Spare Drone", "note": "A courier that works for you now. It shoots what you shoot.",
+      "icon": "skill_operator/drone", "class": "operator", "place": [2, 0], "level": 3, "ranks": 5, "cost": [22, 1.5], "rest": 25, "windup": 0.5, "recover": 0.3, "motion": "work", "aim": "point", "range": 4,
+      "acts": [
+        {"do": "summon", "monster": "spare_drone", "count": 1, "seconds": 45}
+      ],
+      "fx": ["", "rise"], "sound": "drone_call"},
+    {"id": "operator_contacts", "name": "Clean Contacts", "note": "Less is lost on the way.",
+      "icon": "skill_operator/contacts", "class": "operator", "place": [0, 1], "level": 3, "ranks": 5, "always": [["shock_damage", 0.05], ["wit", 2]]},
+    {"id": "operator_hack", "name": "Override", "note": "A machine fights on your side for a while. People and animals only stop for a second.",
+      "icon": "skill_operator/hack", "class": "operator", "place": [2, 1], "level": 6, "ranks": 5, "cost": [20, 1.5], "rest": 16, "windup": 0.7, "recover": 0.3, "motion": "cast", "aim": "target", "range": 9,
+      "acts": [
+        {"do": "hack", "seconds": 12, "more": 3},
+        {"do": "give", "gives": [{"effect": "stun", "seconds": 1.2}], "who": "foes"}
+      ],
+      "fx": ["arc", "ring"], "sound": "override"},
+    {"id": "operator_spare", "name": "Spare Cells", "note": "You carry more, and it comes back sooner.",
+      "icon": "skill_operator/spare", "class": "operator", "place": [1, 1], "level": 6, "ranks": 5, "always": [["charge", 9], ["charge_regen", 0.2]]},
+    {"id": "operator_jam", "name": "Jammer", "note": "A tripod that shoots. Nothing near it can use a skill.",
+      "icon": "skill_operator/jam", "class": "operator", "place": [2, 2], "level": 10, "needs": "operator_drone", "ranks": 5, "cost": [20, 1.6], "rest": 15, "windup": 0.3, "recover": 0.3, "motion": "work", "aim": "point", "range": 9,
+      "acts": [
+        {"do": "field", "radius": 3.8, "seconds": 8, "every": 0.5, "who": "foes", "power": 0.1, "more": 0.03, "harm": "shock", "gives": [{"effect": "silence", "seconds": 0.8}, {"effect": "slow", "seconds": 1, "power": 0.3}], "look": "arcs"},
+        {"do": "summon", "monster": "jammer_post", "count": 1, "seconds": 8}
+      ],
+      "fx": ["arc", "ring"], "sound": "jammer"},
+    {"id": "operator_short", "name": "Short Circuit", "note": "Now and then something gives.",
+      "icon": "skill_operator/short", "class": "operator", "place": [0, 2], "level": 10, "ranks": 5, "always": [["crit_chance", 0.012], ["crit_damage", 0.06]]},
+    {"id": "operator_case", "name": "Shielded Case", "note": "Built for a server room. Works in the rain.",
+      "icon": "skill_operator/case", "class": "operator", "place": [2, 3], "level": 15, "ranks": 5, "always": [["resist_shock", 0.05], ["armor", 7], ["cooldown", 0.02]]},
+    {"id": "operator_live", "name": "Live Wire", "note": "A line of current that you hold for almost two seconds.",
+      "icon": "skill_operator/live", "class": "operator", "place": [0, 3], "level": 15, "needs": "operator_arc", "ranks": 5, "cost": [24, 2], "rest": 9, "windup": 0.35, "recover": 0.3, "motion": "cast", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "beam", "length": 9, "width": 0.8, "seconds": 1.8, "power": 2.2, "more": 0.42, "harm": "shock"}
+      ],
+      "fx": ["arc", "arc"], "sound": "live_wire"},
+    {"id": "operator_grid", "name": "Grid Down", "note": "Everything within six meters of a point goes off, then goes quiet.",
+      "icon": "skill_operator/grid", "class": "operator", "place": [1, 4], "level": 20, "needs": "operator_live", "ranks": 5, "cost": [42, 3], "rest": 42, "windup": 0.7, "recover": 0.4, "motion": "cast", "aim": "point", "range": 11,
+      "acts": [
+        {"do": "blast", "radius": 6, "power": 3.4, "more": 0.62, "delay": 0.5, "harm": "shock", "gives": [{"effect": "stun", "seconds": 2}, {"effect": "shocked", "seconds": 6, "power": 0.25}]}
+      ],
+      "fx": ["arc", "glass"], "sound": "grid_down"}
+  ]
+}

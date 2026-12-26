@@ -1,0 +1,346 @@
+{
+  "npcs": [
+    {
+      "id": "hw_settler_1",
+      "name": "Ruza",
+      "title": "In line",
+      "sheet": "people/settler_7",
+      "talk": [
+        {"id": "end_1", "when": [{"done": "a4_sign"}, {"flag": ["signature", 1]}], "says": ["There's a man from the Assay who writes down the bowls now. He asked how long I'd been in line. I said, which time?"], "answers": [{"text": "He's got a lot to write."}]},
+        {"id": "end_2", "when": [{"done": "a4_sign"}, {"flag": ["signature", 2]}], "says": ["Every hold sends soup now, for the ones who wake up. Every hold sends it on a different day. I asked who to ask about it, and there are four of them."], "answers": [{"text": "Is there any today?"}]},
+        {"id": "end_3", "when": [{"done": "a4_sign"}, {"flag": ["signature", 3]}], "says": ["Somebody in line asked who'd signed. I said, {name}. They'd heard. They let me go ahead of them, so I'm further up than I was."], "answers": [{"text": "Keep your place."}]},
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": ["There's a second line now. It goes to Tether. I was in it this morning.", "Then I thought, someone's going to take my place in this one. So I came back."],
+          "answers": [{"text": "I'll hold it for you."}, {"text": "(Stand with her.)"}]
+        },
+        {
+          "id": "hello",
+          "says": ["Are you in line, or just standing near the light?", "It's one line. It ends behind me."],
+          "answers": [{"text": "(Stand behind her.)"}, {"text": "Just standing."}]
+        }
+      ],
+      "barks": ["Is it moving? It's not moving.", "I had a bowl when I got here. I'm sure I had a bowl.", "He's after me. I'm after the one with the hat."]
+    },
+    {
+      "id": "hw_settler_2",
+      "name": "Emeka",
+      "title": "Eating",
+      "sheet": "people/settler_4",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": [
+            "That's her number. That's her name, there. That's my writing, I was in a hurry.",
+            "(He holds it out to you by the edges.) The whole bench has seen it. You haven't seen it."
+          ],
+          "answers": [{"text": "It's a good clear hand."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "I found a piece of carrot. I've been moving it around the bowl since the bell.",
+            "My wife can't stand them. She picks them out and lines them up on the side of the...",
+            "(He eats the carrot.) It's good soup tonight."
+          ],
+          "answers": [{"text": "It's good soup."}]
+        }
+      ],
+      "barks": ["Found a carrot.", "Don't look at it. Eat it."]
+    },
+    {
+      "id": "hw_settler_3",
+      "name": "Yael",
+      "title": "At the fire",
+      "sheet": "people/settler_3",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": [
+            "He had one the whole time. In his boot. Five years he's told me what I didn't see, and he never said he'd sent somebody.",
+            "I never said either. I should mention that."
+          ],
+          "answers": [{"text": "You could mention it now."}]
+        },
+        {
+          "id": "hello",
+          "says": ["Six flashes, Pavlo says, over the city, the night the phones stopped. I was there, and I was sober, and there were four.", "We've agreed not to talk about it. We agree about it most evenings."],
+          "answers": [{"text": "Four, then."}, {"text": "Goodnight, both of you."}]
+        }
+      ],
+      "barks": ["Four. I counted four flashes.", "You weren't even facing the window.", "Stand back. You're cooking down one side."]
+    },
+    {
+      "id": "hw_settler_4",
+      "name": "Pavlo",
+      "title": "At the fire",
+      "sheet": "people/settler_6",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": [
+            "The notary looked us both up. Mine's in E-0077. Hers is in E-0077. All that time in there side by side, and us out here.",
+            "It's been quiet, since. Neither of us likes to start."
+          ],
+          "answers": [{"text": "(Sit with them.)"}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "Yael was in a cellar at the time. I'm not raising it. I only mention where people were.", "The sun was gone by the end of that week. That much we agree on.",
+            "Sit down, but not that close. It's hot enough tonight without it."
+          ],
+          "answers": [{"text": "(Sit where it's only bright.)"}]
+        }
+      ],
+      "barks": ["Six. And a small one.", "I'm only saying what I saw.", "You're burning a chair leg. Somebody could have sat on that."]
+    },
+    {
+      "id": "hw_settler_5",
+      "name": "Ilir",
+      "title": "Haggling",
+      "sheet": "people/settler_4",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": ["Shoes. Size thirty-four, with a buckle. She had some with a buckle.", "He told me the price and I paid it."],
+          "answers": [{"text": "They're good shoes."}]
+        },
+        {
+          "id": "hello",
+          "says": ["Don't stand so close, they'll think there's two of us wanting it.", "It's a toaster. I know. But look at it."],
+          "answers": [{"text": "I didn't see anything."}]
+        }
+      ],
+      "barks": ["It doesn't have a plug.", "I'm walking away. Look. This is me walking away.", "Two cells and I'll carry it myself."]
+    },
+    {
+      "id": "hw_settler_6",
+      "name": "Bettina",
+      "title": "Tins",
+      "sheet": "people/settler_7",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": [
+            "I found this in with yesterday's change. It's half a slip of paper. Somebody's paid me with it by mistake, or not by mistake.",
+            "I've stood it up against the best tin, at the front. They'll come back past."
+          ],
+          "answers": [{"text": "I'll ask around."}]
+        },
+        {
+          "id": "hello",
+          "says": ["Peaches, or paint. The label's gone, so it's one price for both.", "Are you buying? I've got forty more to wipe down."],
+          "answers": [{"text": "Maybe later."}]
+        }
+      ],
+      "barks": ["Tins! Some with pictures!", "Shake it if you like. That's not a guarantee, that's exercise.", "Dents are extra weight for free."]
+    },
+    {
+      "id": "hw_settler_7",
+      "name": "Radek",
+      "title": "Wire and lamps",
+      "sheet": "people/settler_11",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": ["They come and tell me theirs. The name, the box, how tall. I've got nothing to tell back. I walked down on my own.", "So I tell them about the elevator."],
+          "answers": [{"text": "Tell me about the elevator."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "That's sixty meters of elevator cable. It held up an elevator for thirty years, and then for one more afternoon.",
+            "Good copper, though. None of it was the copper's fault."
+          ],
+          "answers": [{"text": "I'll think about it."}]
+        }
+      ],
+      "barks": ["Copper by the arm. My arm, not yours.", "Every bulb tested. Once.", "Watch the end. No, the other end."]
+    },
+    {
+      "id": "hw_settler_8",
+      "name": "Goran",
+      "title": "Porter",
+      "sheet": "people/settler_10",
+      "talk": [
+        {"id": "end_1", "when": [{"done": "a4_sign"}, {"flag": ["signature", 1]}], "says": ["That crate went. Somebody from the Assay gave me a slip for it. A hundred blankets, on loan.", "This is the next one. It's got a number on it already."], "answers": [{"text": "Mind your back."}]},
+        {"id": "end_2", "when": [{"done": "a4_sign"}, {"flag": ["signature", 2]}], "says": ["That crate's in Tether. It's been back here once since, while they worked out whose blankets they were.", "This is the next one. It isn't going anywhere till somebody's sure."], "answers": [{"text": "Nobody's sure, Goran."}]},
+        {"id": "end_3", "when": [{"done": "a4_sign"}, {"flag": ["signature", 3]}], "says": ["That crate went. At the gate in Tether they asked who it was for, so I gave them your name. They wrote it down and let me through.", "This is the next one."], "answers": [{"text": "Use it again."}, {"text": "Mind your back."}]},
+        {
+          "id": "hand",
+          "when": [{"hand": true}],
+          "says": ["You take that end. Ready? (He has already lifted his.) What have they got you on, sixty kilos?"],
+          "answers": [{"text": "Eighty."}, {"text": "What I'm told to carry.", "to": "hand_b"}]
+        },
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": [
+            "I opened the crate. Seven times I've carried that to Tether and back.",
+            "It's blankets. A hundred, still in the plastic. There's a card on top, \"Welcome\", and a drawing of a bus."
+          ],
+          "answers": [{"text": "Take it to Tether."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "See that crate? I've moved it seven times. It goes to Tether, they say it isn't theirs, it comes back.",
+            "Nobody's opened it. Mind out, I've got to get it past you."
+          ],
+          "answers": [{"text": "I'd have looked by now."}, {"text": "Watch your back."}]
+        },
+        {
+          "id": "hand_b",
+          "says": ["I was on forty. Then your sort came and did sixty, so now I'm on fifty. Tell them it's sixty. Don't tell them eighty."],
+          "answers": [{"text": "I report what I carry.", "to": "hand_c"}]
+        },
+        {"id": "hand_c", "says": ["Well, then set it down a bit early. Watch the post. Left. Good. That's how it's done."], "answers": [{"text": "Good lift."}]}
+      ],
+      "barks": [
+        "Lift with the legs. Whose legs? Anybody's.",
+        "That was the hold's hand's job. It's stopped again. So it's my job.",
+        "Coming through. Coming through. I said it twice."
+      ]
+    },
+    {
+      "id": "hw_settler_9",
+      "name": "Sable",
+      "title": "On the gate",
+      "sheet": "people/guard_2",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": [
+            "One of them went out without a lamp. I said, what's the rush, she's been asleep five years.",
+            "You don't say that to a person. I got my lamp and walked him to the bridge."
+          ],
+          "answers": [{"text": "Good of you."}]
+        },
+        {
+          "id": "hello",
+          "says": ["Joss does the talking. I do the bar.", "If you come back at a run, shout how many. If it's one, I'll open. If it's five, we'll discuss it."],
+          "answers": [{"text": "I'll try to keep it to one."}, {"text": "Understood."}]
+        }
+      ],
+      "barks": ["Shut it behind you.", "That's not a dog. That's a bag. No, wait.", "Somebody's been standing the scarecrows up in rows again.", "Lamp on before you go out, not after.", "If it hums and it's got no owner, it's stale. Let it go by."]
+    },
+    {
+      "id": "hw_settler_10",
+      "name": "Dragan",
+      "title": "On the ramp",
+      "sheet": "people/guard_1",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": [
+            "It was the same address on all of them. Down there. And I'm the one who tells people there's nothing in that water but offices.",
+            "I must have said it to a hundred of them. They thanked me."
+          ],
+          "answers": [{"text": "You weren't to know."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "Down there's Low Water. There's a street, and then the street has a lid on it.",
+            "If a light comes on under the surface, it's an office. Don't wave. They wave back."
+          ],
+          "answers": [{"text": "It's good that somebody's in."}, {"text": "I'll keep my hands still."}]
+        }
+      ],
+      "barks": ["Boots wet? Then you were farther out than you said.", "It smells of pond because it is a pond.", "Nothing came up tonight. I'd like that written down."]
+    },
+    {
+      "id": "hw_settler_11",
+      "name": "Chiara",
+      "title": "Laundry",
+      "sheet": "people/settler_9",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": ["That's fourteen today. They come and ask for the scissors, and they sit there with the hem in their lap, and then they can't do it.", "So I do it."],
+          "answers": [{"text": "(Hold the lamp for her.)"}]
+        },
+        {
+          "id": "hello",
+          "says": ["You wash it, you hang it, the generator coughs, you wash it.", "There's paper in that hem, so I do that one by hand. I do a lot of them by hand."],
+          "answers": [{"text": "I'd leave it in."}, {"text": "Better than nothing."}]
+        }
+      ],
+      "barks": ["It'll be dry when it's dry. It'll be gray by tonight.", "I still hang the sheets on the east side. For the sun. Listen to me.", "Whose is this? It has a name in it. Nobody here is called that.", "Rain. Of course. Welcome."]
+    },
+    {
+      "id": "hw_settler_12",
+      "name": "Jun",
+      "title": "Waiting for Pell",
+      "sheet": "people/settler_14",
+      "talk": [
+        {
+          "id": "now",
+          "when": [{"done": "a2_thursday"}],
+          "says": [
+            "Pell says they've all got it in them. The blue stuff, same as me. It waits, she says, as long as they're kept cold.",
+            "I asked her what mine's doing. She gave me her chair."
+          ],
+          "answers": [{"text": "Stay out of the heat."}]
+        },
+        {
+          "id": "hello",
+          "says": [
+            "I swallowed a splinter of the blue stuff. It was in some water. Pell says cough outside.",
+            "At night you can see it through my shirt. My daughter reads by it."
+          ],
+          "answers": [{"text": "At least it's a steady light."}, {"text": "Get well."}]
+        }
+      ],
+      "barks": ["I'm fine. It's only when I breathe.", "She said ten minutes. She didn't say which.", "No, you go. I'm comfortable. I'm not, but you go."]
+    },
+    {
+      "id": "hw_settler_13",
+      "name": "Marit",
+      "title": "On the drums",
+      "sheet": "people/settler_3",
+      "talk": [
+        {
+          "id": "drums",
+          "when": [{"done": "a2_receipt"}],
+          "says": [
+            "I was asleep on the end drum. It moved me. I woke up on the sacks, with my cap on straight, and that in my pocket.",
+            "\"A person was asleep. We were quiet.\""
+          ],
+          "answers": [{"text": "I won't tell Ines."}, {"text": "I'd have slept, too."}]
+        },
+        {
+          "id": "hello",
+          "says": ["I'm allowed one of these a month, and I'm not allowed to light it within thirty meters of my job.", "So I hold it. It's surprisingly good."],
+          "answers": [{"text": "Enjoy it."}, {"text": "I never saw you."}]
+        }
+      ],
+      "barks": ["Don't tell Ines I put the can down.", "My mother rang to say the sun hadn't come up. I told her to go back to bed.", "That's the fourth cup. Five to go.", "Hear that? Fourth cylinder. She'll say she heard it first.", "It's not lit. I just hold it."]
+    },
+    {
+      "id": "hw_settler_14",
+      "name": "Somebody asleep",
+      "title": "Back lots",
+      "sheet": "people/sleeper",
+      "talk": [
+        {
+          "id": "hello",
+          "says": ["(A coat, and inside it a smaller coat, with its eyes open.)", "Whisper. She's had four hours. She's never had four hours. Somebody fixed it so the lamp's off."],
+          "answers": [{"text": "(Step back quietly.)"}]
+        }
+      ],
+      "barks": ["Is it still dark? Good.", "Shh. She only just dropped off."]
+    }
+  ]
+}

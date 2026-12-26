@@ -1,0 +1,57 @@
+{
+  "skills": [
+    {"id": "burner_strike", "name": "Pilot Light", "note": "A tongue of fire, four meters long. Everyone in it keeps burning.",
+      "icon": "skill_burner/strike", "class": "burner", "place": [1, 0], "level": 1, "ranks": 1, "windup": 0.18, "recover": 0.4, "motion": "shoot", "aim": "way", "range": 4.2,
+      "acts": [
+        {"do": "strike", "arc": 38, "reach": 4.2, "power": 0.72, "gives": [{"effect": "burn", "seconds": 2, "power": 0.12}]}
+      ],
+      "fx": ["", "embers"], "sound": "flame_short"},
+    {"id": "burner_pool", "name": "Spill", "note": "Throws a can. The ground burns for six seconds.",
+      "icon": "skill_burner/pool", "class": "burner", "place": [0, 0], "level": 1, "ranks": 5, "cost": [12, 1.1], "rest": 5, "windup": 0.3, "recover": 0.3, "motion": "cast", "aim": "point", "range": 8,
+      "acts": [
+        {"do": "blast", "radius": 1.8, "power": 0.5, "more": 0.1, "harm": "fire"},
+        {"do": "field", "radius": 2.2, "seconds": 6, "every": 0.5, "who": "foes", "power": 0.2, "more": 0.04, "harm": "fire", "gives": [{"effect": "burn", "seconds": 2, "power": 0.15}], "look": "fire"}
+      ],
+      "fx": ["", "embers"], "sound": "jar_fire"},
+    {"id": "burner_gas", "name": "Marsh Gas", "note": "A cloud that poisons and slows. Whoever is in it takes more damage from everything.",
+      "icon": "skill_burner/gas", "class": "burner", "place": [2, 0], "level": 3, "ranks": 5, "cost": [13, 1.1], "rest": 9, "windup": 0.3, "recover": 0.3, "motion": "cast", "aim": "point", "range": 8,
+      "acts": [
+        {"do": "field", "radius": 2.8, "seconds": 7, "every": 0.5, "who": "foes", "power": 0.12, "more": 0.025, "harm": "toxin", "gives": [{"effect": "slow", "seconds": 1, "power": 0.25}, {"effect": "exposed", "seconds": 1.5, "power": 0.12}], "look": "poison"}
+      ],
+      "fx": ["", "poison"], "sound": "gas_hiss"},
+    {"id": "burner_gloves", "name": "Thick Gloves", "note": "You have been burned before.",
+      "icon": "skill_burner/gloves", "class": "burner", "place": [0, 1], "level": 3, "ranks": 5, "always": [["resist_fire", 0.05], ["armor", 6]]},
+    {"id": "burner_jet", "name": "Open Valve", "note": "The whole tank through one nozzle, for a second and a half.",
+      "icon": "skill_burner/jet", "class": "burner", "place": [1, 1], "level": 6, "ranks": 5, "cost": [17, 1.5], "rest": 7, "windup": 0.3, "recover": 0.35, "motion": "shoot", "aim": "way", "range": 6.5,
+      "acts": [
+        {"do": "beam", "length": 6.5, "width": 1.3, "seconds": 1.5, "power": 1.9, "more": 0.34, "harm": "fire"}
+      ],
+      "fx": ["embers", "explosion"], "sound": "flame_long"},
+    {"id": "burner_mixture", "name": "Rich Mixture", "note": "More fuel than air.",
+      "icon": "skill_burner/mixture", "class": "burner", "place": [2, 1], "level": 6, "ranks": 5, "always": [["fire_damage", 0.05]]},
+    {"id": "burner_draft", "name": "Backdraft", "note": "Pulls them all to one place, then blows it up.",
+      "icon": "skill_burner/draft", "class": "burner", "place": [0, 2], "level": 10, "needs": "burner_pool", "ranks": 5, "cost": [18, 1.6], "rest": 9, "windup": 0.35, "recover": 0.35, "motion": "cast", "aim": "point", "range": 8,
+      "acts": [
+        {"do": "push", "distance": -4, "radius": 5},
+        {"do": "blast", "radius": 3, "power": 2, "more": 0.38, "delay": 0.45, "harm": "fire", "gives": [{"effect": "burn", "seconds": 3, "power": 0.2}]}
+      ],
+      "fx": ["smoke", "explosion"], "sound": "backdraft"},
+    {"id": "burner_residue", "name": "Residue", "note": "What does not burn, itches.",
+      "icon": "skill_burner/residue", "class": "burner", "place": [2, 2], "level": 10, "ranks": 5, "always": [["toxin_damage", 0.05], ["wit", 2]]},
+    {"id": "burner_tank", "name": "Reserve Tank", "note": "There is always a little left.",
+      "icon": "skill_burner/tank", "class": "burner", "place": [0, 3], "level": 15, "ranks": 5, "always": [["charge", 10], ["cooldown", 0.02], ["damage", 0.02]]},
+    {"id": "burner_rain", "name": "Chemical Rain", "note": "Acid falls on a circle for eight seconds. Whoever is in it is slower and hits softer.",
+      "icon": "skill_burner/rain", "class": "burner", "place": [2, 3], "level": 15, "needs": "burner_gas", "ranks": 5, "cost": [26, 2.2], "rest": 15, "windup": 0.5, "recover": 0.35, "motion": "cast", "aim": "point", "range": 10,
+      "acts": [
+        {"do": "field", "radius": 4.2, "seconds": 8, "every": 0.5, "who": "foes", "power": 0.22, "more": 0.04, "harm": "toxin", "gives": [{"effect": "weak", "seconds": 1.5, "power": 0.2}, {"effect": "chill", "seconds": 1.5, "power": 0.2}], "look": "rain"}
+      ],
+      "fx": ["steam", "splash"], "sound": "acid_rain"},
+    {"id": "burner_flash", "name": "Flashover", "note": "The air itself catches. What is left keeps burning.",
+      "icon": "skill_burner/flash", "class": "burner", "place": [1, 4], "level": 20, "needs": "burner_jet", "ranks": 5, "cost": [42, 3], "rest": 40, "windup": 0.7, "recover": 0.4, "motion": "cast", "aim": "point", "range": 9,
+      "acts": [
+        {"do": "blast", "radius": 5, "power": 2.4, "more": 0.36, "harm": "fire", "gives": [{"effect": "burn", "seconds": 5, "power": 0.2}], "push": 1},
+        {"do": "field", "radius": 5, "seconds": 7, "every": 0.5, "who": "foes", "power": 0.19, "more": 0.03, "harm": "fire", "look": "fire"}
+      ],
+      "fx": ["smoke", "explosion"], "sound": "flashover"}
+  ]
+}

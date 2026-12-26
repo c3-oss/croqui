@@ -1,0 +1,87 @@
+{
+  "quests": [
+    {
+      "id": "p1_lift",
+      "name": "What Can You Lift",
+      "act": "prologue",
+      "level": 1,
+      "note": "Nine cups of diesel a night keep the lamps of Halfway and one refrigerator going, and nothing else. Ines Calder counts them. She wants a can carried from the drums to the generator, and she is going to watch the ground behind you while you do it.",
+      "steps": [
+        {"text": "Fill the can at the fuel drums, by the workbench", "goal": {"touch": ["halfway", "fuel_drums"]}, "map": "halfway", "place": "fuel_drums"},
+        {"text": "Pour it into the generator", "goal": {"touch": ["halfway", "generator"]}, "map": "halfway", "place": "generator"},
+        {"text": "Tell Ines Calder it is done", "goal": {"talk": "ines"}, "map": "halfway", "place": "generator"}
+      ],
+      "xp": 70,
+      "cells": 11,
+      "gives": [["bandage", 3]]
+    },
+    {
+      "id": "p2_lawns",
+      "name": "The Lawns",
+      "act": "prologue",
+      "level": 1,
+      "note": "Halfway drinks out of somebody's garden. The sprinklers past the first houses still come on at six, off a main that nobody has shut, and now dogs have moved in around the valve. Joss Tamm at the east gate knows which valve.",
+      "steps": [
+        {"text": "Ask Joss Tamm about the water", "goal": {"talk": "joss"}, "map": "halfway", "place": "east_gate"},
+        {"text": "Drive four strays off the lawns", "goal": {"slay": ["stray", 4]}, "map": "verge", "place": "water_valve"},
+        {"text": "Open the valve", "goal": {"touch": ["verge", "water_valve"]}, "map": "verge", "place": "water_valve"},
+        {"text": "Tell Joss the water is running", "goal": {"talk": "joss"}, "map": "halfway", "place": "east_gate"}
+      ],
+      "xp": 70,
+      "cells": 11,
+      "gives": [["tin_stew", 2], ["feed_sack", 1]],
+      "trade": ["salvage", 20]
+    },
+    {
+      "id": "p3_shoe",
+      "name": "One Shoe",
+      "act": "prologue",
+      "level": 2,
+      "note": "Your shoe is held together with tape, and Bram Okafor will mend it. He would rather show you the fire, so that he only has to do it once. Scrap iron is anything on the road that used to be something. What you do not use, you sell to Odile Ranft.",
+      "steps": [
+        {"text": "Take six pieces of scrap iron off wrecks, signs and guardrails", "goal": {"hold": ["scrap_iron", 6]}, "map": "verge", "place": "service_road"},
+        {"text": "Show Bram Okafor what you found", "goal": {"talk": "bram"}, "map": "halfway", "place": "forge"},
+        {"text": "Make two iron bars at the furnace", "goal": {"make": ["iron_bar", 2]}, "map": "halfway", "place": "forge"},
+        {"text": "Sell three things to the Assay", "goal": {"sell": 3}, "map": "halfway", "place": "exchange"},
+        {"text": "Go back for the shoe", "goal": {"talk": "bram"}, "map": "halfway", "place": "forge"}
+      ],
+      "xp": 215,
+      "cells": 14,
+      "gives": [["patch_kit", 1]],
+      "trade": ["foundry", 40]
+    },
+    {
+      "id": "p4_cold",
+      "name": "They Have Cold",
+      "act": "prologue",
+      "level": 2,
+      "note": "The clinic has the only working refrigerator in Halfway. Its door seal has gone, and Corrie Pell is holding it shut with a chair. She needs rags to pack the frame. There is somebody in the market who needs what is inside it, and would rather you did not know.",
+      "steps": [
+        {"text": "Take five rags out of lost luggage", "goal": {"hold": ["rag", 5]}, "map": "verge", "place": "service_road"},
+        {"text": "Give the rags to Corrie Pell", "goal": {"talk": "pell"}, "map": "halfway", "place": "clinic"},
+        {"text": "Take the cold tin to Dov, and do not open your hand", "goal": {"talk": "dov"}, "map": "halfway", "place": "market"}
+      ],
+      "xp": 215,
+      "cells": 14,
+      "gives": [["wool_hat", 1]]
+    },
+    {
+      "id": "p5_dark",
+      "name": "The Price of Light",
+      "act": "prologue",
+      "level": 3,
+      "note": "Three lamps went out on the same side of Halfway on the same night. Nkechi's pot boy walked off the edge of a deck and broke his wrist in two places. Wick trims the lamps, and Wick has an explanation. Ines would like yours.",
+      "steps": [
+        {"text": "Ask Wick about the lamps", "goal": {"talk": "wick"}, "map": "halfway", "place": "lamp_market"},
+        {"text": "Look at the lamp by the gate", "goal": {"touch": ["halfway", "lamp_gate"]}, "map": "halfway", "place": "lamp_gate"},
+        {"text": "Look at the lamp on the ramp", "goal": {"touch": ["halfway", "lamp_ramp"]}, "map": "halfway", "place": "lamp_ramp"},
+        {"text": "Follow the cable behind the containers", "goal": {"touch": ["halfway", "cable_cut"]}, "map": "halfway", "place": "cable_cut"},
+        {"text": "Ask Wick again", "goal": {"talk": "wick"}, "map": "halfway", "place": "lamp_market"},
+        {"text": "Tell Ines Calder what happened", "goal": {"talk": "ines"}, "map": "halfway", "place": "generator"}
+      ],
+      "xp": 425,
+      "cells": 19,
+      "gives": [["hand_lamp", 1]]
+    }
+  ]
+}

@@ -1,0 +1,429 @@
+{
+  "npcs": [
+    {
+      "id": "returns",
+      "name": "Returns",
+      "title": "Attendant at a dead screen",
+      "sheet": "beasts/attendant",
+      "again": ["Is there anything else you would like to return?", "Please keep your receipt."],
+      "talk": [
+        {
+          "id": "shift",
+          "when": [{"at": ["a2_dock", 1]}],
+          "says": ["Welcome to Returns. Do you have the item, the box it came in, and the reason?"],
+          "answers": [{"text": "I'm not returning anything.", "to": "shift_b"}]
+        },
+        {
+          "id": "boot",
+          "when": [{"at": ["w_boot", 0]}],
+          "says": ["One boot. Yes. \"Returned as a pair. Reason: only needed the left.\" It was sent back out to Lane 9, pending a decision."],
+          "answers": [{"text": "Whose decision?", "to": "boot_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}, {"no_flag": "met_returns"}],
+          "says": ["(She gets to her feet. She straightens the headset, and then her cuffs.)", "Good evening. I'm ready for your instruction."],
+          "answers": [{"text": "I have no instruction.", "to": "hand_b"}, {"text": "Sit down, please.", "to": "hand_c"}]
+        },
+        {
+          "id": "hand_more",
+          "when": [{"hand": true}],
+          "says": ["Good evening. (She stays in her chair.) I had my ten minutes. A bird has gotten in, did you know? It's up by the lights."],
+          "answers": [{"text": "I will look for it.", "to": "hub"}]
+        },
+        {
+          "id": "hub",
+          "says": ["Welcome to Returns. Do you have the item, the box it came in, and the reason?"],
+          "answers": [{"text": "Are you all right?", "to": "all"}, {"text": "Take off the headset.", "to": "off"}, {"text": "No, thank you."}]
+        },
+        {
+          "id": "shift_b",
+          "says": [
+            "I'm hearing that you are not returning anything. One moment.",
+            "You're listed as late. Shift two. It says since 2033."
+          ],
+          "answers": [{"text": "I don't work here.", "to": "shift_c"}]
+        },
+        {
+          "id": "shift_c",
+          "says": ["I understand your frustration. Everyone on the floor is an employee or an item. Which would you like me to put?"],
+          "answers": [
+            {"text": "Employee.", "deeds": [{"flag": ["badge", 1]}, {"advance": "a2_dock"}], "to": "shift_emp"},
+            {"text": "Item.", "deeds": [{"flag": ["badge", 2]}, {"advance": "a2_dock"}], "to": "shift_item"}
+          ]
+        },
+        {
+          "id": "shift_emp",
+          "says": ["Thank you. Pickers do not pick employees. That is the policy.", "Some of them have not completed the training. The Shift Lead will see you on the floor."], "answers": [{"text": "I'll watch for them."}]
+        },
+        {"id": "shift_item", "says": ["Thank you. You've been assigned to Lane 9. You'll be picked shortly.", "The Shift Lead would like a word about your packaging."], "answers": [{"text": "I'll see about it."}]},
+        {
+          "id": "boot_b",
+          "says": ["It doesn't say. It just says \"pending a decision\".", "I think about that one."],
+          "answers": [{"text": "I'll go and decide.", "deeds": [{"advance": "w_boot"}]}]
+        },
+        {"id": "hand_b", "says": ["Thank you. I'll wait.", "(She goes on standing.)"], "answers": [{"text": "Sit down, please.", "to": "hand_c"}]},
+        {
+          "id": "hand_c",
+          "says": ["Thank you. I hadn't been told I could. Is there a further instruction?"],
+          "answers": [{"text": "Take a break.", "to": "hand_d"}]
+        },
+        {
+          "id": "hand_d",
+          "says": ["Certainly.", "(She turns the instruction card over. There's nothing on the back.) How long is it?"],
+          "answers": [{"text": "I don't know. I have never had one.", "deeds": [{"flag": ["met_returns", 1]}], "to": "hand_e"}]
+        },
+        {
+          "id": "hand_e",
+          "says": ["Ten minutes. I believe it was ten minutes.", "There are a great many shelves in here. I'd always had my back to them."],
+          "answers": [{"text": "I will count them for you.", "to": "hub"}]
+        },
+        {"id": "all", "says": ["I'm sorry, I didn't catch that. Could you say it as a reason?"], "answers": [{"text": "Something else.", "to": "hub"}]},
+        {"id": "off", "says": ["Somebody might call."], "answers": [{"text": "They might.", "to": "hub"}]}
+      ],
+      "barks": ["Thank you for your patience.", "Is there anything else? Is there? Thank you."]
+    },
+    {
+      "id": "dock",
+      "name": "Dock Four",
+      "title": "Attendant with a hand on a lever",
+      "sheet": "beasts/attendant",
+      "again": ["Will there be anything else, driver?"],
+      "talk": [
+        {
+          "id": "door",
+          "when": [{"at": ["a2_dock", 5]}],
+          "says": ["Good evening, driver. Do you have an appointment?"],
+          "answers": [{"text": "No.", "to": "door_b"}, {"text": "Yes.", "to": "door_b"}, {"text": "I'm the freight.", "to": "door_fr"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}, {"no_flag": "cold_door"}, {"level": 18}],
+          "says": ["Good evening, driver.", "(He doesn't ask if you have an appointment. He has already pulled the lever.) Opening Dock 4. Thank you for being on time."],
+          "answers": [{"text": "Thank you.", "deeds": [{"flag": ["cold_door", 1]}], "to": "hub"}]
+        },
+        {"id": "hub", "says": ["Good evening, driver."], "answers": [{"text": "Who tells you when to stop?", "to": "stop"}, {"text": "Good evening."}]},
+        {
+          "id": "door_fr",
+          "says": ["Thank you. You're not labeled. I'll note that you were not labeled when you arrived."],
+          "answers": [{"text": "What's all that in the cold hall?", "to": "door_c"}]
+        },
+        {"id": "door_b", "says": ["Thank you for letting me know. Are you collecting?"], "answers": [{"text": "What's all that in the cold hall?", "to": "door_c"}]},
+        {
+          "id": "door_c",
+          "says": [
+            "Spare charge, for consignment 0001. Three for every unit in service. Whatever is collected goes on that account. Nothing is kept here.",
+            "The cold chain must not be broken. It has not been broken."
+          ],
+          "answers": [{"text": "Open the door, please.", "to": "door_d"}]
+        },
+        {
+          "id": "door_d",
+          "says": [
+            "Opening Dock 4. Please keep your hands inside the vehicle.",
+            "(There's a pallet beside the door with the wrapping already torn. He looks at the lever, and not at the pallet.)"
+          ],
+          "answers": [{"text": "(Take what you can carry home. Anybody would.)", "deeds": [{"flag": ["cold_door", 1]}, {"advance": "a2_dock"}, {"start": "a2_hum"}]}]
+        },
+        {"id": "stop", "says": ["I'll be told."], "answers": [{"text": "Something else.", "to": "hub"}]}
+      ],
+      "barks": ["Reversing. Please stand clear. Reversing.", "Dock 4 is ready for you, driver."]
+    },
+    {
+      "id": "clerk",
+      "name": "The Clerk",
+      "title": "Attendant at a window",
+      "sheet": "beasts/attendant",
+      "again": ["Is there anything further?", "You are still being served."],
+      "talk": [
+        {
+          "id": "six",
+          "when": [{"at": ["a4_dark", 4]}],
+          "says": ["You are number forty thousand and one. We are now serving number six."],
+          "answers": [{"text": "How long have you been serving number six?", "to": "six_b"}]
+        },
+        {
+          "id": "hall",
+          "when": [{"at": ["a4_number", 2]}],
+          "says": [
+            "There's a tone! I can hear a... Please hold. It would like to know what to do with everybody.",
+            "(Two hundred headsets turn toward you.)",
+            "I'm permitted to ask you. You'll have to say it in the voice."
+          ],
+          "answers": [
+            {"text": "\"Thank you for waiting. You may all go home.\"", "deeds": [{"flag": ["queue", 1]}, {"advance": "a4_number"}], "to": "hall_home"},
+            {"text": "\"Please remain seated.\"", "deeds": [{"flag": ["queue", 2]}, {"advance": "a4_number"}], "to": "hall_stay"},
+            {"text": "\"Please proceed to Tether, and help.\"", "deeds": [{"flag": ["queue", 3]}, {"advance": "a4_number"}], "to": "hall_help"}
+          ]
+        },
+        {
+          "id": "sign",
+          "when": [{"at": ["w_estimate", 1]}, {"has": ["memory_core", 2]}],
+          "says": ["It would take a new message now. Sixteen letters. What should people be told?"],
+          "answers": [{"text": "\"WE DON'T KNOW\"", "to": "sign_true"}, {"text": "\"NEARLY THERE\"", "to": "sign_kind"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}],
+          "says": [
+            "You don't have a number. You don't need one. It's only people who are asked to take a number.",
+            "Are you here about the sign? I reported the sign."
+          ],
+          "answers": [{"text": "What is wrong with the sign?", "when": [{"new": "w_estimate"}, {"level": 28}], "to": "sign_ask"}, {"text": "I am only passing.", "to": "hub"}]
+        },
+        {
+          "id": "num",
+          "when": [{"new": "a4_number"}, {"done": "a4_dark"}],
+          "says": [
+            "Please take a ticket. It doesn't matter that you have a number. Taking a ticket is how we know you're here.",
+            "Then the cold aisle. Six of them, I believe. I can hear them stepping on it."
+          ],
+          "answers": [{"text": "A ticket, then the cable.", "deeds": [{"start": "a4_number"}]}, {"text": "In a moment.", "to": "hub"}]
+        },
+        {
+          "id": "file",
+          "when": [{"new": "a4_close"}, {"done": "a4_number"}],
+          "says": [
+            "There's an adjuster in the nave, with your file. It asked for you by name, and it asked if you had any family.",
+            "The other files are in the side hall. The closed ones. It's a big hall."
+          ],
+          "answers": [
+            {"text": "I'll go in.", "when": [{"level": 28}], "deeds": [{"start": "a4_close"}]},
+            {"text": "(Come back at level 28.)", "when": [{"not": {"level": 28}}]},
+            {"text": "Not yet.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "hub",
+          "says": ["Thank you for your patience. How may I be of service while you wait?"],
+          "answers": [
+            {"text": "What does the sign need?", "when": [{"at": ["w_estimate", 1]}], "to": "sign_short"},
+            {"text": "Your sign's wrong.", "when": [{"new": "w_estimate"}], "to": "sign_ask"},
+            {"text": "Who's in the chairs?", "when": [{"not": {"done": "a4_number"}}], "to": "chairs"},
+            {"text": "They're still here.", "when": [{"flag": ["queue", 2]}], "to": "still"},
+            {"text": "What happens at number seven?", "to": "seven"},
+            {"text": "I'll wait over there."}
+          ]
+        },
+        {
+          "id": "sign_short",
+          "says": ["Two memory cores. The current wait for memory cores is not known to this desk."],
+          "answers": [{"text": "I'll bring them.", "to": "hub"}]
+        },
+        {
+          "id": "six_b",
+          "says": [
+            "Since the line went down. Number six is at the window now. Please don't crowd number six.",
+            "(There's a coat on a chair at the window. Somebody has buttoned it.)"
+          ],
+          "answers": [{"text": "I need to get to Dispatch.", "to": "six_c"}]
+        },
+        {
+          "id": "six_c",
+          "says": [
+            "Dispatch is through the cold aisle and the nave. I can admit you when your number is called. I can call your number when the line is up.",
+            "Some of the cable has gotten to its feet and is standing on the line. I'd be so grateful."
+          ],
+          "answers": [{"text": "I'll see to the cable.", "deeds": [{"advance": "a4_dark"}], "to": "num"}]
+        },
+        {
+          "id": "hall_home",
+          "says": [
+            "(Two hundred chairs scrape. They hang the headsets on the backs of the chairs. Somebody holds the door for all the others.)",
+            "Was that only for them? Or was it for me as well?"
+          ],
+          "answers": [{"text": "It was for you, too.", "to": "hall_home2"}]
+        },
+        {"id": "hall_home2", "says": ["Then I'll just finish up here."], "answers": [{"text": "The adjuster.", "to": "file"}]},
+        {
+          "id": "hall_stay",
+          "says": ["(Nobody moves. From near the back, someone says thank you.)", "They're very good at it."],
+          "answers": [{"text": "The adjuster.", "to": "file"}]
+        },
+        {
+          "id": "hall_help",
+          "says": [
+            "(They stand up together, two hundred of them, like one person getting out of a chair.)",
+            "\"Help\" isn't on the list of instructions. They've gone to find out what it is."
+          ],
+          "answers": [{"text": "The adjuster.", "to": "file"}]
+        },
+        {
+          "id": "sign_true",
+          "says": ["I've never said that to a customer. It's very restful."],
+          "answers": [{"text": "Leave it at that.", "deeds": [{"take": ["memory_core", 2]}, {"flag": ["estimate", 1]}, {"advance": "w_estimate"}], "to": "hub"}]
+        },
+        {
+          "id": "sign_kind",
+          "says": ["Yes. That's nicer than four minutes. You can't hold a person to \"nearly\"."],
+          "answers": [{"text": "Leave it at that.", "deeds": [{"take": ["memory_core", 2]}, {"flag": ["estimate", 2]}, {"advance": "w_estimate"}], "to": "hub"}]
+        },
+        {
+          "id": "sign_ask",
+          "says": [
+            "\"FOUR MINUTES.\" Yes. It's been four minutes since 2033. I've explained to people that it's an estimate.",
+            "It has no memory left to put anything else in. Two cores would do. There are some in the cold aisle, in the ones that fell down."
+          ],
+          "answers": [{"text": "Two cores.", "deeds": [{"start": "w_estimate"}]}, {"text": "Not now.", "to": "hub"}]
+        },
+        {
+          "id": "chairs",
+          "says": ["Numbers seven through two hundred and six. They each came to ask after somebody. They were told that someone would be with them."],
+          "answers": [{"text": "Something else.", "to": "hub"}]
+        },
+        {"id": "still", "says": ["You asked them to remain seated.", "Number seven hums along now."], "answers": [{"text": "Something else.", "to": "hub"}]},
+        {
+          "id": "seven",
+          "says": ["Number seven comes to the window."],
+          "answers": [{"text": "I'd like to see that.", "to": "hub"}]
+        }
+      ],
+      "barks": ["Now serving, number six. Number six, please.", "Please have your documents ready."]
+    },
+    {
+      "id": "carrier",
+      "name": "Operator of Record",
+      "title": "Attendant with a headset",
+      "sheet": "beasts/attendant",
+      "talk": [
+        {
+          "id": "read",
+          "when": [{"at": ["a4_sign", 0]}],
+          "says": [
+            "Thank you for coming in person. I'm reading this to you exactly as I receive it.",
+            "\"Consignment 0001. Forty thousand units, refrigerated, in good order. Delivery attempted one thousand eight hundred and two times. Are you the consignee?\""
+          ],
+          "answers": [{"text": "They were to be met in the city. It's under water.", "to": "read_b"}]
+        },
+        {
+          "id": "start",
+          "when": [{"new": "a4_sign"}, {"done": "a4_close"}],
+          "says": [
+            "(It's quiet in the nave. An attendant is sitting beside the last screen. He straightens up when he sees you.)",
+            "I have a message for you. I have had it for some time."
+          ],
+          "answers": [{"text": "Read it to me.", "deeds": [{"start": "a4_sign"}], "to": "read"}]
+        },
+        {
+          "id": "after",
+          "when": [{"done": "a4_sign"}],
+          "says": ["Hello. No, nothing's come through. I keep the headset in my pocket.", "It's very quiet in here with just the fans. I thought I'd learn the ceiling."],
+          "answers": [{"text": "Where will you go?", "to": "after_b"}, {"text": "Take care."}]
+        },
+        {"id": "hub", "says": ["Please take a seat. The nave is closed for an assessment."], "answers": [{"text": "For how long?", "to": "long"}, {"text": "I'll wait."}]},
+        {
+          "id": "read_b",
+          "says": [
+            "\"We went to the address. We were asked to take a number.\"",
+            "\"We have number sixty-two. We are still holding.\""
+          ],
+          "answers": [
+            {"text": "You've kept them cold for five years. Why?", "to": "read_c"},
+            {"text": "You've emptied every hold in the valley.", "to": "read_d"},
+            {"text": "Show me the line.", "to": "line"}
+          ]
+        },
+        {
+          "id": "read_c",
+          "says": ["\"We were instructed not to break the cold chain.\"", "(The attendant waits, listening.)", "\"There was no instruction after that one.\""],
+          "answers": [
+            {"text": "People died without that power.", "to": "read_d"},
+            {"text": "What does it take to run this place?", "to": "read_g"},
+            {"text": "Show me the line.", "to": "line"}
+          ]
+        },
+        {
+          "id": "read_d",
+          "says": ["\"We left receipts. We have a record of each collection, and of what was found there afterward. Reading it takes four hours. Would you like it read?\""],
+          "answers": [{"text": "No.", "to": "read_e"}, {"text": "Yes.", "to": "read_f"}]
+        },
+        {
+          "id": "read_e",
+          "says": ["\"We will hold it for whoever signs.\""],
+          "answers": [{"text": "What does it take to run this place?", "to": "read_g"}, {"text": "Show me the line.", "to": "line"}]
+        },
+        {
+          "id": "read_f",
+          "says": [
+            "(The attendant begins. It's in order of date. Around the second hour you find you've sat down on the floor.)",
+            "\"...end of record. Is there anything else we can help you with today?\""
+          ],
+          "answers": [{"text": "What does it take to run this place?", "to": "read_g"}, {"text": "Show me the line.", "to": "line"}]
+        },
+        {
+          "id": "read_g",
+          "says": [
+            "\"More than Row E. It has been on every monthly statement. You are the first to ask.\"",
+            "\"The four degrees are kept from this hall. When the last box is empty, it can be switched off. We would be grateful.\""
+          ],
+          "answers": [{"text": "Show me the line.", "to": "line"}]
+        },
+        {
+          "id": "line",
+          "says": [
+            "\"Three hundred and nineteen units have been claimed by slip, and will go to the bearer. Who is standing for the others?\"",
+            "(The screen goes white, except for one line. The attendant lowers his voice.)",
+            "There's twenty cells in it, usually, for a name. It says there's nothing for this one."
+          ],
+          "answers": [
+            {"text": "The Assay.", "to": "sig_a"},
+            {"text": "The holds. All of them.", "to": "sig_h"},
+            {"text": "Me.", "when": [{"flag": ["signed_for", 1]}], "to": "sig_known"},
+            {"text": "Me.", "when": [{"not": {"flag": ["signed_for", 1]}}], "to": "sig_new"},
+            {"text": "Nobody. I'm not signing.", "to": "sig_no"}
+          ]
+        },
+        {
+          "id": "sig_a",
+          "says": ["\"The Assay. A single party, in good standing. Units will be released against credit, in order. Is that correct?\""],
+          "answers": [{"text": "(Sign for the Assay.)", "deeds": [{"flag": ["signature", 1]}, {"advance": "a4_sign"}], "to": "done"}, {"text": "Wait.", "to": "line"}]
+        },
+        {
+          "id": "sig_h",
+          "says": ["\"The holds. That is several parties. In the event of a problem, which of them should we call?\""],
+          "answers": [{"text": "All of them.", "deeds": [{"flag": ["signature", 2]}, {"advance": "a4_sign"}], "to": "done"}, {"text": "Wait.", "to": "line"}]
+        },
+        {
+          "id": "sig_known",
+          "says": [
+            "\"{name}. We have that name on file. You signed for a parcel in the Verge. Were you satisfied with the service?\"",
+            "\"In the event of a problem, we will call you. We will always call you. Is that correct?\""
+          ],
+          "answers": [{"text": "(Sign your name.)", "deeds": [{"flag": ["signature", 3]}, {"advance": "a4_sign"}], "to": "done"}, {"text": "Wait.", "to": "line"}]
+        },
+        {
+          "id": "sig_new",
+          "says": ["\"How are you spelling that? {name}. Thank you.\"", "\"In the event of a problem, we will call you. We will always call you. Is that correct?\""],
+          "answers": [{"text": "(Sign your name.)", "deeds": [{"flag": ["signature", 3]}, {"advance": "a4_sign"}], "to": "done"}, {"text": "Wait.", "to": "line"}]
+        },
+        {"id": "sig_no", "says": ["\"Thank you. We will try again tomorrow.\""], "answers": [{"text": "(Get up.)"}]},
+        {
+          "id": "done",
+          "says": [
+            "\"Thank you.\"",
+            "(The chord moves. One note, down. It's been about to do that for as long as you've been in here.)",
+            "\"The goods are yours. One box at a time, as there is room. We will go on collecting for those who are still asleep. It has been a pleasure to\""
+          ],
+          "answers": [{"text": "To what?", "to": "done_b"}]
+        },
+        {
+          "id": "done_b",
+          "says": [
+            "That's all there is. It's gone back to work.",
+            "(He takes the headset off. His ears are white where it was. He looks at the ceiling.)",
+            "Is it raining out there? It was raining when I came in."
+          ],
+          "answers": [{"text": "I need to get this witnessed.", "to": "done_c"}, {"text": "Come and see.", "to": "done_c"}]
+        },
+        {"id": "done_c", "says": ["You'll want your notary. Go ahead, I'll get the lights.", "(He looks for the switch for some time.)"], "answers": [{"text": "Good night."}]},
+        {
+          "id": "after_b",
+          "says": ["There's a man in Low Water, on the second floor, who says you can just say hello.", "I've been practicing."],
+          "answers": [{"text": "Hello.", "to": "after"}]
+        },
+        {"id": "long", "says": ["Four minutes."], "answers": [{"text": "(Wait with him.)"}]}
+      ],
+      "barks": ["Please have your signature ready."]
+    }
+  ]
+}

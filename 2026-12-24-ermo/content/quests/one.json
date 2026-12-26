@@ -1,0 +1,85 @@
+{
+  "quests": [
+    {
+      "id": "a1_eleven",
+      "name": "Eleven Seconds",
+      "act": "one",
+      "level": 3,
+      "note": "At ten past four in the morning every dead speaker in the valley clicks on, says nothing for eleven seconds and clicks off. Teo Marsh thinks that last night it said something. He had been awake for forty hours, so he would like a witness.",
+      "steps": [
+        {"text": "Be at the night radio at 04:10", "goal": {"listen": ["halfway", "radio_shack"]}, "map": "halfway", "place": "radio_shack"},
+        {"text": "Compare notes with Teo Marsh", "goal": {"talk": "teo"}, "map": "halfway", "place": "radio_shack"}
+      ],
+      "xp": 425,
+      "cells": 19
+    },
+    {
+      "id": "a1_parts",
+      "name": "Parts List",
+      "act": "one",
+      "level": 5,
+      "note": "Teo wants the voice on tape before the holds hear about it and each hears something else. His list is in pencil: wire, two rotors off couriers to turn the antenna, and a radio valve he cannot make. There is one in the parcel depot, paid for in 2032. It is waiting for E. Halloran.",
+      "steps": [
+        {"text": "Find five lengths of copper wire, in dead lamps", "goal": {"hold": ["copper_wire", 5]}, "map": "verge", "place": "service_road"},
+        {"text": "Take two rotors from couriers", "goal": {"hold": ["rotor", 2]}, "map": "verge", "place": "couriers"},
+        {"text": "Open the locker of E. Halloran", "goal": {"touch": ["verge", "depot"]}, "map": "verge", "place": "depot"},
+        {"text": "Bring everything to Teo", "goal": {"talk": "teo"}, "map": "halfway", "place": "radio_shack"}
+      ],
+      "xp": 490,
+      "cells": 35,
+      "trade": ["electrics", 60]
+    },
+    {
+      "id": "a1_lien",
+      "name": "Pledged Goods",
+      "act": "one",
+      "level": 7,
+      "note": "The receiver works. It hears everything at once, which is no use to anybody. It needs a filter, and the last good one is on a shelf in Cinder, where the Collectors keep what they have taken. Taking it back involves a man called Hollis and a form.",
+      "steps": [
+        {"text": "Walk to Pickers' Row, in Cinder", "goal": {"reach": ["cinder", "pickers_row"]}, "map": "cinder", "place": "pickers_row"},
+        {"text": "Ask Marisol Quint for the Collectors", "goal": {"talk": "marisol"}, "map": "cinder", "place": "pickers_row"},
+        {"text": "See Hollis at the impound", "goal": {"talk": "hollis"}, "map": "cinder", "place": "impound"},
+        {"text": "Settle it: sixty cells, or two compactors stopped", "goal": {"slay": ["compactor", 2]}, "map": "cinder", "place": "weighbridge"},
+        {"text": "Have Hollis write it off", "goal": {"talk": "hollis"}, "map": "cinder", "place": "impound"},
+        {"text": "Take the filter off the shelf", "goal": {"touch": ["cinder", "impound"]}, "map": "cinder", "place": "impound"},
+        {"text": "Bring the filter to Teo", "goal": {"talk": "teo"}, "map": "halfway", "place": "radio_shack"}
+      ],
+      "xp": 890,
+      "cells": 60
+    },
+    {
+      "id": "a1_route",
+      "name": "Route 9",
+      "act": "one",
+      "level": 7,
+      "note": "It is on tape: eleven seconds, a freight notice, forty thousand units. The strongest copy came off the road, from something that repeats what it hears while it drives. A delivery van does one round of the Verge every day. It has not missed one in four years.",
+      "steps": [
+        {"text": "Be at the parcel depot when it loads", "goal": {"reach": ["verge", "depot"]}, "map": "verge", "place": "depot"},
+        {"text": "Follow it to the school stop", "goal": {"reach": ["verge", "route9_school"]}, "map": "verge", "place": "route9_school"},
+        {"text": "See where the route ends", "goal": {"reach": ["verge", "route9_turn"]}, "map": "verge", "place": "route9_turn"},
+        {"text": "Stop the van", "goal": {"slay": ["van", 1]}, "map": "verge", "place": "route9_turn"},
+        {"text": "Take the log out of the cab", "goal": {"touch": ["verge", "route9_turn"]}, "map": "verge", "place": "route9_turn"},
+        {"text": "Read the log to Teo", "goal": {"talk": "teo"}, "map": "halfway", "place": "radio_shack"}
+      ],
+      "xp": 890,
+      "cells": 60
+    },
+    {
+      "id": "a1_minutes",
+      "name": "Forty Thousand of What",
+      "act": "one",
+      "level": 8,
+      "note": "Ines knows, by way of the boy who carries the soup. She has sent for you. She would like three opinions about what forty thousand of anything might be, from people who will not enjoy being asked.",
+      "steps": [
+        {"text": "See Ines Calder", "goal": {"talk": "ines"}, "map": "halfway", "place": "generator"},
+        {"text": "Ask Odile Ranft what it is worth", "goal": {"talk": "odile"}, "map": "halfway", "place": "exchange"},
+        {"text": "Ask Bram Okafor what it weighs", "goal": {"talk": "bram"}, "map": "halfway", "place": "forge"},
+        {"text": "Ask Nkechi Abara what it is", "goal": {"talk": "nkechi"}, "map": "halfway", "place": "kitchen"},
+        {"text": "Bring Ines three answers", "goal": {"talk": "ines"}, "map": "halfway", "place": "generator"}
+      ],
+      "xp": 1130,
+      "cells": 75,
+      "gives": [["repair_kit", 1]]
+    }
+  ]
+}

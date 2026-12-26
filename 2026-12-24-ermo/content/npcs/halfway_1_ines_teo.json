@@ -1,0 +1,833 @@
+{
+  "npcs": [
+    {
+      "id": "ines",
+      "name": "Ines Calder",
+      "title": "Runs the generator",
+      "sheet": "people/ines",
+      "again": ["Was that all of it?", "(She puts her ear back to the housing.) And?"],
+      "talk": [
+        {
+          "id": "p1_done",
+          "when": [{"at": ["p1_lift", 2]}],
+          "says": ["Do you see that wet line, from the drums to your foot?"],
+          "answers": [{"text": "That was there before.", "to": "p1_lie"}, {"text": "I spilled some.", "to": "p1_truth"}]
+        },
+        {
+          "id": "p5_report",
+          "when": [{"at": ["p5_dark", 5]}],
+          "says": ["Well? Was it rats?"],
+          "answers": [
+            {"text": "The cable was cut. Wick cut it.", "to": "p5_told"},
+            {"text": "The cable wore through.", "to": "p5_kept"},
+            {"text": "Ask me who sleeps back there.", "to": "p5_who"}
+          ]
+        },
+        {
+          "id": "min_ask",
+          "when": [{"at": ["a1_minutes", 0]}],
+          "says": ["Are you tired? Is Teo tired? Is it tiring, keeping forty thousand of something from the person who buys the diesel?"],
+          "answers": [
+            {"text": "He asked me not to say.", "when": [{"flag": ["teo_promise", 1]}], "to": "min_kept"},
+            {"text": "I told him you'd know by breakfast.", "when": [{"flag": ["teo_promise", 2]}], "to": "min_said"},
+            {"text": "It's tiring.", "when": [{"not": {"flag": ["teo_promise", 1]}}, {"not": {"flag": ["teo_promise", 2]}}], "to": "min_plain"}
+          ]
+        },
+        {
+          "id": "min_end",
+          "when": [{"at": ["a1_minutes", 4]}],
+          "says": ["Three answers? Do any two of them match?"],
+          "answers": [{"text": "Odile says nobody could buy it. Bram says eighty kilos each. Nkechi says pork.", "to": "min_you"}]
+        },
+        {
+          "id": "thu_tell_m",
+          "when": [{"at": ["a2_thursday", 3]}, {"flag": ["guess", 1]}],
+          "says": ["You've walked that fast? Is it medicine? Were you right?"],
+          "answers": [{"text": "It's people.", "to": "thu_people"}]
+        },
+        {
+          "id": "thu_tell",
+          "when": [{"at": ["a2_thursday", 3]}],
+          "says": ["You've walked that fast? Is it food?"],
+          "answers": [{"text": "It's people.", "to": "thu_people"}]
+        },
+        {
+          "id": "ans_ask",
+          "when": [{"at": ["a3_answers", 4]}],
+          "says": [
+            "If nine cups a night does Halfway, what do forty thousand more come to? Did you think I hadn't worked it out?",
+            "And where would you lie them down? Have you seen a dry corner here that hasn't got somebody in it?"
+          ],
+          "answers": [{"text": "Mirela looked. He's in E-0262.", "when": [{"flag": ["davi", 1]}], "to": "ans_davi"}, {"text": "So it's no.", "to": "ans_no"}]
+        },
+        {
+          "id": "last",
+          "when": [{"at": ["e1_container", 4]}],
+          "says": ["Is it true they came out with their hands up over their eyes? Did anyone tell them to watch the step?"],
+          "answers": [{"text": "A hundred of them. One wanted to know where her parcel was.", "to": "last_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}],
+          "says": [
+            "Did somebody send you, or have you stopped, and it's only that nobody's noticed?",
+            "Can you carry diesel? Can you carry it level?"
+          ],
+          "answers": [
+            {"text": "Is there work?", "when": [{"new": "w_fuel"}, {"level": 9}], "to": "fuel"},
+            {
+              "text": "Three cups of diesel.",
+              "when": [{"at": ["w_fuel", 1]}, {"has": ["diesel", 3]}],
+              "deeds": [{"take": ["diesel", 3]}, {"advance": "w_fuel"}],
+              "to": "fuel_done"
+            },
+            {"text": "I was sent.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "p1",
+          "when": [{"new": "p1_lift"}],
+          "says": ["Is that shoe held on with tape? Don't answer that. What can you lift?"],
+          "answers": [{"text": "Depends what it is.", "to": "p1_b"}, {"text": "Less than I look like I could.", "to": "p1_b"}]
+        },
+        {
+          "id": "p2",
+          "when": [{"new": "p2_lawns"}, {"done": "p1_lift"}],
+          "says": ["Have you had any water since you got here? Did it taste of lawn?", "Would you go and see Joss at the east gate, before everyone else looks in the tank?", "It's thirty-four degrees. Would you wear a coat anyway? That's ash, in the rain."],
+          "answers": [{"text": "I'll see Joss.", "deeds": [{"start": "p2_lawns"}]}, {"text": "Why would it taste of lawn?", "to": "p2_b"}, {"text": "Not yet.", "to": "hub"}]
+        },
+        {
+          "id": "p5",
+          "when": [{"new": "p5_dark"}, {"done": "p4_cold"}],
+          "says": [
+            "Did you hear Nkechi's boy walk off the edge of the deck last night? It's his wrist, in two places. Would you believe I was reading the meter at the time?",
+            "Three lamps out, on one side, in one night. What would you call that?"
+          ],
+          "answers": [{"text": "Bad luck.", "to": "p5_b"}, {"text": "What do you call it?", "to": "p5_b"}, {"text": "Not now.", "to": "hub"}]
+        },
+        {
+          "id": "r_receipt",
+          "when": [{"done": "a2_receipt"}, {"no_flag": "r_ines_a"}],
+          "says": ["Do you know what was in those drums? Would you say ten nights? Would you say twelve?", "Did you see it left me the measuring cup? Upside down, so the dust wouldn't get in?"],
+          "answers": [{"text": "What are the lamps running on?", "deeds": [{"flag": ["r_ines_a", 1]}], "to": "can"}]
+        },
+        {
+          "id": "r_knees",
+          "when": [{"new": "a2_knees"}, {"done": "a2_sorter"}],
+          "says": ["Did Hollis read you the small print? There's an address on that receipt, isn't there?", "That's Low Water, isn't it? How are you with wet feet?"],
+          "answers": [
+            {"text": "I've had worse.", "when": [{"level": 12}], "deeds": [{"start": "a2_knees"}]},
+            {"text": "(Come back at level 12.)", "when": [{"not": {"level": 12}}]},
+            {"text": "What's in Low Water?", "to": "knees_b"},
+            {"text": "Not yet.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "r_sign_a",
+          "when": [{"flag": ["signature", 1]}, {"no_flag": "r_ines_b"}],
+          "says": ["So it's the Assay's name on it? Do they come out of there owing money, or do they get a day first?", "Would you have trusted us with it?"],
+          "answers": [
+            {"text": "Odile will feed them.", "deeds": [{"flag": ["r_ines_b", 1]}], "to": "hub"},
+            {"text": "I didn't trust anybody with it.", "deeds": [{"flag": ["r_ines_b", 1]}], "to": "hub"}
+          ]
+        },
+        {
+          "id": "r_sign_h",
+          "when": [{"flag": ["signature", 2]}, {"no_flag": "r_ines_b"}],
+          "says": ["Do you know I was on the radio with Pilar till three? About spoons? Who decides whose spoons?", "Is this what you wanted, four holds shouting about spoons?"],
+          "answers": [
+            {"text": "More or less.", "deeds": [{"flag": ["r_ines_b", 1]}], "to": "hub"},
+            {"text": "Did you settle it?", "deeds": [{"flag": ["r_ines_b", 1]}], "to": "spoons"}
+          ]
+        },
+        {
+          "id": "r_sign_s",
+          "when": [{"flag": ["signature", 3]}, {"no_flag": "r_ines_b"}],
+          "says": ["So it says {name}? Is that the one you came in with?", "And when one of those boxes goes warm, who do they send for? Have you thought who they send for?"],
+          "answers": [{"text": "Me.", "deeds": [{"flag": ["r_ines_b", 1]}], "to": "hub"}, {"text": "I've started to.", "deeds": [{"flag": ["r_ines_b", 1]}], "to": "hub"}]
+        },
+        {"id": "fuel_in", "when": [{"at": ["w_fuel", 1]}, {"has": ["diesel", 3]}], "says": ["Is that diesel I can smell? Is it all three?"], "answers": [{"text": "Three cups of diesel.", "deeds": [{"take": ["diesel", 3]}, {"advance": "w_fuel"}], "to": "fuel_done"}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lift_0", "when": [{"at": ["p1_lift", 0]}], "says": ["(She points with a wrench, past your shoulder, at the workbench and the tarp next to it.)", "Do you see it now?"], "answers": [{"text": "I see it."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lift_1", "when": [{"at": ["p1_lift", 1]}], "says": ["Is that going in the tank, or are you taking it for a walk?"], "answers": [{"text": "It's going in the tank."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lawns_0", "when": [{"at": ["p2_lawns", 0]}], "says": ["Did you find the east gate? Did you find Joss? Is he looking at something that isn't there?"], "answers": [{"text": "I'm on my way."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_dark_0", "when": [{"at": ["p5_dark", 0]}], "says": ["Have you asked Wick? Did he tell you the short story or the long one?"], "answers": [{"text": "I'm going to ask him."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_dark_1", "when": [{"at": ["p5_dark", 1]}], "says": ["Have you had a look at them yet? Is it the lamp, or is it what comes to the lamp?"], "answers": [{"text": "I'm still looking."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_dark_2", "when": [{"at": ["p5_dark", 2]}], "says": ["Have you had a look at them yet? Is it the lamp, or is it what comes to the lamp?"], "answers": [{"text": "I'm still looking."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_dark_3", "when": [{"at": ["p5_dark", 3]}], "says": ["What does a cable do, if it isn't going to a lamp? Would you follow it?"], "answers": [{"text": "I'm following it."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_dark_4", "when": [{"at": ["p5_dark", 4]}], "says": ["Have you got something for me, or have you got something for Wick?"], "answers": [{"text": "For Wick, first."}, {"text": "Something else.", "to": "hub"}]},
+        {
+          "id": "hub",
+          "says": ["Is something on fire, or can it wait till I've done the dipstick?"],
+          "answers": [
+            {"text": "How much diesel was it?", "when": [{"at": ["w_fuel", 1]}, {"not": {"has": ["diesel", 3]}}], "to": "fuel_short"},
+            {
+              "text": "Three cups of diesel.",
+              "when": [{"at": ["w_fuel", 1]}, {"has": ["diesel", 3]}],
+              "deeds": [{"take": ["diesel", 3]}, {"advance": "w_fuel"}],
+              "to": "fuel_done"
+            },
+            {"text": "Need any diesel?", "when": [{"new": "w_fuel"}, {"level": 8}], "to": "fuel"},
+            {"text": "Who else needs something carried?", "when": [{"new": "p3_shoe"}, {"done": "p1_lift"}], "to": "send_bram"},
+            {"text": "Who else needs something carried?", "when": [{"done": "p3_shoe"}, {"new": "p4_cold"}], "to": "send_pell"},
+            {"text": "Who else needs something carried?", "when": [{"done": "p5_dark"}], "to": "send_board"},
+            {"text": "Who's that shouting?", "when": [{"done": "a1_minutes"}, {"new": "a2_receipt"}], "to": "shouting"},
+            {"text": "How's the generator?", "to": "gen"},
+            {"text": "Nothing."}
+          ]
+        },
+        {
+          "id": "fuel_short",
+          "says": ["Didn't I say three cups? Would I say three if two would do?", "Is there none on the exchange?"],
+          "answers": [{"text": "I'll bring them.", "to": "hub"}]
+        },
+        {
+          "id": "p1_lie",
+          "says": ["Was it? And is it following you?", "(She counts the cells into your hand.)", "Nine cups a night. That's half of one, on the floor."],
+          "answers": [{"text": "I'll walk slower next time.", "deeds": [{"advance": "p1_lift"}], "to": "p2"}]
+        },
+        {
+          "id": "p1_truth",
+          "says": ["Do you know the last one told me it was rain? Under a road?", "(She counts the cells into your hand.)", "They're all there. Would you put some sand on it, before one of the kids goes over?"],
+          "answers": [{"text": "What else needs carrying?", "deeds": [{"advance": "p1_lift"}], "to": "p2"}]
+        },
+        {
+          "id": "p5_who",
+          "says": [
+            "Is it the one with the baby?",
+            "Four nights, is it, that lamp's been buzzing at them?"
+          ],
+          "answers": [{"text": "Wick cut it for them.", "to": "p5_told"}, {"text": "The cable wore through.", "to": "p5_kept"}]
+        },
+        {
+          "id": "p5_told",
+          "says": [
+            "And did he say so himself, or did you have to say it for him?",
+            "If I put out the only person here who likes lamps, who does the lamps?",
+            "Would you tell him he does all three, every night from now on, and Joss walks behind him?"
+          ],
+          "answers": [{"text": "I'll tell him.", "deeds": [{"flag": ["wick", 1]}, {"advance": "p5_dark"}], "to": "p5_after"}]
+        },
+        {
+          "id": "p5_kept",
+          "says": [
+            "Worn through, was it? And then did it tie a bit of blanket around the end, so nobody would get a shock?",
+            "Did you think I'd ask you before I'd been to look?",
+            "Shall we say you were being kind, and it doesn't happen twice?"
+          ],
+          "answers": [{"text": "It won't.", "deeds": [{"flag": ["wick", 2]}, {"advance": "p5_dark"}], "to": "p5_after"}]
+        },
+        {
+          "id": "p5_after",
+          "says": [
+            "Could that lamp on the ramp be turned to face the wall, do you think? Would that do the baby and the deck both?",
+            "And would you look in on Teo? Has anybody seen him lying down this week?"
+          ],
+          "answers": [{"text": "I'll go up.", "to": "hub"}, {"text": "Goodnight."}]
+        },
+        {
+          "id": "min_plain",
+          "says": ["Would you ask three people for me what they think it is? Odile, Bram, Nkechi?", "And one at a time, so they don't agree?"],
+          "answers": [{"text": "I'll ask them.", "deeds": [{"advance": "a1_minutes"}]}]
+        },
+        {
+          "id": "min_kept",
+          "says": [
+            "And you didn't? Is that a habit, or was it only the once?",
+            "Would you ask three people for me what they think it is? Odile, Bram, Nkechi?",
+            "And one at a time, so they don't agree?"
+          ],
+          "answers": [{"text": "I'll ask them.", "deeds": [{"advance": "a1_minutes"}]}]
+        },
+        {
+          "id": "min_said",
+          "says": [
+            "Did he think he could whisper, with a mast that size?",
+            "Would you ask three people for me what they think it is? Odile, Bram, Nkechi?",
+            "And one at a time, so they don't agree?"
+          ],
+          "answers": [{"text": "I'll ask them.", "deeds": [{"advance": "a1_minutes"}]}]
+        },
+        {
+          "id": "min_you",
+          "says": ["Eighty? Did he say eighty, or did you?", "(She moves a tin of spark plugs from one side of the bench to the other.)", "And what do you say it is?"],
+          "answers": [
+            {"text": "Medicine.", "deeds": [{"flag": ["guess", 1]}], "to": "min_last"},
+            {"text": "Food.", "deeds": [{"flag": ["guess", 2]}], "to": "min_last"},
+            {"text": "I'd rather not guess.", "deeds": [{"flag": ["guess", 3]}], "to": "min_last"}
+          ]
+        },
+        {
+          "id": "min_last",
+          "says": [
+            "If it's food, how long before Tether hears? If it's medicine, how long before the Collectors do?",
+            "And does it strike you that nobody's asked who it was for?"
+          ],
+          "answers": [{"text": "What do we do?", "deeds": [{"advance": "a1_minutes"}], "to": "min_wait"}]
+        },
+        {
+          "id": "min_wait",
+          "says": [
+            "Do you know anything we could do about it before supper? Then would you eat supper?",
+            "And would you look in on Pell in the morning? Has anyone told her she's allowed to sleep?"
+          ],
+          "answers": [{"text": "(Eat supper.)"}]
+        },
+        {
+          "id": "thu_people",
+          "says": ["Forty thousand?", "(The generator turns over. She doesn't look at it.)", "Alive?"],
+          "answers": [
+            {"text": "Asleep. They were sent ahead. Somebody was supposed to be there to sign.", "to": "thu_word"},
+            {"text": "One of them's awake. She asked me if she was late.", "to": "thu_word"}
+          ]
+        },
+        {
+          "id": "thu_word",
+          "says": [
+            "Is there a list? Does it go by name, or only by number?",
+            "(She has opened the tin the spark plugs live in. Under the plugs there's half a slip of paper, quite clean.)"
+          ],
+          "answers": [{"text": "Who is it?", "to": "thu_davi"}, {"text": "(Wait.)", "to": "thu_davi"}]
+        },
+        {
+          "id": "thu_davi",
+          "says": [
+            "My brother. His name is Davi Calder. He is five years younger than me.",
+            "He couldn't walk that far. I signed for him and I told him I would be there first.",
+            "I was there first. The street was under a meter of water."
+          ],
+          "answers": [{"text": "There's a list. I'll ask her to look.", "deeds": [{"flag": ["ines_brother", 1]}, {"advance": "a2_thursday"}], "to": "thu_end"}]
+        },
+        {
+          "id": "thu_end",
+          "says": ["Would you?", "(She lays the paper flat and puts the plugs back on top of it, one at a time, in the order they came out.)", "Shouldn't you get some sleep, before you walk all that way back to her?"],
+          "answers": [{"text": "Goodnight, Ines."}]
+        },
+        {
+          "id": "ans_no",
+          "says": ["Would you want to be the one who says yes, and then stands there counting bowls?", "\"Halfway cannot feed them.\" Is that one sentence?"],
+          "answers": [
+            {"text": "It is. I'll carry it.", "deeds": [{"flag": ["ans_halfway", 1]}, {"advance": "a3_answers"}]},
+            {"text": "Is that the answer for Davi, too?", "when": [{"flag": ["ines_brother", 1]}], "to": "ans_davi"}
+          ]
+        },
+        {
+          "id": "ans_davi",
+          "says": [
+            "Did you think I hadn't done his first? I've got the paper, haven't I? What's to stop me walking in there and asking for one?",
+            "And the ninety-nine lying next to him, would I step over them?",
+            "At a box a month, do you know what year they get to him? Can you picture me at sixty-eight?"
+          ],
+          "answers": [
+            {"text": "You could write \"not all at once\".", "to": "ans_slow"},
+            {"text": "I'm sorry. Leave it as it was.", "deeds": [{"flag": ["ans_halfway", 1]}, {"advance": "a3_answers"}]}
+          ]
+        },
+        {
+          "id": "ans_slow",
+          "says": ["(She writes. The pencil goes through the paper in two places.)", "\"Halfway will take one box at a time.\" Does that look like a yes to you?"],
+          "answers": [{"text": "No. But I'll carry it.", "deeds": [{"flag": ["ans_halfway", 2]}, {"advance": "a3_answers"}]}]
+        },
+        {"id": "last_b", "says": ["And was there a Calder?"], "answers": [{"text": "Not in that one.", "to": "last_c"}]},
+        {
+          "id": "last_c",
+          "says": [
+            "No, it's two hundred and sixty-one to go, isn't it?",
+            "(The half slip is pinned up over the meter now, where anybody can read it. She looks past you, at the gate.)",
+            "Do you see that one there, with the wire around the shoe? Would you go and ask what they can lift?"
+          ],
+          "answers": [{"text": "(Go and ask.)", "deeds": [{"advance": "e1_container"}]}]
+        },
+        {
+          "id": "p1_b",
+          "says": ["How many days did you walk to get to a lamp?", "It burns diesel. Do you see the drums by the workbench, under the tarp? Could you get a can from there to here without leaving any of it on the floor?"],
+          "answers": [{"text": "I'll carry it.", "deeds": [{"start": "p1_lift"}]}, {"text": "What does it pay?", "to": "p1_c"}]
+        },
+        {
+          "id": "p1_c",
+          "says": ["Does a lamp over your head count? Eleven cells, then, and bandages for that hand?"],
+          "answers": [{"text": "All right.", "deeds": [{"start": "p1_lift"}]}]
+        },
+        {
+          "id": "p2_b",
+          "says": ["Did you ever have a sprinkler? Who do you suppose is still paying for the ones out there?"],
+          "answers": [{"text": "I'll go and look.", "deeds": [{"start": "p2_lawns"}]}, {"text": "Not yet.", "to": "hub"}]
+        },
+        {
+          "id": "p5_b",
+          "says": ["Would you ask Wick for me? He'll tell you, but he builds it while he's telling it, do you know what I mean?"],
+          "answers": [{"text": "I'll ask him.", "deeds": [{"start": "p5_dark"}]}]
+        },
+        {"id": "can", "says": ["Is there a can behind the lockers that nobody's heard about? Have you heard about it?"], "answers": [{"text": "No.", "to": "hub"}]},
+        {
+          "id": "knees_b",
+          "says": [
+            "Banks? A phone company? Have you ever seen four hundred windows lit up from underneath?",
+            "Isn't there somebody on the second floor who used to answer the phones? And would you watch the third step, going up?"
+          ],
+          "answers": [
+            {"text": "I'll find them.", "when": [{"level": 12}], "deeds": [{"start": "a2_knees"}]},
+            {"text": "(Come back at level 12.)", "when": [{"not": {"level": 12}}]},
+            {"text": "You've been there?", "to": "knees_c"},
+            {"text": "Not yet.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "knees_c",
+          "says": ["Did I say that? Do you want to hold this while I do the filter, or do you want to stand there?"],
+          "answers": [
+            {"text": "I'll watch the step.", "when": [{"level": 12}], "deeds": [{"start": "a2_knees"}]},
+            {"text": "(Come back at level 12.)", "when": [{"not": {"level": 12}}]},
+            {"text": "Not yet.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "spoons",
+          "says": ["Would you carry sixty spoons to Tether, if you're going that way? Would you count them there, and count them back?"],
+          "answers": [{"text": "I'll count them.", "to": "hub"}]
+        },
+        {
+          "id": "fuel",
+          "says": ["Do you know what nine cups a night is, in cups, by the end of a month? Would three of them be too much to ask?", "Did you know Odile sells it on the exchange, and that I pay the same whatever she asks? Would you look at her price before you say yes?"],
+          "answers": [{"text": "Three cups.", "deeds": [{"start": "w_fuel"}]}, {"text": "Not today.", "to": "hub"}]
+        },
+        {"id": "fuel_done", "says": ["Did you smell it first? Good, did you smell it twice?"], "answers": [{"text": "It's clean."}]},
+        {"id": "send_bram", "says": ["Has Bram said anything about that shoe? Do you think he's stopped looking at it?"], "answers": [{"text": "I'll go and see him."}]},
+        {"id": "send_pell", "says": ["Have you been past the clinic? Did you see she's holding a door shut with a chair?"], "answers": [{"text": "I'll go and see."}]},
+        {
+          "id": "send_board",
+          "says": [
+            "Did you think they all ask me first? Have you seen what's pinned up by Petra's lockers?",
+            "Would you read that, and then come back and tell me you're bored?"
+          ],
+          "answers": [{"text": "I'll read the board."}]
+        },
+        {"id": "shouting", "says": ["Isn't that Pell? Has Pell ever shouted? Shouldn't one of us go, and shouldn't it be you?"], "answers": [{"text": "I'll go."}]},
+        {
+          "id": "gen",
+          "says": ["(She holds up one finger, and you both listen.)", "Three cylinders and a cough. Did you know that's a good day?", "And would you mind not leaning on that tin?"],
+          "answers": [{"text": "What happens on the bad day?", "to": "gen_b"}, {"text": "(Move away from the tin.)"}]
+        },
+        {
+          "id": "gen_b",
+          "says": ["Can you count to nine? In the dark, with forty people asking you if it's broken?"],
+          "answers": [{"text": "I'll bring a cup if I find one."}]
+        }
+      ],
+      "barks": [
+        "Who touched the choke?",
+        "Is that my can? Is that my can he's sitting on?",
+        "Does anyone else hear the fourth cylinder?",
+        "Would it kill somebody to shut that gate?"
+      ]
+    },
+    {
+      "id": "teo",
+      "name": "Teo Marsh",
+      "title": "Night radio",
+      "sheet": "people/teo",
+      "again": ["Still here? Good. So am I, I think.", "(He turns the dial by one mark, and back again.)"],
+      "talk": [
+        {
+          "id": "el_done",
+          "when": [{"at": ["a1_eleven", 1]}],
+          "says": ["Don't say it yet. I wrote mine down. All right, now say it."],
+          "answers": [{"text": "\"Inbound. One consignment. Refrigerated. Forty thousand units.\"", "to": "el_b"}]
+        },
+        {
+          "id": "parts_in",
+          "when": [{"at": ["a1_parts", 3]}, {"has": ["rotor", 2]}, {"has": ["copper_wire", 5]}],
+          "says": [
+            "Is that it? It's still got the little bag in, to keep it dry. Look at that. Do not eat. I won't.",
+            "The locker asks for a name. It asks everybody. What did you tell it?"
+          ],
+          "answers": [
+            {"text": "Mine.", "deeds": [{"flag": ["signed_for", 1]}], "to": "parts_mine"},
+            {"text": "E. Halloran.", "deeds": [{"flag": ["signed_for", 2]}], "to": "parts_hers"},
+            {"text": "I used my foot.", "deeds": [{"flag": ["signed_for", 3]}], "to": "parts_foot"}
+          ]
+        },
+        {
+          "id": "lien_in",
+          "when": [{"at": ["a1_lien", 6]}],
+          "says": ["Quartz. Somebody cut that by hand.", "What did Hollis want for it?"],
+          "answers": [
+            {"text": "Sixty cells.", "when": [{"not": {"no_flag": "hollis_paid"}}], "to": "lien_paid"},
+            {"text": "Two dead compactors.", "when": [{"no_flag": "hollis_paid"}], "to": "lien_b"}
+          ]
+        },
+        {
+          "id": "log_in",
+          "when": [{"at": ["a1_route", 5]}],
+          "says": ["You've got the log? Read it to me. My eyes are doing a thing."],
+          "answers": [{"text": "\"Stop 14. No one home.\" Then the next day. Then the next.", "to": "log_b"}]
+        },
+        {
+          "id": "min_send",
+          "when": [{"new": "a1_minutes"}, {"done": "a1_route"}],
+          "says": ["Ines wants to see you. She didn't say why. She asked me if I was eating.", "She knows."],
+          "answers": [{"text": "How?", "to": "min_how"}, {"text": "I'll go down.", "deeds": [{"start": "a1_minutes"}]}]
+        },
+        {
+          "id": "clock_in",
+          "when": [{"at": ["w_locker", 2]}],
+          "says": [
+            "That's a ship's clock. Eight days on one wind. How long did Petra say? Two years?",
+            "And look where the alarm is. Nine minutes past four. So he'd be sitting up with his boots on at ten past."
+          ],
+          "answers": [{"text": "There was nothing to hear, two years ago.", "to": "clock_b"}]
+        },
+        {
+          "id": "count_in",
+          "when": [{"at": ["w_counting", 1]}],
+          "says": ["Ninety-eight, ninety-nine, a hundred, ready or not. Then it starts again. What is it?"],
+          "answers": [{"text": "A speaker on a pole. A game of hide and seek. The child told it to count.", "to": "count_b"}]
+        },
+        {
+          "id": "sign_in",
+          "when": [{"at": ["a4_sign", 3]}],
+          "says": ["(He's asleep in the chair. The tape is still turning. When you sit down he opens his eyes and doesn't pretend they were open.)"],
+          "answers": [{"text": "Did you get it?", "to": "sign_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}],
+          "says": [
+            "Are you real? You'd say yes. You'd say yes either way. All right, sit, but not on the blue chair.",
+            "You've got a radio in you, haven't you? Do you get 3.7? Tell me it isn't only me."
+          ],
+          "answers": [{"text": "A child, counting to a hundred.", "when": [{"level": 6}, {"new": "w_counting"}], "to": "count"}, {"text": "It isn't only you.", "to": "hub"}]
+        },
+        {
+          "id": "eleven",
+          "when": [{"new": "a1_eleven"}, {"done": "p5_dark"}],
+          "says": [
+            "What day is it? No, don't tell me, I'll only argue. Did you hear it last night?",
+            "Every night at ten past four everything clicks on, eleven seconds, off. There's never been anything on it. Last night somebody read it out."
+          ],
+          "answers": [{"text": "Read what out?", "to": "eleven_b"}, {"text": "Later.", "to": "hub"}]
+        },
+        {
+          "id": "parts",
+          "when": [{"new": "a1_parts"}, {"done": "a1_eleven"}],
+          "says": [
+            "I can build a thing to catch it. I've got a box, a tape and a very good knob.",
+            "I need five lengths of copper wire. Any dead lamp has some. And two rotors off couriers, to turn the antenna. Take the ones that fly alone.", "And there's a valve in the parcel depot. It's E. Halloran's."
+          ],
+          "answers": [{"text": "Who's E. Halloran?", "to": "parts_who"}, {"text": "I'll get them.", "deeds": [{"start": "a1_parts"}]}, {"text": "Later.", "to": "hub"}]
+        },
+        {
+          "id": "lien",
+          "when": [{"new": "a1_lien"}, {"done": "a1_parts"}],
+          "says": [
+            "It hears everything at once. It's like being at a party inside a drain.",
+            "There's a quartz filter in Cinder. The Collectors have it on a shelf, with a tag. Ask for Hollis, and don't sign anything."
+          ],
+          "answers": [{"text": "I'll go.", "deeds": [{"start": "a1_lien"}]}, {"text": "What if I have to sign something?", "to": "lien_sign"}, {"text": "Later.", "to": "hub"}]
+        },
+        {
+          "id": "route",
+          "when": [{"new": "a1_route"}, {"done": "a1_lien"}],
+          "says": [
+            "Got it. Eleven seconds, clean. I've played it two hundred times. I can do the voice.",
+            "It isn't coming out of the sky, though. I'm getting it off the road. Something's driving around out there all day, saying it under its breath."
+          ],
+          "answers": [{"text": "What drives?", "to": "route_b"}, {"text": "Later.", "to": "hub"}]
+        },
+        {
+          "id": "r_people",
+          "when": [{"done": "a2_thursday"}, {"no_flag": "r_teo_a"}],
+          "says": ["Is it true? It was people?", "I read that notice out. \"Forty thousand units.\" I did it in a voice. I did it as a funny voice, for the soup boy."],
+          "answers": [
+            {"text": "You didn't know.", "deeds": [{"flag": ["r_teo_a", 1]}], "to": "hub"},
+            {"text": "What sort of voice?", "deeds": [{"flag": ["r_teo_a", 1]}], "to": "r_voice"}
+          ]
+        },
+        {
+          "id": "r_slept",
+          "when": [{"done": "a4_sign"}, {"no_flag": "r_teo_b"}],
+          "says": [
+            "I slept. Fourteen hours. Nobody told me about the dreams, they've got people in them.",
+            "It still clicks on, by the way. Ten past four. I thought you'd want to know."
+          ],
+          "answers": [
+            {"text": "And says what?", "when": [{"flag": ["signature", 3]}], "deeds": [{"flag": ["r_teo_b", 1]}], "to": "r_says_you"},
+            {"text": "And says what?", "when": [{"not": {"flag": ["signature", 3]}}], "deeds": [{"flag": ["r_teo_b", 1]}], "to": "r_says_nothing"}
+          ]
+        },
+        {"id": "wait_eleven_0", "when": [{"at": ["a1_eleven", 0]}], "says": ["Ten past four. If it's long, go and eat something. An hour's about a minute. Or sit down. Don't hum. I'm not saying you hum."], "answers": [{"text": "I'll be here."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_parts_1", "when": [{"at": ["a1_parts", 1]}], "says": ["Rotors. Two. They come off couriers, and you have to be quick, or they've delivered and gone."], "answers": [{"text": "Two rotors."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_parts_0", "when": [{"at": ["a1_parts", 0]}], "says": ["Wire. Any dead lamp. I say sorry to them. You don't have to."], "answers": [{"text": "Five lengths."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_parts_2", "when": [{"at": ["a1_parts", 2]}], "says": ["The locker's at the depot. It'll ask you your name. It asks everybody. I'd have a think about that on the way."], "answers": [{"text": "I'll think of one."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lien_0", "when": [{"at": ["a1_lien", 0]}], "says": ["Pickers' Row first. There's a woman there, Marisol. Stand exactly where she tells you to stand."], "answers": [{"text": "I'll stand there."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lien_1", "when": [{"at": ["a1_lien", 1]}], "says": ["Pickers' Row first. There's a woman there, Marisol. Stand exactly where she tells you to stand."], "answers": [{"text": "I'll stand there."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lien_2", "when": [{"at": ["a1_lien", 2]}], "says": ["Is he being fair with you, Hollis? He's very fair. I couldn't listen to him for a whole band."], "answers": [{"text": "He's being fair."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lien_3", "when": [{"at": ["a1_lien", 3]}], "says": ["Is he being fair with you, Hollis? He's very fair. I couldn't listen to him for a whole band."], "answers": [{"text": "He's being fair."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lien_4", "when": [{"at": ["a1_lien", 4]}], "says": ["Is he being fair with you, Hollis? He's very fair. I couldn't listen to him for a whole band."], "answers": [{"text": "He's being fair."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_lien_5", "when": [{"at": ["a1_lien", 5]}], "says": ["Is he being fair with you, Hollis? He's very fair. I couldn't listen to him for a whole band."], "answers": [{"text": "He's being fair."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_route_0", "when": [{"at": ["a1_route", 0]}], "says": ["It loads at the parcel depot. I can hear the doors from here. Then it says its first address."], "answers": [{"text": "I'll be there."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_route_1", "when": [{"at": ["a1_route", 1]}], "says": ["I've still got it. It's past the school. It's saying the same three words to a house."], "answers": [{"text": "I'll catch up with it."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_route_2", "when": [{"at": ["a1_route", 2]}], "says": ["I've still got it. It's past the school. It's saying the same three words to a house."], "answers": [{"text": "I'll catch up with it."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_route_3", "when": [{"at": ["a1_route", 3]}], "says": ["I've still got it. It's past the school. It's saying the same three words to a house."], "answers": [{"text": "I'll catch up with it."}, {"text": "Something else.", "to": "hub"}]},
+        {"id": "wait_route_4", "when": [{"at": ["a1_route", 4]}], "says": ["I've still got it. It's past the school. It's saying the same three words to a house."], "answers": [{"text": "I'll catch up with it."}, {"text": "Something else.", "to": "hub"}]},
+        {
+          "id": "hub",
+          "says": ["If you're real, sit anywhere but the blue chair. The blue chair's an antenna."],
+          "answers": [
+            {"text": "What was I bringing you?", "when": [{"at": ["a1_parts", 3]}], "to": "parts_short"},
+            {"text": "What's that counting?", "when": [{"new": "w_counting"}, {"done": "a1_parts"}, {"level": 5}], "to": "count"},
+            {"text": "What's on tonight?", "when": [{"not": {"done": "a2_thursday"}}], "to": "bands"},
+            {"text": "What's on tonight?", "when": [{"done": "a2_thursday"}], "to": "numbers"},
+            {"text": "When did you last sleep?", "when": [{"not": {"done": "a4_sign"}}], "to": "sleep"},
+            {"text": "Nothing. Goodnight."}
+          ]
+        },
+        {
+          "id": "parts_short",
+          "says": ["Two rotors, five lengths of copper wire. It's all in bits on the table till then. I've put a plate over it, so nobody sits on it."],
+          "answers": [{"text": "I'll bring them.", "to": "hub"}]
+        },
+        {
+          "id": "el_b",
+          "says": [
+            "That's what I've got. Mine's in worse handwriting.",
+            "\"Consignee absent. Signature required. We will try again tomorrow.\" I had that too. I thought it meant me."
+          ],
+          "answers": [{"text": "Forty thousand units of what?", "to": "el_c"}]
+        },
+        {
+          "id": "el_c",
+          "says": [
+            "Halfway'll say it's food. Tether'll say it's theirs, whatever it is. By Friday someone's been shot over a delivery notice.",
+            "I want it on tape before anyone's sure. Don't tell Ines. Would you not tell Ines?"
+          ],
+          "answers": [
+            {"text": "I won't tell her.", "deeds": [{"flag": ["teo_promise", 1]}, {"advance": "a1_eleven"}], "to": "parts"},
+            {"text": "She'll know by breakfast.", "deeds": [{"flag": ["teo_promise", 2]}, {"advance": "a1_eleven"}], "to": "parts"}
+          ]
+        },
+        {
+          "id": "parts_mine",
+          "says": ["You told a machine your real name and that you'd received something.", "No, that's fine. I'm sure that's fine. It's only a valve."],
+          "answers": [
+            {
+              "text": "Does it fit?",
+              "deeds": [{"take": ["rotor", 2]}, {"take": ["copper_wire", 5]}, {"give": ["receiver", 1]}, {"advance": "a1_parts"}],
+              "to": "parts_end"
+            }
+          ]
+        },
+        {
+          "id": "parts_hers",
+          "says": ["So Halloran's had her parcel. There's a list somewhere, and a name on it's just gone green.", "I don't know why that bothers me. I've been up a while."],
+          "answers": [
+            {
+              "text": "Does it fit?",
+              "deeds": [{"take": ["rotor", 2]}, {"take": ["copper_wire", 5]}, {"give": ["receiver", 1]}, {"advance": "a1_parts"}],
+              "to": "parts_end"
+            }
+          ]
+        },
+        {
+          "id": "parts_foot",
+          "says": ["Then it took your picture. They don't get angry, you know. They file it."],
+          "answers": [
+            {
+              "text": "Does it fit?",
+              "deeds": [{"take": ["rotor", 2]}, {"take": ["copper_wire", 5]}, {"give": ["receiver", 1]}, {"advance": "a1_parts"}],
+              "to": "parts_end"
+            }
+          ]
+        },
+        {
+          "id": "parts_end",
+          "says": [
+            "Listen to that. That's Tether. That's an elevator. That's somebody's doorbell in the Verge. It's all in there, and it's all at once.",
+            "The little one's yours. Leave it in your bag. It listens by itself.",
+            "I need a filter. There's a good one in Cinder, on a Collector's shelf. I'd go, but then who'd be here?"
+          ],
+          "answers": [{"text": "I'll go.", "deeds": [{"start": "a1_lien"}]}, {"text": "Later.", "to": "hub"}]
+        },
+        {
+          "id": "lien_b",
+          "says": ["That's fair. That's worryingly fair.", "I'll run it tonight. You go to bed. One of us should, and I've got the chair how I like it."],
+          "answers": [{"text": "Goodnight, Teo.", "deeds": [{"advance": "a1_lien"}], "to": "night"}]
+        },
+        {"id": "lien_paid", "says": ["Sixty? It's in the tin. Not that tin, that's the solder. That's fair, though. That's worryingly fair.", "I'll run it tonight. You go to bed. One of us should, and I've got the chair how I like it."], "answers": [{"text": "Goodnight, Teo.", "deeds": [{"advance": "a1_lien"}], "to": "night"}]},
+        {
+          "id": "night",
+          "says": ["(You get as far as the floor by the ladder. It's as light as it gets when somebody takes hold of your foot.)"],
+          "answers": [{"text": "I'm up. What?", "to": "route"}]
+        },
+        {"id": "log_b", "says": ["How many?"], "answers": [{"text": "One thousand four hundred and eleven.", "to": "log_c"}]},
+        {"id": "log_c", "says": ["It went up that driveway every day and knocked.", "Who lives at 14?"], "answers": [{"text": "E. Halloran.", "to": "log_h"}]},
+        {
+          "id": "log_h",
+          "says": ["(He looks at the valve. It's glowing. It's been glowing all week.)", "Oh.", "Who else was on the route?"],
+          "answers": [{"text": "Two hundred and twelve addresses. They all say \"delivery deferred\".", "to": "log_d"}]
+        },
+        {
+          "id": "log_d",
+          "says": [
+            "Deferred. Not dead, not moved away. Two hundred and twelve people on nine streets, and they all told it to wait.",
+            "Nobody left behind to take a parcel in for any of them. What's at the bottom of the last page?"
+          ],
+          "answers": [{"text": "A blank line. It was for tomorrow.", "to": "log_e"}]
+        },
+        {
+          "id": "log_e",
+          "says": ["Somebody ought to fill it in. Here, that's a pencil. What do you want to put?"],
+          "answers": [
+            {"text": "(Write: No one home.)", "deeds": [{"flag": ["van_log", 1]}], "to": "log_same"},
+            {"text": "(Write: Delivered.)", "deeds": [{"flag": ["van_log", 2]}], "to": "log_lie"},
+            {"text": "(Leave it blank.)", "deeds": [{"flag": ["van_log", 3]}], "to": "log_blank"}
+          ]
+        },
+        {
+          "id": "log_same",
+          "says": ["Same as the others. It'd have liked that. It was very consistent."],
+          "answers": [{"text": "Keep the log?", "deeds": [{"give": ["route_log", 1]}, {"advance": "a1_route"}], "to": "min_send"}]
+        },
+        {
+          "id": "log_lie",
+          "says": ["It wasn't, though.", "No, leave it. It's had four years of the other thing."],
+          "answers": [{"text": "Keep the log?", "deeds": [{"give": ["route_log", 1]}, {"advance": "a1_route"}], "to": "min_send"}]
+        },
+        {
+          "id": "log_blank",
+          "says": ["So tomorrow just isn't there. All right.", "I'm going to put it on the shelf with its face down."],
+          "answers": [{"text": "I'll take it.", "deeds": [{"give": ["route_log", 1]}, {"advance": "a1_route"}], "to": "min_send"}]
+        },
+        {
+          "id": "min_how",
+          "says": ["I may have played it to the boy who brings the soup. He's got a broken wrist. He was bored."],
+          "answers": [{"text": "I'll go down.", "deeds": [{"start": "a1_minutes"}]}]
+        },
+        {
+          "id": "clock_b",
+          "says": ["No. There wasn't.", "(He looks at the clock, then at his own chair, which has a dent in it.)", "Take it away, would you? It ticks."],
+          "answers": [{"text": "I'll tell Petra.", "deeds": [{"advance": "w_locker"}]}]
+        },
+        {
+          "id": "count_b",
+          "says": ["And nobody came back and said they'd been found.", "I need the band. I do need it. What did you do?"],
+          "answers": [
+            {"text": "I switched it off.", "deeds": [{"flag": ["counting", 1]}, {"advance": "w_counting"}], "to": "count_off"},
+            {"text": "I said \"found you\". It stopped by itself.", "deeds": [{"flag": ["counting", 2]}, {"advance": "w_counting"}], "to": "count_found"},
+            {"text": "Nothing. It's still counting.", "deeds": [{"flag": ["counting", 3]}, {"advance": "w_counting"}], "to": "count_on"}
+          ]
+        },
+        {
+          "id": "count_off",
+          "says": ["Good. So that's clear, then. I can put the weather on it.", "Tomorrow. Tonight I'm just going to leave it on."],
+          "answers": [{"text": "Get some rest."}]
+        },
+        {"id": "count_found", "says": ["What did it say?"], "answers": [{"text": "\"Your turn.\"", "to": "count_turn"}]},
+        {
+          "id": "count_turn",
+          "says": ["(He looks at the speaker for about as long as it takes to count to ten.)", "I'll leave the band open tonight. Just the one night."],
+          "answers": [{"text": "Goodnight."}]
+        },
+        {"id": "count_on", "says": ["I couldn't have either.", "I'll work around it. You get used to the nineties."], "answers": [{"text": "Goodnight."}]},
+        {
+          "id": "sign_b",
+          "says": [
+            "\"One consignment. Delivered.\" I've got all eleven seconds. Then it clicked off, and there's a minute and a half of nothing after it.",
+            "It's the best tape I've ever made."
+          ],
+          "answers": [{"text": "What were all the other nights for? Before there was a voice?", "to": "sign_c"}]
+        },
+        {
+          "id": "sign_c",
+          "says": [
+            "Anselm says it's listening. Ilse says it's breathing. Sun-hee says it's a defrost. I asked it once, on the air.",
+            "Next night it clicked on, the same as always. I took that as an answer."
+          ],
+          "answers": [{"text": "And?", "to": "sign_d"}]
+        },
+        {
+          "id": "sign_d",
+          "says": [
+            "Lio's been calling from Tether. He wants a hundred of everything. Tell him I'm... Tell him tomorrow. I'm going to go and lie down flat, in a bed.",
+            "Watch the kettle."
+          ],
+          "answers": [{"text": "Goodnight, Teo.", "deeds": [{"advance": "a4_sign"}, {"start": "e1_container"}]}]
+        },
+        {
+          "id": "eleven_b",
+          "says": [
+            "I'd been up forty hours. I'd also had a long talk with the kettle, so I'd like a second opinion.",
+            "Come and sit here at ten past four. If you hear it too, it's a thing that happened. If you don't, I'll go to bed.",
+            "If that's a way off, go and eat something. An hour goes by in about a minute, up here. I've timed it."
+          ],
+          "answers": [{"text": "I'll be here.", "deeds": [{"start": "a1_eleven"}]}, {"text": "When did you last sleep?", "to": "eleven_c"}]
+        },
+        {"id": "eleven_c", "says": ["I'm saving it up."], "answers": [{"text": "I'll be here at ten past four.", "deeds": [{"start": "a1_eleven"}]}]},
+        {
+          "id": "parts_who",
+          "says": [
+            "Somebody with taste. That's a lovely valve. It was paid for in 2032.",
+            "The locker reads it out on 4.1, every hour. \"One item awaiting collection.\" I say goodnight to it."
+          ],
+          "answers": [{"text": "I'll get it.", "deeds": [{"start": "a1_parts"}]}, {"text": "Later.", "to": "hub"}]
+        },
+        {
+          "id": "lien_sign",
+          "says": ["Read the back. A man up here put his name under a load of salt for twenty cells. They stood at the gate until he carried his bed out to them."],
+          "answers": [{"text": "I'll go.", "deeds": [{"start": "a1_lien"}]}]
+        },
+        {
+          "id": "route_b",
+          "says": [
+            "Route 9. The van. Everybody's seen it, so nobody looks at it. It loads at the depot, it goes out, it comes back.",
+            "Find out where it turns around. And they keep a log. They can't help it. I'd like the log."
+          ],
+          "answers": [{"text": "I'll follow it.", "deeds": [{"start": "a1_route"}]}, {"text": "Later.", "to": "hub"}]
+        },
+        {"id": "r_voice", "says": ["Fancy."], "answers": [{"text": "Oh, Teo.", "to": "hub"}]},
+        {
+          "id": "r_says_you",
+          "says": [
+            "\"Good morning.\" Then your name. Then the temperature, and that most of them are still asleep.",
+            "I turn it down if there's anybody up here. It seemed private."
+          ],
+          "answers": [{"text": "Thank you, Teo.", "to": "hub"}]
+        },
+        {
+          "id": "r_says_nothing",
+          "says": ["Nothing. Eleven seconds of it. But it's a different nothing. I'd play it to you, but you'd say it was the same."],
+          "answers": [{"text": "It probably is.", "to": "hub"}]
+        },
+        {
+          "id": "count",
+          "says": [
+            "On 3.7? It's a child. It gets to a hundred and starts again. I talked to it once and it lost its place, and I felt awful.",
+            "It's off a pole in a field, out past the houses. I need the band. Could you see what it is?"
+          ],
+          "answers": [{"text": "I'll have a look.", "deeds": [{"start": "w_counting"}]}, {"text": "Not today.", "to": "hub"}]
+        },
+        {
+          "id": "bands",
+          "says": ["Tether's reading out prices. Saint Relay's humming, that's Anselm, you get used to it. There's someone on 6.6 who only says \"hello\" and then waits."],
+          "answers": [{"text": "Have you ever answered?", "to": "bands_b"}, {"text": "Goodnight."}]
+        },
+        {"id": "bands_b", "says": ["I said hello. They stopped for a week. So now I let them get on with it."], "answers": [{"text": "Hello.", "to": "hub"}]},
+        {
+          "id": "numbers",
+          "says": [
+            "Numbers. They come up the ladder with their bit of paper and I read out what's on it. Box, bunk, who sent them.",
+            "Nobody told me to. I've done two hundred and six. I just read it. I don't do a voice."
+          ],
+          "answers": [{"text": "Does anybody answer?", "to": "numbers_b"}, {"text": "Goodnight."}]
+        },
+        {"id": "numbers_b", "says": ["Saint Relay reads theirs back. So then there's two of us awake."], "answers": [{"text": "Goodnight, Teo.", "to": "hub"}]},
+        {"id": "sleep", "says": ["Thursday. Is this Thursday?"], "answers": [{"text": "Near enough.", "to": "hub"}]}
+      ],
+      "barks": [
+        "This is Halfway. It's still Halfway.",
+        "Was that you, or the kettle?",
+        "Tether, your left antenna's humming. Your left. No, your other left.",
+        "What was I holding?"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,444 @@
+{
+  "npcs": [
+    {
+      "id": "marisol",
+      "name": "Marisol Quint",
+      "title": "Picker",
+      "sheet": "people/settler_2",
+      "again": ["Stay on that foot. What else?", "(She tests the ground in front of you with one foot.) Go on."],
+      "talk": [
+        {
+          "id": "lien",
+          "when": [{"at": ["a1_lien", 1]}],
+          "says": [
+            "Walk where I walk. Go below the scales, along the refrigerators, where there's nothing worth picking up. That's why there's nobody there.",
+            "The Collectors? Past the smoke there's a fence, and a man at a folding table. He'll read to you. Let him finish. He's better once he's finished."
+          ],
+          "answers": [{"text": "Is he dangerous?", "to": "lien_b"}]
+        },
+        {
+          "id": "shelf",
+          "when": [{"at": ["a2_sorter", 0]}],
+          "says": [
+            "A battery. Big as a suitcase, with a green light on it, still lit. I've watched it for most of a month.",
+            "The Sorter picks it up, looks at it, and puts it back. All night. It can't decide."
+          ],
+          "answers": [{"text": "Decide what?", "to": "shelf_b"}]
+        },
+        {
+          "id": "feet",
+          "when": [{"at": ["w_feet", 1]}],
+          "says": ["Five? I counted five go quiet.", "They only want somewhere cool to lie down. I put out a pan of water for them once. It was steam before they'd got to it."],
+          "answers": [{"text": "Get some sleep.", "deeds": [{"advance": "w_feet"}], "to": "feet_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}],
+          "says": [
+            "Two hundred kilos a day, your sort does, and no supper. I do ninety, and I eat. So you get the flat side and I get the seam.",
+            "I'm not blaming you. I don't suppose anyone asked you, either."
+          ],
+          "answers": [
+            {"text": "I could carry yours as well.", "to": "hand_b"},
+            {"text": "Is there work?", "when": [{"new": "w_kilos"}, {"level": 7}], "to": "kilos"},
+            {
+              "text": "Ten pieces of slag.",
+              "when": [{"at": ["w_kilos", 1]}, {"has": ["slag", 10]}],
+              "deeds": [{"take": ["slag", 10]}, {"advance": "w_kilos"}],
+              "to": "kilos_done"
+            },
+            {"text": "Why is that hut black?", "when": [{"new": "w_feet"}, {"level": 9}], "to": "feet_ask"},
+            {"text": "I am walking.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "r_row",
+          "when": [{"done": "a2_thursday"}, {"no_flag": "r_marisol"}],
+          "says": [
+            "Half the Row's gone down to Tether, with their papers. I've got four huts to watch and somebody's goose.",
+            "I'm doing their weight, too, so they've still got a place when they're back. It's three hundred and sixty."
+          ],
+          "answers": [{"text": "Can you do that?", "deeds": [{"flag": ["r_marisol", 1]}], "to": "r_row2"}]
+        },
+        {
+          "id": "hub",
+          "says": ["Stop. Now one step to the left. Good. The other bit's thinking about it."],
+          "answers": [
+            {"text": "How much slag was it?", "when": [{"at": ["w_kilos", 1]}, {"not": {"has": ["slag", 10]}}], "to": "kilos_short"},
+            {
+              "text": "Ten pieces of slag.",
+              "when": [{"at": ["w_kilos", 1]}, {"has": ["slag", 10]}],
+              "deeds": [{"take": ["slag", 10]}, {"advance": "w_kilos"}],
+              "to": "kilos_done"
+            },
+            {"text": "You're limping.", "when": [{"new": "w_kilos"}], "to": "kilos"},
+            {"text": "Why's that hut black?", "when": [{"new": "w_feet"}], "to": "feet_ask"},
+            {"text": "Can I put something down here?", "to": "down"},
+            {"text": "I'm walking."}
+          ]
+        },
+        {
+          "id": "kilos_short",
+          "says": ["Ten pieces. The big ones don't count for more. I've asked."],
+          "answers": [{"text": "I'll bring them.", "to": "hub"}]
+        },
+        {"id": "lien_b", "says": ["He is if you sign things."], "answers": [{"text": "Thanks.", "deeds": [{"advance": "a1_lien"}]}]},
+        {
+          "id": "shelf_b",
+          "says": ["What it is. There's a heap for metal, a heap for plastic and a heap for other. There's no heap for \"still works\"."],
+          "answers": [{"text": "I'll go and settle it.", "deeds": [{"advance": "a2_sorter"}], "to": "shelf_c"}]
+        },
+        {
+          "id": "shelf_c",
+          "says": ["Don't stand on anything orange. And keep moving, near the claw. If you stand still it'll think it's your turn."],
+          "answers": [{"text": "Moving."}]
+        },
+        {
+          "id": "feet_b",
+          "says": ["On a floor that isn't smoking.", "With my boots off. I haven't had them off since the first of the month."],
+          "answers": [{"text": "(Leave her to it.)", "to": "hub"}]
+        },
+        {
+          "id": "hand_b",
+          "says": [
+            "And then it's two hundred and ninety, by spring, and that's just what a day is.",
+            "Sit your end there, by mine. That bit's cool."
+          ],
+          "answers": [{"text": "(Put the bag down there.)", "to": "hub"}]
+        },
+        {"id": "r_row2", "says": ["No. I'm doing two hundred and ten."], "answers": [{"text": "Watch that knee.", "to": "hub"}]},
+        {
+          "id": "kilos",
+          "says": ["It's ninety kilos a day or I don't eat, and today it's eighty and a knee. Bring me ten good lumps of slag and I'll show you the path that doesn't move.", "There's a heap beside the hut. Put your hands where I put mine. No, flat. It's glass, underneath."],
+          "answers": [{"text": "Ten lumps.", "deeds": [{"start": "w_kilos"}]}, {"text": "Not today.", "to": "hub"}]
+        },
+        {
+          "id": "kilos_done",
+          "says": ["Nine, and they're good ones. The tenth's a potato. Somebody lost a potato."],
+          "answers": [{"text": "Something else.", "to": "hub"}]
+        },
+        {
+          "id": "feet_ask",
+          "says": [
+            "Second hut this month. The hounds get in underneath at night, because it's cooler. Then it isn't.",
+            "They're on fire, you see. It doesn't seem to bother them."
+          ],
+          "answers": [{"text": "I'll clear them out.", "deeds": [{"start": "w_feet"}]}, {"text": "Not today.", "to": "hub"}]
+        },
+        {"id": "down", "says": ["You can put it down. Whether you can pick it up again is up to the ground."], "answers": [{"text": "Something else.", "to": "hub"}]}
+      ],
+      "barks": [
+        "Gray's cool. Black's hot. White's very hot. Orange, you already know.",
+        "Eighty-one kilos. Eighty-two. That's a shoe. Eighty-two and a shoe.",
+        "Wind's turning. Boots off the seam."
+      ]
+    },
+    {
+      "id": "hollis",
+      "name": "Hollis",
+      "title": "Collections",
+      "sheet": "people/hollis",
+      "again": ["Let the record show a pause.", "Was there a further question?"],
+      "talk": [
+        {
+          "id": "lien_a",
+          "when": [{"at": ["a1_lien", 2]}],
+          "says": [
+            "You're here about an item. Item 4,417, one quartz filter, pledged by a school. Balance, sixty cells.",
+            "Clause 9. \"A pledge may be released on payment, or on service of equal value.\""
+          ],
+          "answers": [
+            {
+              "text": "Sixty cells. Here.",
+              "when": [{"cells": 60}],
+              "deeds": [{"cells": -60}, {"flag": ["hollis_paid", 1]}, {"advance": "a1_lien"}, {"advance": "a1_lien"}, {"advance": "a1_lien"}],
+              "to": "lien_shelf"
+            },
+            {"text": "What's a service of equal value?", "to": "lien_b"}
+          ]
+        },
+        {
+          "id": "lien_d",
+          "when": [{"at": ["a1_lien", 4]}],
+          "says": ["Both? I'll put \"settled\". They'd have wanted that.", "Second shelf. Initial here, please."],
+          "answers": [{"text": "What am I initialing?", "to": "lien_e"}]
+        },
+        {
+          "id": "rec",
+          "when": [{"at": ["a2_receipt", 3]}],
+          "says": [
+            "May I? (He reads it the way other people look at photographs.)",
+            "\"One battery. Collected with thanks.\" We never once thought of \"thanks\".",
+            "And look. It's noted a scratch that was there before it came."
+          ],
+          "answers": [{"text": "It's emptying every hold on the road.", "to": "rec_b"}]
+        },
+        {
+          "id": "note",
+          "when": [{"at": ["w_notice", 1]}, {"flag": ["notice", 1]}],
+          "says": ["Paid? All of it? Nobody's ever sent the tenth one. I'll have to look up what happens now.", "I'll mark it closed. I might send him a card."],
+          "answers": [{"text": "He'd like that.", "deeds": [{"advance": "w_notice"}]}]
+        },
+        {
+          "id": "note_b",
+          "when": [{"at": ["w_notice", 1]}, {"flag": ["notice", 2]}],
+          "says": [
+            "\"Could not be found.\" He's at the front of the market, shouting. When the wind's right I can hear him from here.",
+            "Clause 3, reasonable effort. I'll accept it."
+          ],
+          "answers": [{"text": "I looked everywhere.", "deeds": [{"advance": "w_notice"}]}]
+        },
+        {
+          "id": "note_c",
+          "when": [{"at": ["w_notice", 1]}, {"flag": ["notice", 3]}],
+          "says": ["Sixty-one. Two of them are buttons.", "I've put \"received with thanks\". It doesn't cost anything, I find."],
+          "answers": [{"text": "It's a very good refrigerator, he says.", "deeds": [{"advance": "w_notice"}]}]
+        },
+        {
+          "id": "ans",
+          "when": [{"at": ["a3_answers", 2]}],
+          "says": [
+            "Half a slip of paper, held by one party against the return of another. Do you know what that is? It's a pledge. It's a thing somebody means to come back for.",
+            "Everyone else on your list is working out what they'd cost. My firm's the only one with a legal interest in their being alive."
+          ],
+          "answers": [{"text": "You'd chase them the day they woke up.", "to": "ans_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}, {"no_flag": "met_hollis"}],
+          "says": [
+            "\"One hand. Mixed manufacture. Left arm not original.\"",
+            "Forgive me. It's a habit. You aren't pledged. Though I'm not permitted to discuss an account with the collateral."
+          ],
+          "answers": [{"text": "Whose account?", "to": "hand_b"}]
+        },
+        {
+          "id": "hand_more",
+          "when": [{"hand": true}],
+          "says": ["Good evening. I haven't written anything down."],
+          "answers": [
+            {"text": "Any deliveries?", "when": [{"new": "w_notice"}, {"level": 10}], "to": "notice_ask"},
+            {"text": "What do you collect?", "to": "collect"},
+            {"text": "No comment.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "r_pledge",
+          "when": [{"done": "a2_thursday"}, {"no_flag": "r_hollis_c"}],
+          "says": [
+            "I tell everyone I don't take half slips. I went back through the file. I'd taken six. The people were short, and it was late, and I'd put \"sundry\".",
+            "I've returned them, by hand, to the holders. All but one. I'm told he went north to look for it."
+          ],
+          "answers": [{"text": "What will you do with that one?", "deeds": [{"flag": ["r_hollis_c", 1]}], "to": "r_pledge2"}]
+        },
+        {
+          "id": "r_fire",
+          "when": [{"flag": ["ans_hollis", 2]}, {"done": "a4_sign"}, {"no_flag": "r_hollis"}],
+          "says": ["There was a fire. In the yard. I've written it up. \"Cause: surroundings.\"", "It took me eleven days."],
+          "answers": [{"text": "I'm sorry for your loss.", "deeds": [{"flag": ["r_hollis", 1]}], "to": "hub"}]
+        },
+        {
+          "id": "r_s",
+          "when": [{"flag": ["signature", 3]}, {"no_flag": "r_hollis_b"}],
+          "says": [
+            "You signed as consignee, so you're liable for storage. I've got your account here. I drew it up and I spilled tea on it.",
+            "I drew it up again. I'm on my third pot."
+          ],
+          "answers": [{"text": "Thank you, Hollis.", "deeds": [{"flag": ["r_hollis_b", 1]}], "to": "hub"}]
+        },
+        {
+          "id": "hub",
+          "says": ["Before you say anything, this is a recorded conversation. I write quickly."],
+          "answers": [
+            {"text": "What do you collect?", "to": "collect"},
+            {"text": "Your people shoot at me.", "to": "shoot"},
+            {"text": "Any deliveries?", "when": [{"new": "w_notice"}, {"done": "a2_receipt"}], "to": "notice_ask"},
+            {"text": "No comment."}
+          ]
+        },
+        {
+          "id": "lien_b",
+          "says": ["There are two compactors by the truck scale, eating my collateral. I've written to them. Clause 14 says I must write three times. I've written three times."],
+          "answers": [{"text": "And then?", "to": "lien_c"}]
+        },
+        {
+          "id": "lien_c",
+          "says": ["And then it says \"such measures as are reasonable\". You look reasonable."],
+          "answers": [{"text": "Two compactors.", "deeds": [{"advance": "a1_lien"}]}]
+        },
+        {
+          "id": "lien_e",
+          "says": ["That you've been told you don't have to."],
+          "answers": [{"text": "(Initial it.)", "deeds": [{"advance": "a1_lien"}]}, {"text": "No, thank you.", "deeds": [{"advance": "a1_lien"}]}]
+        },
+        {
+          "id": "lien_shelf",
+          "says": ["Paid in full. In cells.", "(There's a rubber stamp for this. It takes him some time to find it.)", "Second shelf. Watch the ladder."], "answers": [{"text": "I'll watch it."}]
+        },
+        {
+          "id": "rec_b",
+          "says": [
+            "And my yard. Sixteen refrigerators, pledged to me. It had the backup battery out of the foot of every one, and left the doors open, \"in case of children\".",
+            "It has repossessed a repossession. I've been through the paperwork, and I can't fault a line."
+          ],
+          "answers": [{"text": "Who is it for?", "to": "rec_c"}]
+        },
+        {
+          "id": "rec_c",
+          "says": [
+            "Small print. \"On account of consignment 0001.\" And the consignee's address. \"Arrivals, second floor\", and a street. That's the center. That's Low Water.",
+            "So somebody's expecting it."
+          ],
+          "answers": [{"text": "Thank you, Hollis.", "deeds": [{"advance": "a2_receipt"}]}]
+        },
+        {
+          "id": "ans_b",
+          "says": [
+            "After ninety days. There's a grace period. I'd insist on the grace period.",
+            "\"They are owed for, and are to be returned in good condition.\" There. That's my sentence."
+          ],
+          "answers": [{"text": "Couldn't you forgive the debt?", "to": "ans_c"}, {"text": "I'll carry it.", "deeds": [{"flag": ["ans_hollis", 1]}, {"advance": "a3_answers"}]}]
+        },
+        {
+          "id": "ans_c",
+          "says": [
+            "Forgive? I'm in Collections. I'm not able to forgive.",
+            "(Behind him, all of Cinder is on fire, as usual.)",
+            "I'm able to have an accident with some paperwork."
+          ],
+          "answers": [{"text": "That's a lot of paperwork.", "to": "ans_d"}]
+        },
+        {
+          "id": "ans_d",
+          "says": ["Forty thousand files. It would have to be a very careless accident. I'd have to carry them out there a box at a time."],
+          "answers": [{"text": "I'll carry your sentence.", "deeds": [{"flag": ["ans_hollis", 2]}, {"advance": "a3_answers"}]}]
+        },
+        {
+          "id": "hand_b",
+          "says": [
+            "I've just said.",
+            "If a person were late, and I'm not saying who, they'd have until the first. You might happen to mention it, in the morning."
+          ],
+          "answers": [{"text": "I will mention it.", "deeds": [{"flag": ["met_hollis", 1]}], "to": "hand_more"}]
+        },
+        {"id": "r_pledge2", "says": ["It's in the good drawer."], "answers": [{"text": "That's the place for it.", "to": "hub"}]},
+        {
+          "id": "collect",
+          "says": [
+            "Whatever was promised. And the people who stood for it, when it wasn't kept.",
+            "The one thing I don't take is half a slip of paper. They bring them in. I lay it on the scale, and they want it back before I've read it."
+          ],
+          "answers": [{"text": "What's on them?", "to": "collect_b"}, {"text": "Something else.", "to": "hub"}]
+        },
+        {
+          "id": "collect_b",
+          "says": ["(He finds something to initial.)", "Was there an item you wanted to see?"],
+          "answers": [{"text": "Something else.", "to": "hub"}]
+        },
+        {
+          "id": "shoot",
+          "says": ["Field agents. They're on commission. I've asked them to read the notice first, and they say people run off in the middle."],
+          "answers": [{"text": "Something else.", "to": "hub"}]
+        },
+        {
+          "id": "notice_ask",
+          "says": [
+            "One envelope, to Dov, of the market in Halfway. We're not permitted inside a hold. It's a matter of the sign on the gate, and what they do to us.",
+            "Sixty-one cells, on a refrigerator. Put it in his hand. It has to be his hand."
+          ],
+          "answers": [{"text": "I'll take it.", "deeds": [{"start": "w_notice"}]}, {"text": "No.", "to": "notice_no"}]
+        },
+        {"id": "notice_no", "says": ["\"Declined.\" You have lovely clear diction."], "answers": [{"text": "Something else.", "to": "hub"}]}
+      ],
+      "barks": [
+        "\"Without prejudice.\" I do like that one.",
+        "Item 4,418. One ladder. Pledged by a window cleaner.",
+        "He stood for two hundred kilos of salt. He'd never seen the salt. I did read it to him."
+      ]
+    },
+    {
+      "id": "tomas",
+      "name": "Tomas Eide",
+      "title": "Herder",
+      "sheet": "people/settler_1",
+      "again": ["(He waits until the nearest one has breathed out.) Go on.", "Quieter. What else?"],
+      "talk": [
+        {
+          "id": "noon",
+          "when": [{"at": ["a3_noon", 0]}],
+          "says": ["Put that light down. Down. Slowly. Now, how many of them turned around?"],
+          "answers": [{"text": "Three.", "to": "noon_b"}, {"text": "None.", "to": "noon_b"}]
+        },
+        {
+          "id": "blind",
+          "when": [{"at": ["w_blind", 1]}],
+          "says": ["(He's sitting in the middle of them in the dark, talking, about nothing, about rope.)", "That's better. They're listening again. Did it take long?"],
+          "answers": [{"text": "They ran at my lamp.", "to": "blind_b"}]
+        },
+        {
+          "id": "hand",
+          "when": [{"hand": true}],
+          "says": [
+            "That's a green one, that lamp. They don't mind green. I never knew that. Come in, come in slowly.",
+            "You hum. Did you know? They like it. Look, she's put her head down. Stand there a bit, would you?"
+          ],
+          "answers": [
+            {"text": "(Stand there.)", "to": "hand_b"},
+            {"text": "Something is wrong with the herd.", "when": [{"new": "w_blind"}, {"level": 20}], "to": "blind_ask"},
+            {"text": "I have a load.", "to": "hub"}
+          ]
+        },
+        {
+          "id": "hub",
+          "says": ["Shh. Sit. Lamp behind you."],
+          "answers": [
+            {"text": "Something wrong with the herd?", "when": [{"new": "w_blind"}, {"level": 15}], "to": "blind_ask"},
+            {"text": "Is it always this white?", "to": "white"},
+            {"text": "(Sit quietly.)"}
+          ]
+        },
+        {
+          "id": "noon_b",
+          "says": [
+            "That's all right, then.",
+            "You want to get up to the tower. Go around, not across. It isn't looking at you, it's looking at where the sun would be. You don't want to be in between."
+          ],
+          "answers": [{"text": "What happens in between?", "to": "noon_c"}]
+        },
+        {
+          "id": "noon_c",
+          "says": [
+            "Ask the herd.",
+            "And tell Anselm there won't be any more middays. They bring the benches out for it, up there. You can see them from here, sitting in a row.",
+            "He'll say he knew."
+          ],
+          "answers": [{"text": "I'll tell him.", "deeds": [{"advance": "a3_noon"}]}]
+        },
+        {
+          "id": "blind_b",
+          "says": [
+            "It's the only thing they can still see.",
+            "Somebody owned these. They've got tags in their ears. I keep thinking they'll turn up and I'll have to say I named them."
+          ],
+          "answers": [{"text": "What did you name them?", "to": "blind_c"}]
+        },
+        {"id": "blind_c", "says": ["That one's Table."], "answers": [{"text": "Goodnight, Table.", "deeds": [{"advance": "w_blind"}]}]},
+        {
+          "id": "hand_b",
+          "says": ["(Two hundred of them lie down, one after the other, the way lights go out in a street.)"],
+          "answers": [{"text": "(Stand there a little longer.)", "to": "hub"}]
+        },
+        {
+          "id": "blind_ask",
+          "says": [
+            "There's five of them gone deaf to me. One sees a light and goes, and it's five, and then it's two hundred, and there's a tent in the way.",
+            "I can't do it. They know my voice. You see?"
+          ],
+          "answers": [{"text": "I'll do it.", "deeds": [{"start": "w_blind"}]}, {"text": "No.", "to": "hub"}]
+        },
+        {"id": "white", "says": ["It goes a bit blue when somebody dies. That may be me."], "answers": [{"text": "It looks white to me.", "to": "hub"}]}
+      ],
+      "barks": ["Hoo, now. Hoo, now. Nothing there. Nothing there.", "Light. Whose light is that?", "Walk like you're carrying soup."]
+    }
+  ]
+}

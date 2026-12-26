@@ -1,0 +1,6 @@
+{"items": [
+  {"id": "pry_bar", "name": "Pry bar", "note": "Opens most things. Most things were closed for a reason.", "icon": "tools/pry_bar", "kind": "tool", "tier": 1, "level": 1, "weight": 1.6, "stack": 1, "value": 9, "bonus": [["yield", 0.05]]},
+  {"id": "bolt_cutter", "name": "Bolt cutter", "note": "Long handles, short conversations.", "icon": "tools/bolt_cutter", "kind": "tool", "tier": 2, "level": 8, "weight": 2.4, "stack": 1, "value": 190, "bonus": [["yield", 0.14], ["find", 0.02]]},
+  {"id": "gas_torch", "name": "Gas torch", "note": "Cuts a van into pieces a person can carry.", "icon": "tools/gas_torch", "kind": "tool", "tier": 3, "level": 15, "weight": 2.8, "stack": 1, "value": 650, "bonus": [["yield", 0.24], ["light", 1]]},
+  {"id": "survey_set", "name": "Survey set", "note": "Knows what is in a thing before you open it.", "icon": "tools/survey_set", "kind": "tool", "tier": 4, "level": 23, "weight": 1.8, "stack": 1, "value": 1510, "bonus": [["yield", 0.34], ["find", 0.08]]}
+]}

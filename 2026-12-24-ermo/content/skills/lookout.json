@@ -1,0 +1,40 @@
+{
+  "skills": [
+    {"id": "lookout_strike", "name": "Shot", "note": "One shot, and a note of where it went.",
+      "icon": "skill_lookout/strike", "class": "lookout", "place": [1, 0], "level": 1, "ranks": 1, "windup": 0.22, "recover": 0.5, "motion": "shoot", "aim": "way", "range": 13,
+      "acts": [
+        {"do": "shoot", "speed": 30, "range": 13, "power": 0.62, "look": "bullet", "width": 0.3}
+      ],
+      "fx": ["", "muzzle"], "sound": "lookout_shot"},
+    {"id": "lookout_mark", "name": "That One", "note": "Points. The crew hits what it points at harder, for ten seconds.",
+      "icon": "skill_lookout/mark", "class": "lookout", "place": [0, 0], "level": 1, "ranks": 5, "cost": [3, 0.25], "rest": 10, "windup": 0.2, "recover": 0.3, "motion": "shoot", "aim": "target", "range": 17,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "marked", "seconds": 10, "power": 0.1}], "who": "foes", "more": 0.015},
+        {"do": "shoot", "speed": 34, "range": 17, "power": 0.7, "more": 0.2, "look": "bullet", "width": 0.35}
+      ],
+      "fx": ["", "tracer"], "sound": "lookout_mark"},
+    {"id": "lookout_legs", "name": "Runner's Legs", "note": "They belonged to something faster. It is catching up.",
+      "icon": "skill_lookout/legs", "class": "lookout", "place": [2, 0], "level": 1, "ranks": 5, "always": [["move_speed", 0.025], ["reflex", 1]]},
+    {"id": "lookout_warn", "name": "Behind You", "note": "Says so. The crew within ten meters moves faster and takes a little less.",
+      "icon": "skill_lookout/warn", "class": "lookout", "place": [0, 1], "level": 3, "ranks": 5, "cost": [4, 0.25], "rest": 14, "windup": 0.1, "recover": 0.2, "motion": "cast", "aim": "own", "range": 10,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "haste", "seconds": 4, "power": 0.14}], "who": "friends", "radius": 10, "more": 0.025},
+        {"do": "give", "gives": [{"effect": "guard", "seconds": 4, "power": 0.06}], "who": "friends", "radius": 10, "more": 0.01}
+      ],
+      "fx": ["", "rise"], "sound": "lookout_warn"},
+    {"id": "lookout_flare", "name": "Road Flare", "note": "Burns red for twelve seconds. What was hiding there is not hiding anymore.",
+      "icon": "skill_lookout/flare", "class": "lookout", "place": [2, 1], "level": 6, "ranks": 5, "cost": [4, 0.3], "rest": 16, "windup": 0.3, "recover": 0.3, "motion": "shoot", "aim": "point", "range": 14,
+      "acts": [
+        {"do": "field", "radius": 5, "seconds": 12, "every": 1, "who": "foes", "power": 0.05, "more": 0.01, "harm": "fire", "gives": [{"effect": "marked", "seconds": 2, "power": 0.05}], "look": "flare"}
+      ],
+      "fx": ["", "sparks"], "sound": "lookout_flare"},
+    {"id": "lookout_lens", "name": "Long Lens", "note": "From a camera that watched a parking lot. It has seen worse.",
+      "icon": "skill_lookout/lens", "class": "lookout", "place": [1, 2], "level": 10, "ranks": 5, "always": [["crit_chance", 0.012], ["damage", 0.05], ["light", 0.8]]},
+    {"id": "lookout_cover", "name": "Covering Fire", "note": "Four seconds of rounds at one place. Some of them hit. Nobody there gets much done.",
+      "icon": "skill_lookout/cover", "class": "lookout", "place": [1, 3], "level": 15, "needs": "lookout_mark", "ranks": 5, "cost": [7, 0.5], "rest": 16, "windup": 0.35, "recover": 0.4, "motion": "shoot", "aim": "point", "range": 14,
+      "acts": [
+        {"do": "field", "radius": 3.2, "seconds": 4, "every": 0.5, "who": "foes", "power": 0.22, "more": 0.05, "harm": "pierce", "gives": [{"effect": "slow", "seconds": 1, "power": 0.4}, {"effect": "weak", "seconds": 1.5, "power": 0.2}], "look": "rounds"}
+      ],
+      "fx": ["muzzle", "dust"], "sound": "lookout_cover"}
+  ]
+}

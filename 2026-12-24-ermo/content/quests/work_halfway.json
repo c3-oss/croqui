@@ -1,0 +1,157 @@
+{
+  "quests": [
+    {
+      "id": "w_subscription",
+      "name": "Subscription",
+      "act": "work",
+      "level": 3,
+      "note": "Something flies to Number 12 every morning and puts down a box. Number 12 has no roof and nobody in it. There are more dogs every week. Joss Tamm hears the rotors from the gate and wants to know what is on the label. He has not said why he minds about the dogs.",
+      "steps": [
+        {"text": "Get three couriers off the landing mark", "goal": {"slay": ["courier", 3]}, "map": "verge", "place": "dog_house"},
+        {"text": "Read the label in the mailbox", "goal": {"touch": ["verge", "dog_house"]}, "map": "verge", "place": "dog_house"},
+        {"text": "Tell Joss Tamm who feeds the dogs", "goal": {"talk": "joss"}, "map": "halfway", "place": "east_gate"}
+      ],
+      "xp": 180,
+      "cells": 15
+    },
+    {
+      "id": "w_tins",
+      "name": "Forty Bowls",
+      "act": "work",
+      "level": 2,
+      "note": "Nkechi Abara feeds forty on what comes in. Eight tins is a day, and she has three. She does not care what is in them and would rather you did not guess out loud.",
+      "steps": [
+        {"text": "Find five dented tins, in lost carts", "goal": {"hold": ["dented_tin", 5]}, "map": "verge", "place": "water_valve"},
+        {"text": "Take them to Nkechi Abara", "goal": {"talk": "nkechi"}, "map": "halfway", "place": "kitchen"}
+      ],
+      "xp": 60,
+      "cells": 26,
+      "trade": ["kitchen", 25],
+      "again": 6.0
+    },
+    {
+      "id": "w_pillar",
+      "name": "Pillar Four",
+      "act": "work",
+      "level": 5,
+      "note": "There is a crack in Pillar Four, and a chalk mark across the crack with a date on it. Bram has been moving the chalk. Eight iron bars would let him stop. He would like this not to become a conversation at the market.",
+      "steps": [
+        {"text": "Look at the chalk on Pillar Four", "goal": {"touch": ["halfway", "pillar_four"]}, "map": "halfway", "place": "pillar_four"},
+        {"text": "Smelt or buy eight iron bars", "goal": {"hold": ["iron_bar", 8]}, "map": "halfway", "place": "forge"},
+        {"text": "Give them to Bram Okafor", "goal": {"talk": "bram"}, "map": "halfway", "place": "forge"}
+      ],
+      "xp": 250,
+      "cells": 25,
+      "gives": [["steel_plate", 1]],
+      "trade": ["foundry", 90]
+    },
+    {
+      "id": "w_shims",
+      "name": "Shims",
+      "act": "work",
+      "level": 6,
+      "note": "A road wants to be on the ground. Bram Okafor is against it. Six bars at a time.",
+      "steps": [
+        {"text": "Smelt or buy six iron bars", "goal": {"hold": ["iron_bar", 6]}, "map": "halfway", "place": "forge"},
+        {"text": "Give them to Bram Okafor", "goal": {"talk": "bram"}, "map": "halfway", "place": "forge"}
+      ],
+      "xp": 190,
+      "cells": 52,
+      "trade": ["foundry", 40],
+      "again": 8.0
+    },
+    {
+      "id": "w_weight",
+      "name": "Short Weight",
+      "act": "work",
+      "level": 6,
+      "note": "Dead cells are going around Halfway in new sleeves. They weigh right and they ring right. Odile Ranft has eleven of them in a jar. She would like six more, and a name.",
+      "steps": [
+        {"text": "Collect six spent cells, from couriers and parcel lockers", "goal": {"hold": ["spent_cell", 6]}, "map": "verge", "place": "depot"},
+        {"text": "Compare them with the jar", "goal": {"talk": "odile"}, "map": "halfway", "place": "exchange"},
+        {"text": "Ask Dov who paid him with one", "goal": {"talk": "dov"}, "map": "halfway", "place": "market"},
+        {"text": "Ask Nkechi Abara about the sleeves", "goal": {"talk": "nkechi"}, "map": "halfway", "place": "kitchen"},
+        {"text": "Tell Odile Ranft what you found", "goal": {"talk": "odile"}, "map": "halfway", "place": "exchange"}
+      ],
+      "xp": 350,
+      "cells": 35,
+      "trade": ["electrics", 60]
+    },
+    {
+      "id": "w_lamps",
+      "name": "Lamp Round",
+      "act": "work",
+      "level": 4,
+      "note": "Three lamps, three cells, once around. Wick does it every night. Some nights he would rather sleep, and says so in a complicated way.",
+      "steps": [
+        {"text": "Get three warm cells, made or bought", "goal": {"hold": ["warm_cell", 3]}, "map": "halfway", "place": "market"},
+        {"text": "Top up the lamp by the market", "goal": {"touch": ["halfway", "lamp_market"]}, "map": "halfway", "place": "lamp_market"},
+        {"text": "Top up the lamp by the gate", "goal": {"touch": ["halfway", "lamp_gate"]}, "map": "halfway", "place": "lamp_gate"},
+        {"text": "Top up the lamp on the ramp", "goal": {"touch": ["halfway", "lamp_ramp"]}, "map": "halfway", "place": "lamp_ramp"},
+        {"text": "Tell Wick it is done", "goal": {"talk": "wick"}, "map": "halfway", "place": "lamp_market"}
+      ],
+      "xp": 110,
+      "cells": 14,
+      "trade": ["electrics", 25],
+      "again": 4.0
+    },
+    {
+      "id": "w_fuel",
+      "name": "Nine Cups",
+      "act": "work",
+      "level": 9,
+      "note": "The generator drinks nine cups between dusk and dawn. It has never once said thank you, and Ines Calder has never once said please.",
+      "steps": [
+        {"text": "Get three cups of diesel, from the exchange or a still", "goal": {"hold": ["diesel", 3]}, "map": "halfway", "place": "exchange"},
+        {"text": "Hand them to Ines Calder", "goal": {"talk": "ines"}, "map": "halfway", "place": "generator"}
+      ],
+      "xp": 320,
+      "cells": 99,
+      "trade": ["chemistry", 35],
+      "again": 8.0
+    },
+    {
+      "id": "w_locker",
+      "name": "Locker Eleven",
+      "act": "work",
+      "level": 5,
+      "note": "One of the forty lockers ticks. It was rented for two nights, two years ago. Petra Lund does not open lockers. She has mentioned that three times, and each time she has looked at your hands.",
+      "steps": [
+        {"text": "Get a pry bar, made or bought", "goal": {"hold": ["pry_bar", 1]}, "map": "halfway", "place": "forge"},
+        {"text": "Bring it to Petra Lund", "goal": {"talk": "petra"}, "map": "halfway", "place": "lockers"},
+        {"text": "Show Teo Marsh the clock", "goal": {"talk": "teo"}, "map": "halfway", "place": "radio_shack"},
+        {"text": "Tell Petra Lund what it was set for", "goal": {"talk": "petra"}, "map": "halfway", "place": "lockers"}
+      ],
+      "xp": 250,
+      "cells": 25
+    },
+    {
+      "id": "w_counting",
+      "name": "Ready or Not",
+      "act": "work",
+      "level": 6,
+      "note": "Somewhere in the Verge a child's voice counts to a hundred, all night, on a band that Teo Marsh needs. He has tried talking to it. It lost its place and started again.",
+      "steps": [
+        {"text": "Find the pole that is counting", "goal": {"touch": ["verge", "speaker_pole"]}, "map": "verge", "place": "speaker_pole"},
+        {"text": "Tell Teo Marsh what it is", "goal": {"talk": "teo"}, "map": "halfway", "place": "radio_shack"}
+      ],
+      "xp": 350,
+      "cells": 35
+    },
+    {
+      "id": "w_boot",
+      "name": "The Other Boot",
+      "act": "work",
+      "level": 17,
+      "note": "Dov has had one boot on his stall for three years. It is an excellent boot. The pair was sent back in 2031, and what is sent back goes to Fulfillment 9. The desk there is still open.",
+      "steps": [
+        {"text": "Ask at Returns", "goal": {"talk": "returns"}, "map": "fulfilment", "place": "returns_desk"},
+        {"text": "Look in Lane 9", "goal": {"touch": ["fulfilment", "lane_nine"]}, "map": "fulfilment", "place": "lane_nine"},
+        {"text": "Take the boot to Dov", "goal": {"talk": "dov"}, "map": "halfway", "place": "market"}
+      ],
+      "xp": 2350,
+      "cells": 215,
+      "gives": [["reed_coffee", 3]]
+    }
+  ]
+}

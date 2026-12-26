@@ -1,0 +1,61 @@
+{
+  "skills": [
+    {"id": "medic_strike", "name": "Dose", "note": "A dart. It keeps working after it lands.",
+      "icon": "skill_medic/strike", "class": "medic", "place": [1, 0], "level": 1, "ranks": 1, "windup": 0.17, "recover": 0.42, "motion": "shoot", "aim": "way", "range": 9,
+      "acts": [
+        {"do": "shoot", "speed": 20, "range": 9, "power": 1.2, "look": "dart", "width": 0.3, "gives": [{"effect": "poison", "seconds": 3, "power": 0.15}]}
+      ],
+      "fx": ["", "poison"], "sound": "dart"},
+    {"id": "medic_bottle", "name": "Same Bottle", "note": "Breaks a bottle. Friends inside mend, everyone else gets sick.",
+      "icon": "skill_medic/bottle", "class": "medic", "place": [0, 0], "level": 1, "ranks": 5, "cost": [12, 1], "rest": 6, "windup": 0.25, "recover": 0.3, "motion": "cast", "aim": "point", "range": 8,
+      "acts": [
+        {"do": "field", "radius": 2.5, "seconds": 5, "every": 0.5, "who": "friends", "more": 0.0025, "heals": 0.013, "look": "heal"},
+        {"do": "field", "radius": 2.5, "seconds": 5, "every": 0.5, "who": "foes", "power": 0.33, "more": 0.07, "harm": "toxin", "gives": [{"effect": "poison", "seconds": 3, "power": 0.2}], "look": "poison"}
+      ],
+      "fx": ["", "splash"], "sound": "bottle"},
+    {"id": "medic_call", "name": "House Call", "note": "A needle for a friend, or for you. A fifth of a life, at once.",
+      "icon": "skill_medic/call", "class": "medic", "place": [2, 0], "level": 3, "ranks": 5, "cost": [15, 1.2], "rest": 8, "windup": 0.2, "recover": 0.25, "motion": "cast", "aim": "target", "range": 9,
+      "acts": [
+        {"do": "heal", "amount": 0.2, "who": "friends", "more": 0.035},
+        {"do": "give", "gives": [{"effect": "regen", "seconds": 5, "power": 0.01}], "who": "friends"}
+      ],
+      "fx": ["", "heal"], "sound": "needle"},
+    {"id": "medic_hands", "name": "Clean Hands", "note": "It matters more than people think.",
+      "icon": "skill_medic/hands", "class": "medic", "place": [2, 1], "level": 3, "ranks": 5, "always": [["healing", 0.06], ["life", 5]]},
+    {"id": "medic_effects", "name": "Side Effects", "note": "A vial that bursts. It poisons, slows and makes them hit softer. Read the label.",
+      "icon": "skill_medic/effects", "class": "medic", "place": [0, 1], "level": 6, "ranks": 5, "cost": [15, 1.3], "rest": 8, "windup": 0.3, "recover": 0.3, "motion": "cast", "aim": "point", "range": 9,
+      "acts": [
+        {"do": "blast", "radius": 3, "power": 2.05, "more": 0.38, "harm": "toxin", "gives": [{"effect": "poison", "seconds": 6, "power": 0.3}, {"effect": "weak", "seconds": 6, "power": 0.2}, {"effect": "slow", "seconds": 4, "power": 0.3}]}
+      ],
+      "fx": ["", "poison"], "sound": "vial_burst"},
+    {"id": "medic_tolerance", "name": "Tolerance", "note": "You tried everything on yourself first.",
+      "icon": "skill_medic/tolerance", "class": "medic", "place": [1, 1], "level": 6, "ranks": 5, "always": [["resist_toxin", 0.05], ["grit", 2]]},
+    {"id": "medic_rush", "name": "Adrenaline", "note": "The crew within seven meters moves and hits faster. They will feel it tomorrow.",
+      "icon": "skill_medic/rush", "class": "medic", "place": [2, 2], "level": 10, "needs": "medic_call", "ranks": 5, "cost": [22, 1.6], "rest": 20, "windup": 0.25, "recover": 0.2, "motion": "cast", "aim": "own", "range": 7,
+      "acts": [
+        {"do": "give", "gives": [{"effect": "haste", "seconds": 8, "power": 0.15}], "who": "friends", "radius": 7, "more": 0.025},
+        {"do": "give", "gives": [{"effect": "fury", "seconds": 8, "power": 0.12}], "who": "friends", "radius": 7, "more": 0.02}
+      ],
+      "fx": ["heal", "rise"], "sound": "adrenaline"},
+    {"id": "medic_concentrate", "name": "Concentrate", "note": "The same dose in less water.",
+      "icon": "skill_medic/concentrate", "class": "medic", "place": [0, 2], "level": 10, "ranks": 5, "always": [["toxin_damage", 0.09], ["wit", 2]]},
+    {"id": "medic_chain", "name": "Cold Chain", "note": "Kept at four degrees. Lasts longer.",
+      "icon": "skill_medic/chain", "class": "medic", "place": [2, 3], "level": 15, "ranks": 5, "always": [["charge_regen", 0.2], ["cooldown", 0.02], ["charge", 5]]},
+    {"id": "medic_line", "name": "Quarantine", "note": "Pushes everything out and draws a ring. Friends inside it take less damage for seven seconds.",
+      "icon": "skill_medic/line", "class": "medic", "place": [1, 3], "level": 15, "needs": "medic_tolerance", "ranks": 5, "cost": [25, 2], "rest": 18, "windup": 0.35, "recover": 0.3, "motion": "cast", "aim": "own", "range": 5,
+      "acts": [
+        {"do": "blast", "radius": 4.5, "power": 2, "more": 0.38, "harm": "toxin", "gives": [{"effect": "poison", "seconds": 4, "power": 0.2}], "push": 4},
+        {"do": "field", "radius": 4.5, "seconds": 7, "every": 0.5, "who": "foes", "power": 0.16, "more": 0.03, "harm": "toxin", "gives": [{"effect": "slow", "seconds": 1, "power": 0.4}], "look": "poison"},
+        {"do": "field", "radius": 4.5, "seconds": 7, "every": 0.5, "who": "friends", "gives": [{"effect": "guard", "seconds": 1, "power": 0.2}], "look": "heal"}
+      ],
+      "fx": ["steam", "ring"], "sound": "quarantine"},
+    {"id": "medic_raise", "name": "Not Yet", "note": "Gets up everyone who fell within seven meters. The rest get a third of a life.",
+      "icon": "skill_medic/raise", "class": "medic", "place": [2, 4], "level": 20, "needs": "medic_rush", "ranks": 5, "cost": [45, 2], "rest": 60, "windup": 0.7, "recover": 0.4, "motion": "cast", "aim": "own", "range": 7,
+      "acts": [
+        {"do": "raise", "radius": 7, "life": 0.45},
+        {"do": "heal", "amount": 0.3, "who": "friends", "more": 0.05, "radius": 7},
+        {"do": "give", "gives": [{"effect": "shield", "seconds": 6, "power": 0.15}], "who": "friends", "radius": 7, "more": 0.03}
+      ],
+      "fx": ["heal", "rise"], "sound": "defibrillator"}
+  ]
+}
