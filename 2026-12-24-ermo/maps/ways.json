@@ -1,0 +1,44 @@
+{
+  "halfway": {"size": [120, 120], "ways": {
+    "verge": {"side": "+x", "area": [114, 55.0, 2, 10], "arrive": [108, 60.0]},
+    "lowwater": {"side": "+y", "area": [55.0, 114, 10, 2], "arrive": [60.0, 108]}
+  }},
+  "verge": {"size": [192, 192], "ways": {
+    "halfway": {"side": "-x", "area": [4, 91.0, 2, 10], "arrive": [12, 96.0]},
+    "cinder": {"side": "+x", "area": [186, 91.0, 2, 10], "arrive": [180, 96.0]}
+  }},
+  "cinder": {"size": [176, 176], "ways": {
+    "verge": {"side": "-x", "area": [4, 83.0, 2, 10], "arrive": [12, 88.0]},
+    "fulfilment": {"side": "+x", "area": [170, 83.0, 2, 10], "arrive": [164, 88.0]},
+    "glasswood": {"side": "-y", "area": [83.0, 4, 10, 2], "arrive": [88.0, 12], "needs": "pass_open"}
+  }},
+  "lowwater": {"size": [176, 176], "ways": {
+    "halfway": {"side": "-y", "area": [83.0, 4, 10, 2], "arrive": [88.0, 12]},
+    "tether": {"side": "+x", "area": [170, 83.0, 2, 10], "arrive": [164, 88.0]}
+  }},
+  "fulfilment": {"size": [128, 144], "ways": {
+    "cinder": {"side": "-x", "area": [4, 67.0, 2, 10], "arrive": [12, 72.0]},
+    "tether": {"side": "+x", "area": [122, 67.0, 2, 10], "arrive": [114, 72.5], "needs": "cold_door"}
+  }},
+  "tether": {"size": [128, 128], "ways": {
+    "lowwater": {"side": "-x", "area": [4, 59.0, 2, 10], "arrive": [12, 64.0]},
+    "fulfilment": {"side": "-y", "area": [59.0, 4, 10, 2], "arrive": [64.0, 12]},
+    "white": {"side": "+x", "area": [122, 59.0, 2, 10], "arrive": [116, 64.0]}
+  }},
+  "white": {"size": [192, 192], "ways": {
+    "tether": {"side": "-x", "area": [4, 91.0, 2, 10], "arrive": [12, 96.0]},
+    "relay": {"side": "+x", "area": [186, 91.0, 2, 10], "arrive": [180, 96.0]}
+  }},
+  "relay": {"size": [96, 96], "ways": {
+    "white": {"side": "-x", "area": [4, 43.0, 2, 10], "arrive": [12, 48.0]},
+    "glasswood": {"side": "+x", "area": [90, 43.0, 2, 10], "arrive": [84, 48.0]}
+  }},
+  "glasswood": {"size": [176, 176], "ways": {
+    "relay": {"side": "-x", "area": [4, 83.0, 2, 10], "arrive": [12, 88.0]},
+    "choir": {"side": "+x", "area": [170, 83.0, 2, 10], "arrive": [164, 88.0]},
+    "cinder": {"side": "+y", "area": [83.0, 170, 10, 2], "arrive": [88.0, 164]}
+  }},
+  "choir": {"size": [128, 144], "ways": {
+    "glasswood": {"side": "-x", "area": [4, 67.0, 2, 10], "arrive": [12, 72.0]}
+  }}
+}
