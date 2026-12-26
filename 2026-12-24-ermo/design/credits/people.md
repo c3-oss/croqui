@@ -1,0 +1,9 @@
+# Credits: people
+
+| What | Title | Author | Terms |
+| --- | --- | --- | --- |
+| Bodies, faces, hair, skeletons, walking, idling and working clips of every person in `art/people/` and `art/figures/` and of the six human enemies in `art/beasts/` | [Microsoft Rocketbox avatar library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | MIT |
+| Garments that belong to those avatars, recolored and dirtied, with their lettering, badges and flags painted out by `forge/avatars.py`: helmet, visor, load vest, trousers, gloves and boots of `warden_*`; helmet, breathing mask, turnout jacket, trousers and boots of `burner_*`; suits, shirts and ties of `collector`, `lienman`, `attendant`, `dov` and `hollis`; uniform of `guard_*`; headscarf of `yusra`; shirts, trousers and shoes of everybody else wherever they show under the clothes listed below | [Microsoft Rocketbox avatar library](https://github.com/microsoft/Microsoft-Rocketbox) | Microsoft | MIT |
+| Falling, kneeling and rolling clips | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html), from the [glTF mirror](https://github.com/J-Ponzo/gltf-universal-animation-library) | Quaternius | CC0 |
+| Coats, coat skirts, capes, cloaks, ponchos, hoods, scarves, aprons, smocks, blankets, overalls, plates and shoulder guards, belts, straps, pouches, packs, tanks, caps, goggles, welding mask, diving helmet, hard hat, kerchief, soles, shields, lamps, dead lantern, crate, photograph, broom, sack, mug, tin and spoon, file drawer, rifle bag, tools and weapons; fighting, dying and resting poses | `forge/gear.py`, `forge/moves.py`, `forge/people.py` | this work | CC0 |
+| Models and surfaces of `forge/example_static.py` | [Barrel 01](https://polyhaven.com/a/Barrel_01), [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Rough Wood](https://polyhaven.com/a/rough_wood) | Poly Haven | CC0 |
