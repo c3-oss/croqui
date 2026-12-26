@@ -1,0 +1,5 @@
+#!/bin/sh
+here="$(cd "$(dirname "$0")" && pwd)"
+own="$here/../.build/tools/Blender.app/Contents/Resources/5.2/python/bin/python3.13"
+[ -x "$own" ] && exec "$own" "$here/look.py" "$@"
+exec uv run --no-project --with numpy --with openimageio python "$here/look.py" "$@"
