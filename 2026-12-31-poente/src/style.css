@@ -264,3 +264,126 @@ body:not([data-ready]) canvas,
     transform: rotate(360deg);
   }
 }
+#choices {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#outside {
+  color: inherit;
+  background: #1b110d57;
+  backdrop-filter: blur(12px);
+  border: 1px solid #fff5;
+  font-weight: 500;
+  padding: 0 21px;
+}
+#outside:hover {
+  background: #1b110da6;
+}
+#outside:disabled,
+#torch:disabled {
+  display: none;
+}
+#torch[aria-pressed='true'] {
+  color: #ffdc99;
+}
+#where,
+#aim,
+#action {
+  position: fixed;
+  z-index: 2;
+}
+#where,
+#aim {
+  pointer-events: none;
+  display: none;
+}
+.playing #where,
+.playing #aim {
+  display: block;
+}
+#where {
+  left: max(3vw, 18px);
+  top: max(4vh, 18px);
+  border-radius: 40px;
+  line-height: 38px;
+  padding: 0 17px;
+  background: #21160d68;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  backdrop-filter: blur(9px);
+  white-space: pre;
+}
+#aim {
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff9e2;
+  box-shadow: 0 0 4px #1c0b00;
+}
+#aim.active {
+  outline: 1px solid #fffad9;
+  outline-offset: 4px;
+}
+#action,
+#action:hover {
+  top: 63%;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 10px;
+  height: 45px;
+  padding: 0 18px;
+  background: #21160dd9;
+  backdrop-filter: blur(8px);
+  color: #fff6e7;
+  border: 1px solid #fff5;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#action kbd {
+  margin: 0;
+}
+@media (any-pointer: coarse) {
+  #action kbd {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  #where {
+    top: 76px;
+    left: 16px;
+    font-size: 11px;
+    line-height: 30px;
+  }
+  header {
+    gap: 7px;
+  }
+  header button {
+    width: 40px;
+    height: 40px;
+  }
+  #choices {
+    gap: 9px;
+  }
+  #choices button {
+    font-size: 13px;
+    gap: 8px;
+    padding: 0 15px;
+    height: 45px;
+  }
+  #tip {
+    white-space: normal;
+    width: max-content;
+    max-width: 90%;
+    text-align: center;
+  }
+}
+@media (max-width: 360px) {
+  #choices {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

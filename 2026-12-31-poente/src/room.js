@@ -1,3 +1,4 @@
+import { homes, lampPosition, streetWindow } from './block.js'
 import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -16,21 +17,37 @@ export const models = [
   'antique_ceramic_vase_01',
   'chess_set',
   'side_table_01',
+  'throw_pillows_01',
+  'painted_wooden_table',
+  'painted_wooden_chair_01',
+  'painted_wooden_cabinet',
+  'vintage_day_bed',
+  'vintage_grandfather_clock_01',
+  'wooden_bookshelf_worn',
+  'WoodenTable_01',
+  'Rockingchair_01',
+  'vintage_suitcase',
+  'Camera_01',
+  'vintage_oil_lamp',
+  'potted_plant_04',
+  'wine_bottles_01',
 ]
-export const sunPosition = [-10, 3.18, 7.15]
-export const lampPosition = [1.23, 1.58, -2.54]
-export const windowBounds = [-3.3, 0.48, 2.78, -2.52, 0.94]
 const pi = Math.PI
 
-export async function buildRoom(read, loadTexture) {
+export async function loadModels(read) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-  const pieces = await Promise.all(
+  return await Promise.all(
     models.map(
       async (name) =>
         (await loader.parseAsync(await read(name + '.glb'), '')).scene,
     ),
   )
+}
+
+export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
+  pieces ??= await loadModels(read)
   const room = new T.Group()
+  const home = homes[index]
   const surfaces = new Map()
   const textures = new Map()
   function tex(name, color = true) {
@@ -54,13 +71,19 @@ export async function buildRoom(read, loadTexture) {
       roughness,
     })
   }
-  const wood = surface('wood', 0xe8af7b, 0.86, 0.42)
+  const wood = surface('wood', 0xe8af7b, 0.78, 0.72)
   const dark = wood.clone()
   dark.color.set(0x996952)
   const plaster = surface('wall', 0xfff6ec, 1, 0.45)
   const green = plaster.clone()
-  green.color.set(0xabb6a0)
-  const floor = surface('floor', 0xf7d5ab, 0.71, 0.7)
+  green.color.set(home.wall)
+  const floor = surface(
+    'floor',
+    [0xeecaa2, 0xd6ae88, 0xe0d0c1, 0xc59e74][index],
+    0.67,
+    1.1,
+  )
+  floor.name = 'floor'
   const cream = material(0xefe0c4)
   const gold = material(0xd39b57, { metalness: 0.52, roughness: 0.36 })
   const brass = material(0x99632d, { metalness: 0.44, roughness: 0.4 })
@@ -119,6 +142,14 @@ export async function buildRoom(read, loadTexture) {
     o.traverse((child) => {
       if (!child.isMesh) return
       const g = child.geometry.clone()
+      if (!g.attributes.uv)
+        g.setAttribute(
+          'uv',
+          new T.BufferAttribute(
+            new Float32Array(g.attributes.position.count * 2),
+            2,
+          ),
+        )
       // Expand quantized GLB attributes before applying the model transform.
       for (const key of ['position', 'normal', 'uv']) {
         const a = g.attributes[key],
@@ -142,7 +173,56 @@ export async function buildRoom(read, loadTexture) {
   plane(floor, 0, 0, 0, 6.6, 6.4, 0, -pi / 2, 2.45, 0.035)
   plane(plaster, 0, 3.12, 0, 6.6, 6.4, 0, pi / 2, 2)
   plane(green, 0, 1.56, -3.2, 6.6, 3.12, 0, 0, 1.65)
-  plane(plaster, 0, 1.56, 3.2, 6.6, 3.12, pi, 0, 1.65)
+  const [left, right, bottom, top, front] = streetWindow
+  function panel(a, b, c, d) {
+    plane(
+      plaster,
+      (a + b) / 2,
+      (c + d) / 2,
+      front,
+      b - a,
+      d - c,
+      pi,
+      0,
+      Math.max(b - a, d - c) / 2.6,
+    )
+  }
+  panel(-3.3, left, 0, 3.12)
+  panel(left, right, 0, bottom)
+  panel(left, right, top, 3.12)
+  panel(right, 1.4, 0, 3.12)
+  panel(1.4, 2.54, 2.26, 3.12)
+  panel(2.54, 3.3, 0, 3.12)
+  for (let i = 0; i <= 4; i++)
+    box(
+      wood,
+      left + ((right - left) * i) / 4,
+      (bottom + top) / 2,
+      front + 0.05,
+      0.049,
+      top - bottom,
+      0.18,
+    )
+  for (const y of [bottom, 2.18, top])
+    box(
+      wood,
+      (left + right) / 2,
+      y,
+      front + 0.05,
+      right - left + 0.09,
+      0.048,
+      0.19,
+    )
+  box(
+    cream,
+    (left + right) / 2,
+    bottom - 0.025,
+    front,
+    right - left + 0.19,
+    0.064,
+    0.28,
+  )
+
   plane(plaster, 3.3, 1.56, 0, 6.4, 3.12, -pi / 2, 0, 1.65)
   for (const [z, y, w, h] of [
     [-2.86, 1.56, 0.68, 3.12],
@@ -160,7 +240,10 @@ export async function buildRoom(read, loadTexture) {
     [3.1, 0.05, 0.17, cream],
   ]) {
     for (const s of [-1, 1]) {
-      box(m, 0, y, s * (3.2 - d / 2), 6.61, t + 0.004, d)
+      if (s === 1 && y < 1) {
+        box(m, -0.95, y, 3.2 - d / 2, 4.7, t, d)
+        box(m, 2.92, y, 3.2 - d / 2, 0.76, t, d)
+      } else box(m, 0, y, s * (3.2 - d / 2), 6.61, t + 0.004, d)
       box(m, s * (3.3 - d / 2), y, 0, d, t, 6.4)
     }
   }
@@ -208,9 +291,19 @@ export async function buildRoom(read, loadTexture) {
         -0.79 + s * (2.1 - i * 0.1),
       )
   }
+  const inks = [
+    0x84412c, 0x30423c, 0xb8864a, 0x6e261b, 0xceae7d, 0x44412b, 0x292728,
+    0x995335,
+  ].map((c) => material(c))
+  let state = 19
+  const random = () => (state = (state * 16807) % 2147483647) / 2147483647
   // The seating group.
   plane(
-    material(0xab8773, { map: tex('rug.webp'), roughness: 1 }),
+    material([0xb79786, 0x849987, 0xcbab81, 0x9497a4][index], {
+      map: tex('rug.webp'),
+      roughness: 1,
+      name: 'rug',
+    }),
     -0.15,
     0.012,
     -0.65,
@@ -221,13 +314,69 @@ export async function buildRoom(read, loadTexture) {
     1,
     0.03,
   )
-  place(0, -0.4, 0, -2.44, 0, 1.39)
-  place(1, 2.04, 0.003, -0.57, -1.96, 0.95)
-  place(2, -0.37, 0.013, -0.72, 0, 0.99)
-  place(10, -0.37, 0.501, -0.72, 0.21, 0.87)
-  place(3, -2.37, 0.012, -2.16, 0.35, 1.3)
-  place(11, -2.46, 0, 0.58, 0.14, 1.14)
-  place(4, -2.47, 0.625, 0.58, 1.2, 0.81)
+  if (index === 0) {
+    place(0, -0.4, 0, -2.44, 0, 1.39)
+    place(1, 2.04, 0.003, -0.57, -1.96, 0.95)
+    place(2, -0.37, 0.013, -0.72, 0, 0.99)
+    place(10, -0.37, 0.501, -0.72, 0.21, 0.87)
+    place(12, -0.97, 0.403, -2.54, 0.24, 0.89)
+  } else if (index === 1) {
+    // Library with a writing desk, facing reading chairs and an old clock.
+    place(18, -0.15, 0, -2.78)
+    place(18, -1.57, 0, -2.78)
+    place(17, 2.6, 0, -2.78, 0, 0.98)
+    place(1, 1.68, 0, -0.63, -1.38)
+    place(20, -1.75, -0.09, -0.68, 1.29, 1.08)
+    place(2, -0.06, 0.012, -0.71, 0, 0.75)
+    place(23, -0.06, 0.38, -0.7, 0.2, 0.48)
+    place(19, 2.84, 0, 1.31, -pi / 2, 1.24)
+    place(8, 2.84, 0.68, 1.36, -pi / 2)
+    for (const x of [-2.1, -0.65])
+      for (const y of [0.54, 1.01, 1.5]) books(x, y, -2.73)
+  } else if (index === 2) {
+    place(13, -0.32, 0.012, -0.57, 0, 0.86)
+    for (const z of [-1.49, 0.35])
+      for (const x of [-0.95, 0.3])
+        place(14, x, 0.014, z, z > 0 ? pi + 0.08 : -0.06)
+    place(9, -0.31, 0.837, -0.58, 0, 0.78)
+    place(25, -1.12, 0.837, -0.53, 0.05, 0.71)
+    place(15, -0.26, 0, -2.74, 0, 1.16)
+    place(8, -0.21, 1.37, -2.74, 0, 0.88)
+    place(17, 2.48, 0, -2.78)
+    place(20, 2.49, -0.095, 0.23, -1.7)
+  } else {
+    place(16, -0.32, 0, -2.56, 0, 1.1)
+    place(19, -1.93, 0, -0.41, pi / 2, 1.24)
+    place(22, -1.85, 0.681, -0.46, 1.3, 1.35)
+    place(24, -1.86, 0.68, 0.38, 0, 1.3)
+    place(23, -1.88, 0.68, -1.28, 0, 0.63)
+    place(14, -1.07, 0.012, -0.46, -pi / 2 - 0.12)
+    place(21, 0.13, 0.014, -0.78, 0.38)
+    place(15, 2.78, 0, -1.29, -pi / 2, 1.3)
+    place(9, 2.83, 1.53, -1.18)
+    place(20, 1.56, -0.09, 0.15, -1.08)
+  }
+  function books(x, y, z) {
+    for (let k = 0; k < 16; k++) {
+      const h = 0.22 + 0.08 * random()
+      box(
+        inks[Math.floor(random() * inks.length)],
+        x + k * 0.062,
+        y + h / 2,
+        z,
+        0.06,
+        h,
+        0.19,
+      )
+      box(gold, x + k * 0.062, y + 0.058, z + 0.097, 0.059, 0.008, 0.003)
+    }
+  }
+  if (index === 0) place(3, -2.37, 0.012, -2.16, 0.35, 1.3)
+  if (index !== 3) {
+    place(11, -2.46, 0, 0.58, 0.14, 1.14)
+    if (index === 0) place(4, -2.47, 0.625, 0.58, 1.2, 0.81)
+    else place(24, -2.44, 0.625, 0.58, 0, 1.65)
+  }
   // The brass reading light and its pleated silk shade.
   const [lx, ly, lz] = lampPosition
   cylinder(black, lx, 0.036, lz, 0.21, 0.24, 0.072)
@@ -249,42 +398,46 @@ export async function buildRoom(read, loadTexture) {
   ])
     add(new T.TorusGeometry(r, 0.007, 6, 84).rotateX(pi / 2), brass, lx, y, lz)
   // Built-in bookcase. Vary the bindings and grouping on each shelf.
-  const inks = [
-    0x84412c, 0x30423c, 0xb8864a, 0x6e261b, 0xceae7d, 0x44412b, 0x292728,
-    0x995335,
-  ].map((c) => material(c))
-  let state = 19
-  const random = () => (state = (state * 16807) % 2147483647) / 2147483647
-  box(dark, 2.56, 1.28, -3.16, 1.37, 2.48, 0.06)
-  for (const x of [1.89, 3.23]) box(wood, x, 1.28, -2.947, 0.065, 2.56, 0.48)
-  for (let i = 0; i <= 6; i++) {
-    const y = 0.135 + i * 0.4
-    box(wood, 2.56, y, -2.94, 1.34, 0.044, 0.48)
-    if (i === 6) break
-    if (i === 2) {
-      place(8, 2.48, y + 0.022, -2.925, 0, 0.73)
-      continue
-    }
-    if (i === 3) {
-      place(7, 2.04, y + 0.022, -2.86, 0, 1.3)
-      continue
-    }
-    for (let x = 1.96; x < 3.09;) {
-      const w = 0.033 + random() * 0.05,
-        h = 0.198 + random() * 0.138,
-        z = -2.891 + random() * 0.062
-      box(
-        inks[Math.floor(random() * inks.length)],
-        x + w / 2,
-        y + 0.022 + h / 2,
-        z,
-        w,
-        h,
-        0.204,
-      )
-      for (const dy of [0.04, h - 0.025, h - 0.04])
-        box(gold, x + w / 2, y + dy + 0.022, z + 0.103, w * 0.89, 0.005, 0.002)
-      x += w + 0.003 + (random() < 0.1 ? 0.12 : 0)
+  if (index === 0) {
+    box(dark, 2.56, 1.28, -3.16, 1.37, 2.48, 0.06)
+    for (const x of [1.89, 3.23]) box(wood, x, 1.28, -2.947, 0.065, 2.56, 0.48)
+    for (let i = 0; i <= 6; i++) {
+      const y = 0.135 + i * 0.4
+      box(wood, 2.56, y, -2.94, 1.34, 0.044, 0.48)
+      if (i === 6) break
+      if (i === 2) {
+        place(8, 2.48, y + 0.022, -2.925, 0, 0.73)
+        continue
+      }
+      if (i === 3) {
+        place(7, 2.04, y + 0.022, -2.86, 0, 1.3)
+        continue
+      }
+      for (let x = 1.96; x < 3.09;) {
+        const w = 0.033 + random() * 0.05,
+          h = 0.198 + random() * 0.138,
+          z = -2.891 + random() * 0.062
+        box(
+          inks[Math.floor(random() * inks.length)],
+          x + w / 2,
+          y + 0.022 + h / 2,
+          z,
+          w,
+          h,
+          0.204,
+        )
+        for (const dy of [0.04, h - 0.025, h - 0.04])
+          box(
+            gold,
+            x + w / 2,
+            y + dy + 0.022,
+            z + 0.103,
+            w * 0.89,
+            0.005,
+            0.002,
+          )
+        x += w + 0.003 + (random() < 0.1 ? 0.12 : 0)
+      }
     }
   }
   // Framed paintings in local wall coordinates.
@@ -327,23 +480,29 @@ export async function buildRoom(read, loadTexture) {
       }
     }
   }
-  picture(11396, -0.39, 1.919, -3.2, 1.8, 1.075)
-  picture(10496, 3.3, 1.8, -0.5, 1.24, 0.87, -pi / 2)
+  if (index !== 1)
+    picture(
+      [11396, 0, 10796, 10496][index],
+      -0.39,
+      index === 0 ? 1.919 : 2.22,
+      -3.2,
+      index === 0 ? 1.8 : 1.36,
+      index === 0 ? 1.075 : 0.94,
+    )
+  if (index !== 3) picture(10496, 3.3, 1.8, -0.5, 1.24, 0.87, -pi / 2)
   picture(10796, -3.3, 1.77, 2.11, 0.96, 0.68, pi / 2)
-  place(5, -0.62, 0, 2.59, pi, 1)
-  place(6, -0.79, 1.087, 2.64, pi + 0.05, 1.72)
-  place(9, -0.02, 1.088, 2.6, 0, 0.9)
-  // Recessed door and surround.
-  box(dark, 1.97, 1.128, 3.173, 1.29, 2.256, 0.05)
+  if (index === 0) {
+    place(5, -0.62, 0, 2.59, pi, 1)
+    place(6, -0.79, 1.087, 2.64, pi + 0.05, 1.72)
+    place(9, -0.02, 1.088, 2.6, 0, 0.9)
+  } else {
+    place(19, -1.3, 0, 2.7, pi)
+    place(index === 3 ? 8 : 24, -1.28, 0.55, 2.67, pi)
+  }
+  // The leaf is a separate moving object.
+
   for (const x of [1.34, 2.6]) box(wood, x, 1.15, 3.13, 0.116, 2.3, 0.115)
   box(wood, 1.97, 2.32, 3.13, 1.38, 0.12, 0.115)
-  for (const y of [0.59, 1.66])
-    for (const x of [1.724, 2.216]) {
-      box(wood, x, y, 3.128, 0.404, 0.91, 0.049)
-      box(dark, x, y, 3.095, 0.355, 0.848, 0.03)
-    }
-  add(new T.SphereGeometry(0.058, 24, 16), gold, 1.52, 1.06, 3.026)
-  box(brass, 1.52, 1.03, 3.08, 0.077, 0.192, 0.064)
   for (const [mat, gs] of surfaces) {
     const mesh = new T.Mesh(mergeGeometries(gs), mat)
     mesh.castShadow = mat !== floor

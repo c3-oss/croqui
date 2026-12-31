@@ -12,11 +12,19 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
-    <canvas
-      tabindex="-1"
-      aria-label="Sala de estar em primeira pessoa"
-    ></canvas>
+    <canvas tabindex="-1" aria-label="Vila em primeira pessoa"></canvas>
     <header>
+      <button
+        id="torch"
+        disabled
+        title="Lanterna (T)"
+        aria-label="Lanterna"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M5 3h14v4l-4 5v9H9v-9L5 7ZM5 7h14m-7 7v2" />
+        </svg>
+      </button>
       <button
         id="bulb"
         title="Luminária (L)"
@@ -51,12 +59,18 @@
         <img width="34" src="./sun.svg" alt="" />17:42 <i></i> Verão de 1986
       </div>
       <h1>Poente</h1>
-      <button id="enter" disabled>
-        <span>Preparando a sala…</span
-        ><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
-      </button>
+      <div id="choices">
+        <button id="enter" disabled>
+          <span>Preparando a sala…</span
+          ><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+        </button>
+        <button id="outside" disabled>Começar na rua</button>
+      </div>
       <p id="error" role="alert" hidden></p>
     </main>
+    <div id="where"></div>
+    <div id="aim"></div>
+    <button id="action" hidden><kbd>E</kbd><span></span></button>
     <div id="tip" role="status"></div>
     <div id="stick" hidden><b></b></div>
     <dialog aria-labelledby="label">
@@ -67,6 +81,12 @@
           <dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd>
           <dt>Olhar ao redor</dt>
           <dd>Mouse ou setas</dd>
+          <dt>Usar objeto ou porta</dt>
+          <dd><kbd>E</kbd> ou clique</dd>
+          <dt>Correr</dt>
+          <dd><kbd>Shift</kbd></dd>
+          <dt>Lanterna</dt>
+          <dd><kbd>T</kbd></dd>
           <dt>Luminária</dt>
           <dd><kbd>L</kbd></dd>
           <dt>Voltar ao início</dt>
@@ -75,7 +95,8 @@
           <dd><kbd>Esc</kbd></dd>
         </dl>
         <p>
-          No celular, mova o controle à esquerda para andar. Arraste o dedo à
+          A saída fica ao lado da televisão. Aproxime-se e olhe para a porta. No
+          celular, mova o controle à esquerda para andar. Arraste o dedo à
           direita para olhar ao redor.
         </p>
         <button>Fechar</button>

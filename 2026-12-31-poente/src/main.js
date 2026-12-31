@@ -1,3 +1,11 @@
+import {
+  makeState,
+  houseAt,
+  homes,
+  nearestAction,
+  interact,
+  animateDoors,
+} from './block.js'
 import { createView } from './render.js'
 import { start, walk, clamp } from './walk.js'
 
@@ -7,6 +15,56 @@ const canvas = $('canvas'),
   dialog = $('dialog'),
   stick = $('#stick')
 const player = { ...start }
+const states = makeState()
+const actionButton = $('#action'),
+  torch = $('#torch'),
+  outside = $('#outside')
+let torchOn = false,
+  currentLocation = -2,
+  activeLabel = ''
+function updateHUD() {
+  const location = houseAt(player)
+  if (currentLocation !== location) {
+    currentLocation = location
+    const house = homes[location]
+    $('#where').textContent = house
+      ? 'Nº ' + house.number + '  ·  ' + house.name
+      : 'Rua dos Jacarandás'
+    bulb.hidden = !house
+  }
+  if (location >= 0)
+    bulb.setAttribute('aria-pressed', String(states[location].lamp))
+  const label = playing ? nearestAction(player, states)?.label : ''
+  if (activeLabel !== label) {
+    activeLabel = label
+    actionButton.hidden = !label
+    $('#action span').textContent = label || ''
+    $('#aim').classList.toggle('active', !!label)
+  }
+}
+function use() {
+  if (!playing) return
+  const action = nearestAction(player, states)
+  if (!action) return
+  interact(player, states, action)
+  dirty = true
+  updateHUD()
+}
+actionButton.onclick = use
+canvas.addEventListener('click', () => {
+  if (document.pointerLockElement === canvas) use()
+})
+torch.onclick = () => {
+  torchOn = !torchOn
+  torch.setAttribute('aria-pressed', String(torchOn))
+  dirty = true
+}
+outside.onclick = (e) => {
+  Object.assign(player, { x: -3, z: 9.1, yaw: -2.32, pitch: 0 })
+  dirty = true
+  enterRoom(e.pointerType === 'touch' || coarse.matches)
+}
+
 const keys = new Set()
 const coarse = matchMedia('(any-pointer: coarse)')
 let view,
@@ -41,6 +99,8 @@ function pause() {
   $('#pause').hidden = stick.hidden = true
   $('#tip').classList.remove('show')
   enter.firstElementChild.textContent = 'Continuar'
+  outside.textContent = 'Ir para a rua'
+  updateHUD()
 }
 function enterRoom(touch) {
   if (!view || enter.disabled) return
@@ -50,9 +110,15 @@ function enterRoom(touch) {
   $('#pause').hidden = false
   stick.hidden = !touch
   canvas.focus()
-  if (touch) tip('Arraste à direita para olhar ao redor')
+  updateHUD()
+  const initial = player.x === start.x && player.z === start.z
+  if (touch) tip('Arraste para olhar · Toque na ação para usar')
   else {
-    tip('WASD para andar · Mouse para olhar · Esc para pausar')
+    tip(
+      initial
+        ? 'WASD para andar · Vire-se e use E na porta ao lado da TV'
+        : 'WASD para andar · E para interagir · Esc para pausar',
+    )
     if (canvas.requestPointerLock) {
       Promise.resolve()
         .then(() => canvas.requestPointerLock())
@@ -79,8 +145,10 @@ $('#help').onclick = () => {
 const bulb = $('#bulb')
 bulb.disabled = true
 bulb.onclick = () => {
-  view.lamp.value = 1 - view.lamp.value
-  bulb.setAttribute('aria-pressed', String(!!view.lamp.value))
+  const id = houseAt(player)
+  if (id < 0) return
+  states[id].lamp = !states[id].lamp
+  updateHUD()
   dirty = true
 }
 const full = $('#full')
@@ -97,6 +165,8 @@ window.addEventListener('keydown', (e) => {
   if (dialog.open || e.altKey || e.ctrlKey || e.metaKey) return
   if (!e.repeat) {
     if (e.code === 'Escape') pause()
+    if (e.code === 'KeyE') use()
+    if (e.code === 'KeyT') torch.click()
     if (e.code === 'KeyL') bulb.click()
     if (e.code === 'KeyF') full.click()
     if (e.code === 'KeyR') {
@@ -166,6 +236,7 @@ stick.onlostpointercapture = () => {
 function draw() {
   view.camera.position.set(player.x, 1.48, player.z)
   view.camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ')
+  view.update(player, torchOn)
   view.draw()
   dirty = false
 }
@@ -182,10 +253,19 @@ function tick(now) {
       v = axis('ArrowDown', 'ArrowUp')
     if (h || v) look(h * 1.7 * dt, v * 1.35 * dt)
     if (x || z) {
-      walk(player, x, z, dt)
+      walk(
+        player,
+        x,
+        z,
+        dt,
+        states,
+        keys.has('ShiftLeft') || keys.has('ShiftRight'),
+      )
       dirty = true
     }
   }
+  if (playing && animateDoors(states, player, dt)) dirty = true
+  if (dirty) updateHUD()
   if (dirty && !pending) {
     draw()
     const completion = view.ready()
@@ -199,14 +279,15 @@ function tick(now) {
   requestAnimationFrame(tick)
 }
 async function init() {
-  view = await createView(canvas)
+  view = await createView(canvas, states)
   window.addEventListener('resize', () => {
     dirty = true
   })
   draw()
   await view.ready()
   document.body.dataset.ready = true
-  enter.disabled = bulb.disabled = false
+  enter.disabled = outside.disabled = bulb.disabled = torch.disabled = false
+  updateHUD()
   enter.firstElementChild.textContent = 'Entrar na sala'
   requestAnimationFrame(tick)
 }

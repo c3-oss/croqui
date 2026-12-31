@@ -1,35 +1,106 @@
+import {
+  bounds,
+  trees,
+  poles,
+  homes,
+  fenceSections,
+  fenceAt,
+  leafPoint,
+  local,
+  world,
+} from './block.js'
 export const start = { x: 1.06, z: 2.28, yaw: 0.405, pitch: -0.066 }
 const radius = 0.215
-const obstacles = [
-  [-1.65, -3.1, 0.86, -1.96], // sofa
-  [1.54, -1.12, 2.62, -0.09], // chair
-  [1.84, -3.2, 3.28, -2.69], // shelves
-  [-1.49, 2.08, 0.25, 3.1], // dresser
-  [-2.82, 0.27, -2.11, 0.9], // plant stand
+const walls = [
+  [-3.46, -3.34, 3.46, -3.2],
+  [-3.46, -3.2, -3.05, 3.34],
+  [3.3, -3.2, 3.46, 3.34],
+  [-3.4, 3.13, 1.4, 3.36],
+  [2.54, 3.13, 3.4, 3.36],
+  [-2.85, 3.34, 0.43, 3.83],
 ]
-const round = [
-  [-0.37, -0.72, 0.65],
-  [-2.37, -2.16, 0.32],
-  [1.23, -2.54, 0.32],
+const layouts = [
+  [
+    [-1.65, -3.1, 0.86, -1.96],
+    [1.54, -1.12, 2.62, -0.09],
+    [1.84, -3.2, 3.28, -2.69],
+    [-1.49, 2.08, 0.25, 3.1],
+  ],
+  [
+    [-2.29, -3.18, 0.55, -2.46],
+    [2.26, -3, 2.93, -2.5],
+    [1.1, -1.16, 2.24, -0.11],
+    [-2.25, -1.08, -1.32, -0.23],
+    [2.4, 0.12, 3.3, 2.49],
+  ],
+  [
+    [-1.35, -1.05, 0.71, -0.08],
+    [-1.02, -3.12, 0.47, -2.32],
+    [2.14, -3, 2.85, -2.49],
+    [2.06, -0.22, 2.9, 0.69],
+    ...[-1.49, 0.35].flatMap((z) =>
+      [-0.95, 0.3].map((x) => [x - 0.22, z - 0.27, x + 0.22, z + 0.27]),
+    ),
+  ],
+  [
+    [-1.42, -3.08, 0.81, -2.12],
+    [-2.34, -1.54, -1.52, 0.73],
+    [-1.39, -0.75, -0.79, -0.16],
+    [-0.69, -1.19, 0.92, -0.36],
+    [2.34, -2.09, 3.19, -0.46],
+    [1.17, -0.26, 2.01, 0.55],
+  ],
 ]
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
-export function walk(p, right, forward, dt) {
-  const speed = (1.72 * dt) / Math.max(1, Math.hypot(right, forward))
+export function walk(p, right, forward, dt, states = [], running = false) {
+  const speed =
+    ((running ? 3.55 : 1.72) * dt) / Math.max(1, Math.hypot(right, forward))
   const sin = Math.sin(p.yaw),
     cos = Math.cos(p.yaw)
-  p.x += speed * (cos * right - sin * forward)
-  p.z -= speed * (sin * right + cos * forward)
-  function push(x, z, r = 0) {
-    const dx = p.x - x,
-      dz = p.z - z,
-      d = Math.hypot(dx, dz)
-    if (d > 0 && d < radius + r) {
-      p.x = x + (dx * (radius + r)) / d
-      p.z = z + (dz * (radius + r)) / d
-    }
+  const steps = Math.max(1, Math.ceil(speed / 0.12))
+  for (let step = 0; step < steps; step++) {
+    p.x += (speed * (cos * right - sin * forward)) / steps
+    p.z -= (speed * (sin * right + cos * forward)) / steps
+    collide(p, states)
   }
-  for (const [x, z, u, v] of obstacles) push(clamp(p.x, x, u), clamp(p.z, z, v))
-  for (const [x, z, r] of round) push(x, z, r)
-  p.x = clamp(p.x, -2.77, 3.3 - radius)
-  p.z = clamp(p.z, -3.2 + radius, 3.07 - radius)
+}
+function push(p, x, z, r = 0) {
+  const dx = p.x - x,
+    dz = p.z - z,
+    d = Math.hypot(dx, dz)
+  if (d > 0 && d < radius + r) {
+    p.x = x + (dx * (radius + r)) / d
+    p.z = z + (dz * (radius + r)) / d
+  }
+}
+function box(p, x, z, u, v) {
+  push(p, clamp(p.x, x, u), clamp(p.z, z, v))
+}
+function collide(player, states) {
+  for (const [x, z] of trees) push(player, x, z, 0.32)
+  for (const [x, z] of poles) push(player, x, z, 0.125)
+  homes.forEach((home, i) => {
+    const p = local(player, home)
+    if (Math.abs(p.x) > 5.3 || p.z < -4 || p.z > 8.45) return
+    const end = fenceAt(home)
+    push(p, 1.06, 3.85, 0.078)
+    push(p, 2.88, 3.85, 0.078)
+    push(p, 0.978, end, 0.2)
+    for (const [a, b] of fenceSections) box(p, a, end - 0.06, b, end + 0.06)
+    for (const wall of walls) box(p, ...wall)
+    for (const rect of layouts[i]) box(p, ...rect)
+    if (i < 3) box(p, -2.82, 0.27, -2.11, 0.9)
+    if (i > 0) box(p, -2.2, 2.36, -0.39, 3.04)
+    if (i === 0) {
+      push(p, -0.37, -0.72, 0.65)
+      push(p, -2.37, -2.16, 0.32)
+    }
+    if (i === 1) push(p, -0.06, -0.71, 0.49)
+    push(p, 1.23, -2.54, 0.32)
+    const q = leafPoint(states[i]?.angle ?? 0, p)
+    push(p, q.x, q.z, 0.048)
+    Object.assign(player, world(p.x, p.z, home))
+  })
+  player.x = clamp(player.x, bounds[0] + radius, bounds[2] - radius)
+  player.z = clamp(player.z, bounds[1] + radius, bounds[3] - radius)
 }

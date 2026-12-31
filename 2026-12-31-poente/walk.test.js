@@ -4,6 +4,18 @@ import { statSync } from 'node:fs'
 import { models } from './src/room.js'
 import { walk, start } from './src/walk.js'
 
+import {
+  homes,
+  makeState,
+  houseAt,
+  world,
+  interact,
+  animateDoors,
+  nearestAction,
+  doorsOpen,
+} from './src/block.js'
+import { plants } from './src/street.js'
+
 test('walking speed is independent of heading and frame rate', () => {
   for (const fps of [20, 60, 120]) {
     const p = { ...start }
@@ -27,7 +39,10 @@ test('furniture blocks movement and the wall lets the player slide', () => {
   assert.ok(p.x < 3.1 && p.z < 0)
 })
 test('all models and lighting data are local', () => {
-  for (const name of [...models.map((m) => m + '.glb'), 'light.bin']) {
+  for (const name of [
+    ...[...models, ...plants].map((m) => m + '.glb'),
+    ...homes.map((h, i) => 'light' + (i || '') + '.bin'),
+  ]) {
     assert.ok(statSync('./public/' + name).size > 1024)
   }
 })
@@ -35,22 +50,88 @@ test('all models and lighting data are local', () => {
 test('the complete room matches the baked vertex data', async () => {
   const { readFile } = await import('node:fs/promises')
   const { Texture } = await import('three/webgpu')
-  const { buildRoom } = await import('./src/room.js')
+  const { buildRoom, loadModels } = await import('./src/room.js')
   // GLTFLoader only needs image handles for this geometry check.
   globalThis.self = globalThis
   globalThis.createImageBitmap = async () => ({})
-  const room = await buildRoom(
+  const pieces = await loadModels(
     async (path) => new Uint8Array(await readFile('public/' + path)).buffer,
-    (path) => {
-      assert.ok(statSync('public/' + path).size)
-      return new Texture()
-    },
   )
-  let count = 0
-  for (const mesh of room.children) {
-    mesh.geometry.computeBoundingSphere()
-    assert.ok(mesh.geometry.boundingSphere.radius < 6)
-    count += mesh.geometry.attributes.position.count
+  for (const id of homes.keys()) {
+    const room = await buildRoom(
+      async (path) => new Uint8Array(await readFile('public/' + path)).buffer,
+      (path) => {
+        assert.ok(statSync('public/' + path).size)
+        return new Texture()
+      },
+      id,
+      pieces,
+    )
+    let count = 0
+    for (const mesh of room.children) {
+      mesh.geometry.computeBoundingSphere()
+      assert.ok(mesh.geometry.boundingSphere.radius < 6)
+      count += mesh.geometry.attributes.position.count
+    }
+    assert.equal(statSync('public/light' + (id || '') + '.bin').size, 4 * count)
   }
-  assert.equal(statSync('public/light.bin').size, 4 * count)
+})
+
+test('walk from each room to the street and back through its hinged door', () => {
+  for (const [i, h] of homes.entries()) {
+    const states = makeState()
+    const p = { ...world(1.97, 1.97, h), yaw: h.side === 1 ? Math.PI : 0 }
+    const go = (n) => {
+      for (let tick = 0; tick < n; tick++) walk(p, 0, 1, 1 / 60, states)
+    }
+    const use = () => {
+      const target = nearestAction(p, states)
+      assert.equal(target?.kind, 'door')
+      assert.equal(target.i, i)
+      interact(p, states, target)
+      for (let k = 0; k < 45; k++) animateDoors(states, p, 1 / 60)
+    }
+    go(100)
+    assert.equal(houseAt(p), i, 'closed door blocks passage')
+    use()
+    assert.equal(states[i].angle, doorsOpen)
+    go(85)
+    assert.equal(houseAt(p), -1)
+    p.yaw += Math.PI
+    use()
+    assert.equal(states[i].angle, 0)
+    p.yaw -= Math.PI
+    go(175)
+    assert.ok(Math.abs(p.z - 10.5) < 1)
+    p.yaw += Math.PI
+    go(250)
+    assert.equal(houseAt(p), -1)
+    use()
+    assert.equal(states[i].angle, -doorsOpen)
+    go(57)
+    assert.equal(houseAt(p), i)
+  }
+})
+
+test('a door stops before closing through the player', () => {
+  const states = makeState()
+  states[0].angle = doorsOpen
+  const p = { x: 1.8, z: 3.22 }
+  for (let i = 0; i < 100; i++) animateDoors(states, p, 1 / 60)
+  assert.ok(states[0].angle > 0)
+  p.z = 1.8
+  for (let i = 0; i < 100; i++) animateDoors(states, p, 1 / 60)
+  assert.equal(states[0].angle, 0)
+})
+
+test('the television and lamps are independent, with actions limited by range', () => {
+  const states = makeState()
+  const p = { x: -0.78, z: 1.37, yaw: Math.PI }
+  interact(p, states, nearestAction(p, states))
+  assert.equal(states[0].tv, true)
+  const a = { x: 1.2, z: -1.62, yaw: 0 }
+  interact(a, states, nearestAction(a, states))
+  assert.equal(states[0].lamp, false)
+  assert.equal(states[1].lamp, true)
+  assert.equal(nearestAction({ x: 5, z: 10, yaw: 0 }, states), null)
 })

@@ -1,17 +1,23 @@
 """Bake skylight, reflected sunlight and lamp visibility into four bytes per vertex."""
 import json
+import sys
+from scipy.sparse import csr_matrix
 from pathlib import Path
 
 import numpy as np
 from embreex.mesh_construction import TriangleMesh
 from embreex.rtcore_scene import EmbreeScene
 
-settings = json.loads(Path(".bake/lights.json").read_text())
+room = int(sys.argv[1])
+folder = Path(".bake") / str(room)
+settings = json.loads((folder / 'lights.json').read_text())
+colors = []
 positions, normals, triangles, curtains = [], [], [], []
 total = 0
-with open(".bake/scene", "rb") as f:
+with open(folder / "scene", "rb") as f:
     while (header := np.fromfile(f, "u4", 4)).size:
         count, size, shade, linen = map(int, header)
+        colors.append(np.tile(np.fromfile(f, "f", 3), (count,1)))
         positions.append(np.fromfile(f, "f", 3 * count).reshape(-1, 3))
         normals.append(np.fromfile(f, "f", 3 * count).reshape(-1, 3))
         indices = np.fromfile(f, "i", size).reshape(-1, 3)
@@ -46,7 +52,8 @@ def blocks():
 sun = np.array(settings['sunPosition'], dtype='f')
 sun /= np.linalg.norm(sun)
 lamp = np.array(settings['lampPosition'], dtype='f')
-x, bottom, top, left, right = settings['windowBounds']
+x, bottom, top, left, right = settings['gardenWindow']
+a, c, sill, lintel, front = settings['streetWindow']
 origin = p + .005 * n
 daylight = np.zeros_like(p)
 bulb = np.zeros(len(p), dtype='f')
@@ -63,7 +70,13 @@ for b in blocks():
     vis = rays(start, delta) < 0
     weight = np.maximum(0, dot(normal, delta)) * -delta[:, :, 0] / d2**2
     sky = np.mean(weight * vis, axis=1) * (top-bottom) * (right-left) / np.pi
-    daylight[b] = np.minimum(1, sky[:, None]) * [2.05, 2.42, 3.15]
+    window[:] = [a, sill, front + .31]
+    window[:, :2] += uv * [c-a, lintel-sill]
+    delta = window - start
+    vis = rays(start, delta) < 0
+    weight = np.maximum(0, dot(normal, delta)) * delta[:, :, 2] / dot(delta, delta)**2
+    sky += np.mean(weight * vis, axis=1) * (c-a) * (lintel-sill) / np.pi
+    daylight[b] = np.clip(sky[:, None],0,1) * [2.2, 2.56, 3.3]
     lit = rays(start, np.broadcast_to(sun, start.shape)) < 0
     direct[b] = np.maximum(0, dot(normal, sun)) * lit * [3.65, 2.2, 1.24]
     delta = lamp + rng.uniform(-.11, .11, (12, 3)) - start
@@ -75,27 +88,34 @@ for b in blocks():
 
 # Gather diffuse return and local occlusion with cosine-weighted rays.
 print("Indirect light", flush=True)
-outgoing = ((direct + daylight) * [.46, .365, .27])[faces].mean(axis=1)
-ambient = np.zeros_like(daylight)
-for b in blocks():
-    normal = n[b, None]
-    v = rng.normal(size=(len(normal), 72, 3)).astype('f')
-    v /= np.linalg.norm(v, axis=2, keepdims=True)
-    v += normal
-    hits = scene.run(np.broadcast_to(origin[b, None], v.shape).reshape(-1, 3).copy(),
-                     v.reshape(-1, 3), output=1)
-    ids = hits['primID'].reshape(-1, 72)
-    dist = hits['tfar'].reshape(ids.shape) * np.linalg.norm(v, axis=2)
-    ao = np.minimum(1, dist * 1.7).mean(axis=1)
-    indirect = (outgoing[ids] * (ids >= 0)[:, :, None]).mean(axis=1)
-    ambient[b] = indirect + (ao[:, None] ** 1.55) * [.225, .206, .187]
+albedo = np.concatenate(colors)
+outgoing = np.c_[direct + daylight, bulb]
+reflectance = np.c_[albedo, albedo.mean(axis=1)]
+for bounce in range(2):
+    incoming = (outgoing * reflectance)[faces].mean(axis=1)
+    result = np.zeros_like(outgoing)
+    for b in blocks():
+        normal = n[b, None]
+        v = rng.normal(size=(len(normal), 72, 3)).astype('f')
+        v /= np.linalg.norm(v, axis=2, keepdims=True)
+        v += normal
+        hits = scene.run(np.broadcast_to(origin[b, None], v.shape).reshape(-1, 3).copy(),
+                         v.reshape(-1, 3), output=1)
+        ids = hits['primID'].reshape(-1, 72)
+        dist = hits['tfar'].reshape(ids.shape) * np.linalg.norm(v, axis=2)
+        ao = np.minimum(1, dist * 1.7).mean(axis=1)
+        indirect = (incoming[ids] * (ids >= 0)[:, :, None]).mean(axis=1)
+        result[b] = indirect
+        if bounce == 0:
+            result[b, :3] += (ao[:, None] ** 1.75) * [.103, .107, .118]
+    outgoing = result
+    daylight += outgoing[:, :3]
+    bulb += outgoing[:, 3]
 
 for b in curtains:
     daylight[b] = .33
-light = np.c_[daylight + ambient, bulb]
+light = np.c_[daylight, bulb]
 # Edge-aware smoothing suppresses sampling noise on broad, continuous surfaces.
-from scipy.sparse import csr_matrix
-
 i, j = faces.reshape(-1), np.roll(faces, 1, axis=1).reshape(-1)
 weight = np.exp(-dot(p[i]-p[j], p[i]-p[j]) * 42) * np.maximum(0, dot(n[i], n[j]))**4
 matrix = csr_matrix((weight, (i, j)), shape=(total, total))
@@ -105,4 +125,4 @@ row_sum = np.asarray(matrix.sum(axis=1))
 for _ in range(5):
     light = (matrix @ light) / row_sum
 # Square-root encoding keeps precision in dim corners.
-np.rint(np.sqrt(np.clip(light / 4, 0, 1))*255).astype('u1').tofile('public/light.bin')
+np.rint(np.sqrt(np.clip(light / 4, 0, 1))*255).astype('u1').tofile('public/light' + (str(room) if room else '') + '.bin')
