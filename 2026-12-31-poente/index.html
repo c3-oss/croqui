@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#231811" />
+    <title>Poente · Croqui</title>
+    <link rel="icon" href="./sun.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas
+      tabindex="-1"
+      aria-label="Sala de estar em primeira pessoa"
+    ></canvas>
+    <header>
+      <button
+        id="bulb"
+        title="Luminária (L)"
+        aria-label="Luminária"
+        aria-pressed="true"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M8 3h8l4 11H4L8 3Zm4 11v6m-4 1h8m1-7v3" />
+        </svg>
+      </button>
+      <button id="help" title="Controles" aria-label="Controles">
+        <svg viewBox="0 0 24 24">
+          <rect x="2" y="5" width="20" height="14" rx="3" />
+          <path
+            d="M6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M9 15h6"
+          />
+        </svg>
+      </button>
+      <button id="full" title="Tela cheia (F)" aria-label="Tela cheia">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" />
+        </svg>
+      </button>
+      <button id="pause" hidden aria-label="Pausar">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 5v14M15 5v14" stroke-width="3" />
+        </svg>
+      </button>
+    </header>
+    <main>
+      <div class="eyebrow">
+        <img width="34" src="./sun.svg" alt="" />17:42 <i></i> Verão de 1986
+      </div>
+      <h1>Poente</h1>
+      <button id="enter" disabled>
+        <span>Preparando a sala…</span
+        ><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+      </button>
+      <p id="error" role="alert" hidden></p>
+    </main>
+    <div id="tip" role="status"></div>
+    <div id="stick" hidden><b></b></div>
+    <dialog aria-labelledby="label">
+      <form method="dialog">
+        <h2 id="label">Controles</h2>
+        <dl>
+          <dt>Andar</dt>
+          <dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd>
+          <dt>Olhar ao redor</dt>
+          <dd>Mouse ou setas</dd>
+          <dt>Luminária</dt>
+          <dd><kbd>L</kbd></dd>
+          <dt>Voltar ao início</dt>
+          <dd><kbd>R</kbd></dd>
+          <dt>Pausar</dt>
+          <dd><kbd>Esc</kbd></dd>
+        </dl>
+        <p>
+          No celular, mova o controle à esquerda para andar. Arraste o dedo à
+          direita para olhar ao redor.
+        </p>
+        <button>Fechar</button>
+      </form>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
