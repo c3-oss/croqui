@@ -25,10 +25,15 @@ npm run dev
 ```
 
 Open the localhost URL in a recent browser with hardware acceleration.
+The opening screen shows the current step and a progress bar. The first visit
+loads about 37 MB of models, light data, textures, code and type from the same
+server. The percentage tracks completed work across stages. Compiling materials
+and drawing the first frames can take longer than the download, especially on
+software renderers. **Tentar novamente** reloads the page if this fails.
+
 Choose **Entrar na sala** or **Começar na rua**. Three.js uses WebGPU on HTTPS
-or localhost when available and falls back to WebGL 2. The first visit loads about 37 MB,
-including the furniture, light data, art and font, from the same server. The
-resolution drops in steps when the picture stays below 40 frames a second.
+or localhost when available and falls back to WebGL 2. The resolution drops in
+steps when the picture stays below 40 frames a second.
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
@@ -52,14 +57,22 @@ npm exec vite preview
 
 The tests check walking speed, collisions, the route through all eight doors,
 the walk from the lookout to the bandstand and the chapel lane, the edges of
-the town, the benches, actions, exposure and the baked lighting data. Open the preview,
-walk to the door and face it until **Abrir porta** appears. Open it, step onto
+the town, the benches, actions, exposure, baked lighting, sightlines, grass
+placement and shadow updates. Open the preview, walk to the door and face it
+until **Abrir porta** appears. Open it, step onto
 the path, turn and close it. Walk through a gap in the fence and cross the
 street. Visit the opposite house and turn off its reading lamp. Walk towards
 the sun and sit on a bench at the lookout. Then follow the street to the square
 and climb the steps of the bandstand. The doors, lamps and TV keep their state
 while you explore. Reloading resets them. Serve the contents of `dist/` from any
 subdirectory.
+
+To check the first exit, start a fresh browser session. Wait at the menu until
+the buttons appear. Record a performance trace as you turn towards the door,
+open it, walk into the street and look both ways. Walk back in and repeat.
+Compare the two crossings at the threshold. The first one should use the same
+programs and textures as the second. Check that no additional assets load on
+the way out.
 
 Check the first frame after **Começar na rua** and after **R** for streaks from
 the previous view. In the square, look down at the grass by a bench. The tips
@@ -84,7 +97,8 @@ blocks its path. The visitor stays inside the overlapping rectangles in
 | File | What it builds |
 | --- | --- |
 | `src/room.js`, `src/wallpaper.js` | The eight interiors, walnut panelling and a repeating floral print |
-| `src/street.js` | Facades, tiled roofs, gardens, fences and wires |
+| `src/street.js` | Facades, louvres, gutters, tiled roofs, gardens, fences and wires |
+| `src/windows.js` | Sightlines through the front window, garden window and open door |
 | `src/square.js` | Benches, lampposts, bandstand, lookout, chapel and townhouses |
 | `src/ground.js` | Terrain, asphalt, setts, mosaic paving, kerbs, beds and petals |
 | `src/plants.js` | Crowns, flowers, shrubs, grass and wind |
@@ -95,10 +109,17 @@ blocks its path. The visitor stays inside the overlapping rectangles in
 
 The 33 local models use Meshopt compression and WebP textures. The crowns of
 the jacarandas are rebuilt from the leaves of the scan, and their flowers are
-drawn in code. Light passes through the leaves. Grass grows in a 17 m square
-that follows the visitor. The blades taper off towards the edge and stay
-rooted in the world. The town leaves out distant shrubs and small objects
-behind distant windows.
+drawn in code. Light passes through the leaves. Each crown has its own bounds.
+Grass grows in fixed 4 m patches on the lawns and fades within 8.5 m of the
+visitor. A room stays visible around its doorway. Farther away, its furnishings
+draw only when a window or open door can be seen.
+
+Before the visitor enters, `src/render.js` compiles the materials against the
+same render targets as the walk, including objects outside the starting view.
+A small frame runs the whole pipeline and uploads the geometry and textures.
+The renderer restores visibility, refreshes shadows and waits for the first
+two full frames. During a walk, a swinging door updates the closest shadow
+map every frame and the street map when the door stops.
 
 Each `public/light*.bin` stores indirect light in RGB and a lamp contribution
 in the fourth channel, in mesh and vertex order. The ray pass samples both
@@ -121,7 +142,7 @@ colour of what stands before it and the inside of a crown falls into shade.
 | --- | --- |
 | Sun | Three nested shadow maps follow the visitor. Another follows the flashlight |
 | Contact | Ambient occlusion, and reflections on varnish, tiles and stone of what the picture shows |
-| Air | Haze in the valley, shafts of light from the garden window and dust that drifts in them |
+| Air | Haze in the valley, light broken up by the window frame and blinds, and dust in the beams |
 | Exposure | Exposure follows the light around the visitor and stays steady when turning in place |
 | Lens | Temporal antialiasing with smaller sample offsets at rest, sharpening, motion blur, colour fringes and darker corners |
 | Film | Bloom that turns red around the highlights, a contrast curve, AgX tones and fine, fixed grain |
