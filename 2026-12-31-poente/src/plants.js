@@ -5,7 +5,6 @@ import {
   cameraPosition,
   float,
   hash,
-  instanceIndex,
   mix,
   normalLocal,
   positionGeometry,
@@ -400,13 +399,6 @@ export function forest(source, trees, backdrop, random) {
     return { matrix: pose.matrix.multiply(origin), x, z, bloom }
   }
   const poses = trees.map(stand)
-  const instanced = (geometry, material) => {
-    const mesh = new T.InstancedMesh(geometry, material, poses.length)
-    mesh.castShadow = mesh.receiveShadow = true
-    mesh.frustumCulled = false
-    group.add(mesh)
-    return mesh
-  }
   // Instances that stay in place, so the camera can leave them out.
   const place = (geometry, material, some, local) => {
     if (!some.length) return
@@ -416,6 +408,7 @@ export function forest(source, trees, backdrop, random) {
     )
     mesh.castShadow = mesh.receiveShadow = true
     group.add(mesh)
+    return mesh
   }
   for (const part of wood) {
     const material = lit(new T.MeshStandardNodeMaterial())
@@ -450,31 +443,34 @@ export function forest(source, trees, backdrop, random) {
       list.filter((p) => p.bloom > 0.5),
     )
   }
-  const sets = crowns.map((c) => ({
-    leaves: instanced(c.leaves, c.look),
-    flowers: c.flowers.index.count ? instanced(c.flowers, c.bloom) : null,
-  }))
+  // A whole row used to share a draw call, including every crown behind
+  // the camera. Keep each tree in place so both eye and shadow can cull it.
+  const sets = []
+  crowns.forEach((c, level) => {
+    const some = poses.filter((p) => Number(p.bloom > 0.5) === level % 2)
+    const add = (g, m) => {
+      for (const p of some) {
+        const mesh = place(g, m, [p])
+        mesh.computeBoundingSphere()
+        mesh.boundingSphere.radius += 0.5 // allow for the wind
+        sets.push({ p, mesh, far: level >= 2 })
+      }
+    }
+    add(c.leaves, c.look)
+    if (c.flowers.index.count) add(c.flowers, c.bloom)
+  })
   let last = null
   function update(x, z) {
     if (last && Math.hypot(x - last[0], z - last[1]) < 4) return false
     last = [x, z]
-    const counts = sets.map(() => 0)
-    for (const p of poses) {
-      const far = Math.hypot(p.x - x, p.z - z) >= 23
-      const level = far * 2 + (p.bloom > 0.5)
-      const n = counts[level]++
-      sets[level].leaves.setMatrixAt(n, p.matrix)
-      sets[level].flowers?.setMatrixAt(n, p.matrix)
+    let changed = false
+    for (const { p, mesh, far } of sets) {
+      const distant = Math.hypot(p.x - x, p.z - z) >= 23
+      const visible = distant === far
+      if (mesh.visible !== visible) changed = true
+      mesh.visible = visible
     }
-    sets.forEach((set, i) => {
-      for (const mesh of [set.leaves, set.flowers]) {
-        if (!mesh) continue
-        mesh.count = counts[i]
-        mesh.instanceMatrix.needsUpdate = true
-        mesh.visible = mesh.count > 0
-      }
-    })
-    return true
+    return changed
   }
   return { group, update }
 }
@@ -555,11 +551,11 @@ export function undergrowth(species, placements) {
   }
 }
 
-// Blades of grass fill a square that moves with the visitor. Each tuft keeps
-// its place in the world, and a map tells where the lawns are.
+// Scatter only on the lawns. Each cell shares the blade geometry and has
+// its own roots and bounds, so bare pavement costs no grass vertices.
 export function meadow(lawn, region, coarse) {
   const reach = 8.5,
-    count = coarse ? 20000 : 42000,
+    density = coarse ? 69 : 145,
     blades = 6
   const out = empty()
   let seed = 5
@@ -604,21 +600,12 @@ export function meadow(lawn, region, coarse) {
   const m = new T.MeshSSSNodeMaterial({ side: T.DoubleSide, roughness: 0.55 })
   m.specularIntensity = 0.25
   lit(m)
-  const mapped = (p) =>
-    p.xz.sub(vec2(region.x, region.z)).div(vec2(region.w, region.d))
   const tuft = varying(vec3(), 'tuft')
   const bladeNormal = varying(vec3(), 'bladeNormal')
   m.positionNode = Fn(() => {
-    const id = float(instanceIndex)
-    const home = vec2(hash(id), hash(id.add(91357))).mul(reach * 2)
-    const cell = cameraPosition.xz
-      .sub(home)
-      .div(reach * 2)
-      .add(0.5)
-      .floor()
-    const spot = home.add(cell.mul(reach * 2)).toVar()
-    const place = vec3(spot.x, 0, spot.y)
-    const cover = texture(lawn, mapped(place)).level(0).r
+    const root = attribute('root', 'vec3')
+    const spot = root.xy
+    const id = root.z
     const d = spot.sub(cameraPosition.xz).length()
     const fade = d.smoothstep(reach * 0.65, reach * 0.98).oneMinus()
     const size = hash(id.add(3001)).mul(0.18).add(0.135)
@@ -628,7 +615,7 @@ export function meadow(lawn, region, coarse) {
       .mul(spot.y.mul(0.7).cos())
       .mul(0.34)
       .add(1)
-    const grow = size.mul(patch).mul(fade).mul(cover.smoothstep(0.35, 0.8))
+    const grow = size.mul(patch).mul(fade)
     // Blades in tall patches reach higher without spreading over the path.
     const spread = grow.min(0.225).mul(0.78)
     const turn = hash(id.add(517)).mul(2 * pi)
@@ -670,13 +657,61 @@ export function meadow(lawn, region, coarse) {
   m.thicknessAttenuationNode = float(1)
   m.thicknessPowerNode = float(4)
   m.thicknessScaleNode = float(1.6)
-  const mesh = new T.InstancedMesh(geometry(out), m, count)
-  const same = new T.Matrix4()
-  for (let i = 0; i < count; i++) mesh.setMatrixAt(i, same)
-  mesh.frustumCulled = false
-  mesh.receiveShadow = true
-  mesh.userData.skip = true
-  return mesh
+  const base = geometry(out)
+  const { width, height, data } = lawn.image
+  const dx = region.w / width,
+    dz = region.d / height
+  const cell = 4
+  const cells = new Map()
+  const rate = density * dx * dz
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      if (!data[j * width + i]) continue
+      const x = region.x + i * dx,
+        z = region.z + j * dz
+      const key = Math.floor(x / cell) + ' ' + Math.floor(z / cell)
+      if (!cells.has(key)) cells.set(key, [])
+      const roots = cells.get(key)
+      for (let n = Math.floor(rate + random()); n > 0; n--)
+        roots.push(
+          x + random() * dx,
+          z + random() * dz,
+          Math.floor(random() * 1e7),
+        )
+    }
+  }
+  const group = new T.Group()
+  for (const roots of cells.values()) {
+    if (!roots.length) continue
+    const g = new T.InstancedBufferGeometry()
+    g.setIndex(base.index)
+    for (const [name, attr] of Object.entries(base.attributes))
+      g.setAttribute(name, attr)
+    g.setAttribute(
+      'root',
+      new T.InstancedBufferAttribute(new Float32Array(roots), 3),
+    )
+    g.instanceCount = roots.length / 3
+    const mesh = new T.Mesh(g, m)
+    const x = (Math.floor(roots[0] / cell) + 0.5) * cell
+    const z = (Math.floor(roots[1] / cell) + 0.5) * cell
+    g.boundingSphere = new T.Sphere(
+      new T.Vector3(x, 0, z),
+      cell * Math.SQRT1_2 + 0.5,
+    )
+    mesh.receiveShadow = true
+    mesh.userData.skip = true
+    group.add(mesh)
+  }
+  return {
+    group,
+    update(x, z) {
+      for (const mesh of group.children) {
+        const { center, radius } = mesh.geometry.boundingSphere
+        mesh.visible = Math.hypot(center.x - x, center.z - z) < reach + radius
+      }
+    },
+  }
 }
 
 // Petals and dry leaves on the ground, thickest under each tree in bloom.

@@ -38,7 +38,7 @@ const triangles = [],
 const a = new T.Vector3(),
   matrix = new T.Matrix4(),
   centre = new T.Vector3()
-town.group.traverse((mesh) => {
+town.group.traverseVisible((mesh) => {
   const m = mesh.material
   if (!mesh.isMesh || m.transparent || mesh.userData.skip) return
   const { index, attributes } = mesh.geometry
