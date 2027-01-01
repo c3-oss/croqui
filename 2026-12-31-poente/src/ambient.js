@@ -30,7 +30,6 @@ export function createAmbient(data, environment, open) {
   const [nx, nz, ny] = grid.size
   const bytes = nx * nz * ny * 4
   if (data.byteLength !== bytes * 4) throw Error('Invalid ambient data')
-  const mean = new Uint8Array(data, 0, bytes)
   const maps = [0, 1, 2, 3].map((i) => {
     const t = new T.Data3DTexture(
       new Uint8Array(data, i * bytes, bytes),
@@ -93,19 +92,38 @@ export function createAmbient(data, environment, open) {
       )
     }
   }
-  // The mean light around a point, for the exposure of the camera.
-  function meter(px, py, pz) {
-    const i = Math.round((px - grid.x) / grid.step),
-      j = Math.round((pz - grid.z) / grid.step),
-      k = Math.round(
-        2 * Math.log2(Math.max(0, (py - grid.low) / grid.rise) + 1),
-      )
-    if (i < 0 || j < 0 || i >= nx || j >= nz) return 1
-    const at = ((Math.min(k, ny - 1) * nz + j) * nx + i) * 4
-    const [r, g, b] = [0, 1, 2].map((c) => (mean[at + c] / 255) ** 2 * ceiling)
-    return 0.3 * r + 0.55 * g + 0.15 * b
+  return { light: new TownLight(), meter: exposureMeter(data) }
+}
+
+// Layer two is at eye level. Average a patch around the visitor and
+// interpolate between patches so a turn or a step cannot jump the exposure.
+export function exposureMeter(data) {
+  const [nx, nz] = grid.size
+  const mean = new Uint8Array(data, 2 * nx * nz * 4, nx * nz * 4)
+  const light = new Float32Array(nx * nz)
+  for (let i = 0; i < light.length; i++) {
+    const r = mean[4 * i],
+      g = mean[4 * i + 1],
+      b = mean[4 * i + 2]
+    light[i] =
+      ((0.3 * r * r + 0.55 * g * g + 0.15 * b * b) * ceiling) / 255 ** 2
   }
-  return { light: new TownLight(), meter }
+  function patch(x, z) {
+    let sum = 0
+    for (let j = z - 2; j <= z + 2; j++)
+      for (let i = x - 2; i <= x + 2; i++)
+        sum += i < 0 || j < 0 || i >= nx || j >= nz ? 1 : light[j * nx + i]
+    return sum / 25
+  }
+  return ({ x, z }) => {
+    const u = (x - grid.x) / grid.step,
+      v = (z - grid.z) / grid.step
+    const i = Math.floor(u),
+      j = Math.floor(v)
+    const row = (k) => T.MathUtils.lerp(patch(i, k), patch(i + 1, k), u - i)
+    const around = T.MathUtils.lerp(row(j), row(j + 1), v - j)
+    return 0.76 * Math.max(0.28, around) ** -0.8
+  }
 }
 
 let light = null

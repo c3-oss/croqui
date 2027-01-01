@@ -22,6 +22,14 @@ export const sunDirection = new T.Vector3(...sunPosition).normalize()
 const sun = vec3(...sunDirection.toArray())
 const towardSun = sun.xz.normalize()
 
+// Roundoff on the solar meridian can put the cosine outside [-1, 1].
+// A negative base in pow then draws a bright line across the sky.
+function sunFacing(direction) {
+  const horizontal = direction.xz
+  const length = horizontal.length().max(1e-6)
+  return horizontal.dot(towardSun).div(length).mul(0.5).add(0.5).saturate()
+}
+
 // Ridges as a sum of waves around the horizon. Whole frequencies close the circle.
 function ridge(azimuth, base, waves) {
   let h = float(base)
@@ -55,7 +63,7 @@ const serra = (azimuth) => [
 
 // The colour of the air between the eye and the horizon.
 export const haze = Fn(([direction]) => {
-  const facing = direction.xz.normalize().dot(towardSun).mul(0.5).add(0.5)
+  const facing = sunFacing(direction)
   return mix(vec3(0.3, 0.33, 0.38), vec3(0.98, 0.57, 0.27), facing.pow(3))
 })
 
@@ -64,7 +72,7 @@ function mountains(direction, air) {
   const azimuth = direction.z.atan(direction.x)
   // The noise does not close the circle. Its seam lies behind the chapel.
   const turn = direction.z.atan(direction.x.negate())
-  const facing = direction.xz.normalize().dot(towardSun).mul(-0.5).add(0.5)
+  const facing = sunFacing(direction).oneMinus()
   const light = mix(
     vec3(0.035, 0.047, 0.03),
     vec3(0.27, 0.21, 0.085),
@@ -123,7 +131,7 @@ function atmosphere(direction) {
   air.cloudElevation.value = 0.45
   air.cloudSpeed.value = 0
   // Late light: gold around the sun, rose opposite it, and a deeper zenith.
-  const facing = direction.xz.normalize().dot(towardSun).mul(0.5).add(0.5)
+  const facing = sunFacing(direction)
   const low = direction.y
     .max(0)
     .mul(mix(-4.6, -2.7, facing))
@@ -189,15 +197,24 @@ export function createSky(renderer, scene) {
     disc.max(0).pow(700).mul(3.4).add(disc.max(0).pow(38).mul(0.5)),
   )
   const sphere = disc.smoothstep(0.99992, 0.99995).mul(vec3(46, 27, 10))
-  scene.backgroundNode = vec4(
+  // A camera-centred mesh gives the velocity pass the same translation as
+  // the eye. Only rotation should move a point on the horizon.
+  const material = new T.MeshBasicNodeMaterial({
+    side: T.BackSide,
+    fog: false,
+    depthWrite: false,
+  })
+  material.colorNode = vec4(
     mountains(direction, clouds.add(glow).add(sphere)),
     1,
   )
+  const dome = new T.Mesh(new T.SphereGeometry(550, 32, 32), material)
+  scene.add(dome)
   const ray = positionWorld.sub(cameraPosition)
   const distance = ray.length()
   // Haze gathers in the valley and thins out above the roofs.
   const density = positionWorld.y.mul(-0.045).exp().clamp(0.35, 1.5).mul(0.0027)
   const veil = distance.sub(4).max(0).mul(density).negate().exp().oneMinus()
   scene.fogNode = fog(haze(ray.div(distance)), veil.mul(0.97))
-  return { environment, panorama: target }
+  return { environment, panorama: target, dome }
 }

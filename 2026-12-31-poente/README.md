@@ -52,7 +52,7 @@ npm exec vite preview
 
 The tests check walking speed, collisions, the route through all eight doors,
 the walk from the lookout to the bandstand and the chapel lane, the edges of
-the town, the benches, actions and the baked lighting data. Open the preview,
+the town, the benches, actions, exposure and the baked lighting data. Open the preview,
 walk to the door and face it until **Abrir porta** appears. Open it, step onto
 the path, turn and close it. Walk through a gap in the fence and cross the
 street. Visit the opposite house and turn off its reading lamp. Walk towards
@@ -60,6 +60,11 @@ the sun and sit on a bench at the lookout. Then follow the street to the square
 and climb the steps of the bandstand. The doors, lamps and TV keep their state
 while you explore. Reloading resets them. Serve the contents of `dist/` from any
 subdirectory.
+
+Check the first frame after **Começar na rua** and after **R** for streaks from
+the previous view. In the square, look down at the grass by a bench. The tips
+should sway while the ground stays still. Turn slowly between the jacarandas
+and the open sky. Watch for jumps in brightness and trails along the branches.
 
 ![House 22 and the path to its front door](art/street.jpg)
 
@@ -112,9 +117,9 @@ inside of a crown go dark and a wall takes the colour of what stands before it.
 | Sun | Three nested shadow maps follow the visitor. Another follows the flashlight |
 | Contact | Ambient occlusion, and reflections on varnish, tiles and stone of what the picture shows |
 | Air | Haze in the valley, shafts of light from the garden window and dust that drifts in them |
-| Exposure | The camera meters the light ahead and adapts as you go in, go out or face the sun |
+| Exposure | Exposure follows the light around the visitor and stays steady when turning in place |
 | Lens | Temporal antialiasing, sharpening, motion blur, colour fringes and darker corners |
-| Film | Bloom that turns red around the highlights, a contrast curve, AgX tones and grain |
+| Film | Bloom that turns red around the highlights, a contrast curve, AgX tones and fine, fixed grain |
 
 The reflection of the windows and the lamp on furniture and daylight through an
 open door are approximations. Motion blur stays off for visitors who ask their

@@ -30,7 +30,6 @@ import {
   screenUV,
   hash,
   screenCoordinate,
-  time,
 } from 'three/tsl'
 import { buildRoom, loadModels } from './room.js'
 import { createAmbient, setAmbient } from './ambient.js'
@@ -76,7 +75,7 @@ export async function createView(canvas, states) {
     if (!res.ok) throw Error(file)
     return res.arrayBuffer()
   }
-  const { environment, panorama } = createSky(renderer, scene)
+  const { environment, panorama, dome } = createSky(renderer, scene)
   const [pieces, block, lighting, ambient] = await Promise.all([
     loadModels(read),
     street(read, texture, panorama.texture),
@@ -212,7 +211,6 @@ export async function createView(canvas, states) {
   const inRoom = uniform(0)
   const motes = dust(shaftOrigin)
   scene.add(motes)
-  const gaze = new T.Vector3()
   let zone = -2
   function update(player, torchOn) {
     const inside = houseAt(player)
@@ -245,6 +243,7 @@ export async function createView(canvas, states) {
       for (const mesh of rooms[i].children)
         mesh.visible = near || !mesh.userData.fine
     }
+    dome.position.copy(camera.position)
     shadows.follow(camera.position, redraw)
     const distance = Math.min(
       ...homes.map((h) =>
@@ -255,33 +254,20 @@ export async function createView(canvas, states) {
       ),
     )
     const t = T.MathUtils.smoothstep(distance, -0.35, 1.55)
-    // Meter the light ahead. The camera opens in the shade and closes down when
-    // the sun is in the picture.
-    const ahead = camera.getWorldDirection(gaze)
-    const around = [0, 3, 6].reduce(
-      (sum, d) =>
-        sum +
-        meter(
-          player.x + ahead.x * d,
-          camera.position.y,
-          player.z + ahead.z * d,
-        ) /
-          3,
-      0,
-    )
-    const glare = Math.max(0, ahead.dot(sunDirection))
-    const street =
-      0.82 * Math.max(0.28, around) ** -0.8 * (1 - 0.45 * glare ** 3)
-    exposureGoal = T.MathUtils.lerp(1.5, street, t)
+    exposureGoal = T.MathUtils.lerp(1.5, meter(player), t)
   }
   const exposure = uniform(1)
   let exposureGoal = 1
   const pipeline = new T.RenderPipeline(renderer)
   const beauty = pass(scene, camera, { samples: 0 })
+  const cut = uniform(true)
+  const lastPosition = new T.Vector3()
+  const lastRotation = new T.Quaternion()
   beauty.setMRT(
     mrt({
       output,
-      velocity,
+      // On a cut, point outside the previous frame so TRAA rejects it.
+      velocity: cut.select(vec2(4), velocity),
       surface: vec4(packNormalToRGB(normalView), roughness),
     }),
   )
@@ -289,13 +275,14 @@ export async function createView(canvas, states) {
   const motion = beauty.getTextureNode('velocity')
   beauty.getTexture('surface').type = T.UnsignedByteType
   const depth = beauty.getTextureNode('depth')
-  // Contact shadows, strongest where little direct light arrives.
-  const occlusion = ao(depth, null, camera)
+  // Depth differences across blades and leaves give unstable normals. Use
+  // the surface normals and keep the occlusion samples fixed between frames.
+  const normal = sample((at) => unpackRGBToNormal(surface.sample(at).rgb))
+  const occlusion = ao(depth, normal, camera)
   occlusion.resolutionScale = 0.5
   occlusion.radius.value = 0.55
   occlusion.thickness.value = 0.7
   occlusion.samples.value = 12
-  occlusion.useTemporalFiltering = true
   const lit = beauty.getTextureNode('output')
   const bright = lit.rgb.dot(vec3(0.3, 0.55, 0.15)).smoothstep(0.35, 2.2)
   const contact = mix(
@@ -306,7 +293,6 @@ export async function createView(canvas, states) {
   // Reflections of what the picture already shows, on varnish, tiles and stone.
   // Phones do without them.
   function reflections() {
-    const normal = sample((at) => unpackRGBToNormal(surface.sample(at).rgb))
     const gloss = surface.a
     const mirror = ssr(lit, depth, normal, {
       roughnessNode: gloss,
@@ -334,18 +320,14 @@ export async function createView(canvas, states) {
   const reflected = touch ? vec3(0) : reflections()
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const shutter = still ? 0 : 0.33
-  const shaded = vec4(lit.rgb.mul(contact).add(reflected).clamp(0, 40), 1)
-  const color = traa(shaded, depth, motion, camera)
+  // Half-resolution contact shadows and reflections can straddle a
+  // silhouette. They have no surface to land on in the sky.
+  const surfaceLight = lit.rgb.mul(contact).add(reflected)
+  const shaded = depth.r.equal(1).select(lit.rgb, surfaceLight)
+  const color = traa(vec4(shaded.clamp(0, 40), 1), depth, motion, camera)
+  color.useSubpixelCorrection = false
   const seed = screenCoordinate.x.add(screenCoordinate.y.mul(16384))
-  const noise = (k) =>
-    hash(
-      seed.add(
-        time
-          .mul(24)
-          .floor()
-          .mul(7919 + k),
-      ),
-    ).sub(0.5)
+  const noise = (k) => hash(seed.add(k * 7919)).sub(0.5)
   const sunlitAir = shafts(depth.r, shaftOrigin, hash(seed)).mul(inRoom)
   const glow = bloom(color, 0.2, 0.55, 1.1)
   // A soft threshold: a hard one draws a ring around the sun.
@@ -366,12 +348,13 @@ export async function createView(canvas, states) {
     const mean = near[0].add(near[1]).add(near[2]).add(near[3]).mul(0.25)
     const low = near.reduce((a, b) => a.min(b), c).mul(0.95)
     const high = near.reduce((a, b) => a.max(b), c).mul(1.03)
-    const sharp = c.add(c.sub(mean).mul(0.5)).clamp(low, high).toVar()
+    const sharp = c.add(c.sub(mean).mul(0.24)).clamp(low, high).toVar()
     // A shutter that stays open for a third of the frame.
     const moved = motion
       .sample(screenUV)
       .xy.mul(vec2(0.5, -0.5))
-      .mul(shutter)
+      .mul(cut.select(0, shutter))
+      .clamp(pixel.mul(-6), pixel.mul(6))
       .toVar()
     const trail = vec3(0).toVar()
     for (let i = 0; i < 6; i++)
@@ -400,7 +383,7 @@ export async function createView(canvas, states) {
     const grain = vec3(noise(0), noise(1), noise(2))
       .mul(0.35)
       .add(noise(3).mul(0.8))
-      .mul(luma.add(0.02).pow(-0.25).mul(0.05).min(0.11))
+      .mul(luma.add(0.02).pow(-0.25).mul(0.025).min(0.055))
     return vec4(mix(vec3(luma), light, rich).max(0).mul(grain.add(1)), 1)
   })()
   pipeline.outputNode = pipelineColor
@@ -426,7 +409,12 @@ export async function createView(canvas, states) {
     camera,
     update,
     draw(dt) {
-      const pace = dt ? 1 - Math.exp(-dt * 2.2) : 1
+      cut.value =
+        lastPosition.distanceTo(camera.position) > 1 ||
+        lastRotation.angleTo(camera.quaternion) > 0.4
+      lastPosition.copy(camera.position)
+      lastRotation.copy(camera.quaternion)
+      const pace = dt && !cut.value ? 1 - Math.exp(-dt * 2.2) : 1
       exposure.value += (exposureGoal - exposure.value) * pace
       clockBefore.value = clock.value
       clock.value += dt
