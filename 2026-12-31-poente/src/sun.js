@@ -55,12 +55,15 @@ export class SunShadow extends T.ShadowBaseNode {
     light.parent.add(...this.parts.flatMap((p) => [p.lamp, p.lamp.target]))
   }
   // Follow the visitor in whole texels so that edges do not shimmer.
-  follow(point, force) {
+  follow(point, force, doorMoved) {
     for (const part of this.parts) {
       const wide = part.slack === Infinity
       const goal = wide ? this.wide : point
       const moved = part.centre.value.distanceTo(goal)
-      if (moved <= (wide ? 0 : part.slack) && !(force && !wide)) continue
+      // A swinging door needs a fresh close shadow. Refresh the street
+      // cascade once it comes to rest.
+      const refresh = (force && !wide) || (doorMoved && part === this.parts[0])
+      if (moved <= (wide ? 0 : part.slack) && !refresh) continue
       const texel = (2 * part.span) / part.size
       const p = goal.clone().applyMatrix4(this.back)
       p.x = Math.round(p.x / texel) * texel
