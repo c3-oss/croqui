@@ -94,7 +94,9 @@ export function createMaterials(load) {
     const along = p.x.add(p.z)
     const cloud = broad(vec2(along, p.y), 0.11)
     const streak = texture(grime, vec2(along.mul(0.83), p.y.mul(0.045))).r
-    const foot = p.y.add(cloud.sub(0.95).mul(0.9)).smoothstep(-0.1, 0.85)
+    const foot = p.y.add(cloud.sub(0.95).mul(1.14)).smoothstep(-0.12, 0.94)
+    const salt = cloud.mul(0.45).add(streak.mul(0.6)).smoothstep(0.72, 0.98)
+    const leach = p.y.smoothstep(0, 1.08).oneMinus().mul(salt)
     const eave = p.y
       .smoothstep(height - 1.5, height)
       .mul(streak.smoothstep(0.42, 0.78))
@@ -112,9 +114,10 @@ export function createMaterials(load) {
     m.colorNode = uniform(m.color)
       .mul(coat)
       .mul(faded)
-      .mul(cloud.sub(0.95).mul(0.24).add(1))
+      .mul(cloud.sub(0.95).mul(0.47).add(1))
+      .mul(mix(vec3(1), vec3(0.48, 0.52, 0.38), leach))
       .mul(mix(vec3(0.46, 0.38, 0.29), vec3(1), foot))
-      .mul(mix(vec3(1), vec3(0.63, 0.59, 0.53), eave.mul(0.7)))
+      .mul(mix(vec3(1), vec3(0.58, 0.52, 0.44), eave.mul(0.93)))
     return m
   }
   function wood(color, options) {

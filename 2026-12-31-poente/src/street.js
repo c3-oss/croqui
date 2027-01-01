@@ -6,6 +6,7 @@ import {
   homes,
   hinge,
   porchLight,
+  porchPot,
   fenceSections,
   fenceAt,
   world,
@@ -126,7 +127,7 @@ export async function street(read, texture, sky) {
     group.add(house)
     const wall = mat.wall(home.paint),
       trim = mat.wood(home.trim)
-    const { box, add, cylinder, finish } = batch(house)
+    const { box, add, cylinder, lathe, finish } = batch(house)
     // Full-depth walls, with real cut-outs at both windows and the doorway.
     box(wall, 0, 1.59, -3.28, 6.9, 3.22, 0.15)
     box(wall, 3.38, 1.59, 0, 0.15, 3.22, 6.42)
@@ -154,10 +155,23 @@ export async function street(read, texture, sky) {
     for (const x of [-3.33, 3.33]) box(white, x, 1.57, 3.37, 0.205, 3.14, 0.105)
     for (const x of [-2.55, 0.17]) box(white, x, 1.92, 3.37, 0.106, 1.48, 0.13)
     for (const y of [1.22, 2.61]) box(white, -1.19, y, 3.38, 2.93, 0.099, 0.19)
+    // Recessed louvres, individual blades in a painted frame.
     for (const x of [-2.93, 0.55]) {
-      box(trim, x, 1.93, 3.387, 0.57, 1.39, 0.071)
+      box(dark, x, 1.93, 3.365, 0.57, 1.39, 0.021)
+      for (const sign of [-1, 1]) {
+        box(trim, x + sign * 0.257, 1.93, 3.404, 0.064, 1.39, 0.079)
+        box(trim, x, 1.93 + sign * 0.66, 3.404, 0.47, 0.07, 0.079)
+      }
       for (let j = 0; j < 19; j++)
-        box(trim, x, 1.345 + j * 0.064, 3.428, 0.483, 0.041, 0.04)
+        add(
+          trim,
+          new T.BoxGeometry(0.46, 0.072, 0.016).rotateX(-0.65),
+          x,
+          1.345 + j * 0.065,
+          3.411,
+          0,
+          0.95 + 0.08 * Math.sin(27 * j + id),
+        )
     }
     box(white, -1.19, 0.548, 3.615, 3.2, 0.12, 0.455)
     box(brick, -1.19, 0.211, 3.58, 3.13, 0.58, 0.4)
@@ -277,13 +291,72 @@ export async function street(read, texture, sky) {
       box(oak, -1.19, 2.98, 3.47, 3.34, 0.56, 0.06, 0, 0, 0.6)
       add(board, new T.PlaneGeometry(3.24, 0.5), -1.19, 2.98, 3.505)
     }
-    const gate = fenceAt(home)
+    // Rolled metal gutter, swan neck and shoe at the foot of the wall.
     for (const edge of [-1, 1]) {
-      const x = edge * 3.436
-      cylinder(white, x, 1.525, 2.94, 0.038, 0.038, 3.08, 12)
-      for (const y of [0.25, 1.85, 2.95])
-        box(dark, x, y, 2.94, 0.089, 0.026, 0.086)
+      const x = edge * 3.54
+      const y = 3.28 + rise - 3.94 * Math.tan(slope)
+      const lip = edge * 3.983
+      add(
+        iron,
+        new T.CylinderGeometry(0.072, 0.072, 7.68, 12).rotateX(pi / 2),
+        lip,
+        y,
+        0,
+      )
+      const bends = [
+        [lip, y, 2.94],
+        [lip, y - 0.14, 2.94],
+        [x, 2.75, 2.94],
+        [x, 2.6, 2.94],
+        [x, 0.26, 2.94],
+        [x, 0.16, 2.94],
+        [x + edge * 0.13, 0.055, 2.94],
+      ].map((p) => new T.Vector3(...p))
+      const pipe = new T.CatmullRomCurve3(bends)
+      add(iron, new T.TubeGeometry(pipe, 42, 0.044, 10, false))
+      for (const h of [0.31, 1.66, 2.55]) {
+        box(iron, x - edge * 0.045, h, 2.94, 0.092, 0.021, 0.131)
+        cylinder(metal, x, h, 2.94, 0.049, 0.049, 0.032, 12, 0.56)
+      }
     }
+    // Plinth, meter conduit and glass dial.
+    for (const [a, b] of [
+      [-3.45, 1.38],
+      [2.56, 3.45],
+    ]) {
+      box(brick, (a + b) / 2, 0.092, 3.357, b - a, 0.2, 0.045)
+      box(white, (a + b) / 2, 0.205, 3.365, b - a, 0.026, 0.055)
+    }
+    cylinder(iron, 2.96, 2.38, 3.382, 0.016, 0.016, 1.42, 10)
+    add(
+      white,
+      new T.CylinderGeometry(0.068, 0.068, 0.025, 24).rotateX(pi / 2),
+      2.96,
+      1.54,
+      3.472,
+    )
+    box(dark, 2.96, 1.55, 3.487, 0.093, 0.026, 0.006)
+    // An earthenware planter beside the step, with a rolled rim.
+    const [pot, potZ] = porchPot(id)
+    lathe(
+      tile,
+      pot,
+      -0.06,
+      potZ,
+      [
+        [0.114, 0],
+        [0.125, 0.02],
+        [0.166, 0.248],
+        [0.18, 0.25],
+        [0.181, 0.294],
+        [0.158, 0.302],
+        [0.142, 0.26],
+      ],
+      28,
+      0.88,
+    )
+    cylinder(dark, pot, 0.208, potZ, 0.149, 0.147, 0.018)
+    const gate = fenceAt(home)
     for (const [a, b] of fenceSections) {
       const count = Math.ceil((b - a) / 0.159)
       for (let i = 0; i <= count; i++) {
@@ -334,10 +407,38 @@ export async function street(read, texture, sky) {
     const leaf = batch(door)
     leaf.box(oak, -0.57, 1.131, 0, 1.14, 2.255, 0.075)
     for (const side of [-1, 1]) {
+      // A keyhole below the knob and moulding around each raised panel.
+      leaf.box(iron, -1, 0.974, side * 0.079, 0.012, 0.034, 0.006)
       for (const y of [0.59, 1.66])
         for (const x of [-0.82, -0.32]) {
           leaf.box(oak, x, y, side * 0.043, 0.416, 0.912, 0.03, 0, 0, 1.25)
           leaf.box(oak, x, y, side * 0.06, 0.357, 0.85, 0.016)
+          for (const sign of [-1, 1]) {
+            leaf.box(
+              oak,
+              x + sign * 0.19,
+              y,
+              side * 0.065,
+              0.021,
+              0.89,
+              0.03,
+              0,
+              0,
+              1.41,
+            )
+            leaf.box(
+              oak,
+              x,
+              y + sign * 0.435,
+              side * 0.065,
+              0.36,
+              0.021,
+              0.03,
+              0,
+              0,
+              1.41,
+            )
+          }
         }
       leaf.box(metal, -1, 1.04, side * 0.055, 0.086, 0.25, 0.042)
       leaf.add(
@@ -425,10 +526,16 @@ export async function street(read, texture, sky) {
       0.8 + rand() * 0.9,
     )
   }
+  for (const [id, h] of homes.entries()) {
+    const { x, z } = world(...porchPot(id), h)
+    plant(2, id, x, 0.211, z, 1.48)
+    plant(3, id, x, 0.216, z, 2.3)
+  }
   const shrubs = undergrowth(vegetation, placements)
   group.add(shrubs.group)
   const touch = globalThis.matchMedia?.('(pointer: coarse)').matches
-  group.add(meadow(lawnMap(), region, touch))
+  const grass = meadow(lawnMap(), region, touch)
+  group.add(grass.group)
   const slopes = []
   for (let i = 0; i < 62; i++) {
     const x = -74 - rand() ** 1.3 * 170,
@@ -449,6 +556,7 @@ export async function street(read, texture, sky) {
   )
   group.add(grove.group)
   function follow(x, z) {
+    grass.update(x, z)
     shrubs.update(x, z)
     return grove.update(x, z)
   }

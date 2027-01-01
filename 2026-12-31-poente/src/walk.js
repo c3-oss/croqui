@@ -5,6 +5,7 @@ import {
   solids,
   trees,
   poles,
+  porchPot,
   homes,
   fenceSections,
   fenceAt,
@@ -120,6 +121,7 @@ function collide(player, states) {
     const end = fenceAt(home)
     push(p, 1.06, 3.85, 0.078)
     push(p, 2.88, 3.85, 0.078)
+    push(p, ...porchPot(i), 0.18)
     push(p, 0.978, end, 0.2)
     for (const [a, b] of fenceSections) box(p, a, end - 0.06, b, end + 0.06)
     for (const wall of walls) box(p, ...wall)
