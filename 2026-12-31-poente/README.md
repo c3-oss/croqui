@@ -123,7 +123,7 @@ colour of what stands before it and the inside of a crown falls into shade.
 | Contact | Ambient occlusion, and reflections on varnish, tiles and stone of what the picture shows |
 | Air | Haze in the valley, shafts of light from the garden window and dust that drifts in them |
 | Exposure | Exposure follows the light around the visitor and stays steady when turning in place |
-| Lens | Temporal antialiasing, sharpening, motion blur, colour fringes and darker corners |
+| Lens | Temporal antialiasing with smaller sample offsets at rest, sharpening, motion blur, colour fringes and darker corners |
 | Film | Bloom that turns red around the highlights, a contrast curve, AgX tones and fine, fixed grain |
 
 The reflection of the windows and the lamp on furniture and daylight through an

@@ -2,7 +2,7 @@ import * as T from 'three/webgpu'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { ao } from 'three/addons/tsl/display/GTAONode.js'
 import { ssr } from 'three/addons/tsl/display/SSRNode.js'
-import { traa } from 'three/addons/tsl/display/TRAANode.js'
+import TRAANode from 'three/addons/tsl/display/TRAANode.js'
 import {
   Fn,
   screenSize,
@@ -27,6 +27,7 @@ import {
   unpackRGBToNormal,
   getViewPosition,
   cameraProjectionMatrixInverse,
+  convertToTexture,
   materialColor,
   screenUV,
   hash,
@@ -42,6 +43,16 @@ import { createSky, sunDirection } from './sky.js'
 import { street } from './street.js'
 import { SunShadow } from './sun.js'
 import { dust, shafts, roomReflection, television } from './effects.js'
+
+// Full-pixel jitter resolves edges during a walk. Once the camera rests,
+// narrow the sample pattern so fine blades stop blinking in and out.
+class FilmAA extends TRAANode {
+  jitter = 1
+
+  setViewOffset(width, height) {
+    super.setViewOffset(width / this.jitter, height / this.jitter)
+  }
+}
 
 export async function createView(canvas, states) {
   const renderer = new T.WebGPURenderer({
@@ -346,7 +357,12 @@ export async function createView(canvas, states) {
   // silhouette. They have no surface to land on in the sky.
   const surfaceLight = lit.rgb.mul(contact).add(reflected)
   const shaded = depth.r.equal(1).select(lit.rgb, surfaceLight)
-  const color = traa(vec4(shaded.clamp(0, 40), 1), depth, motion, camera)
+  const color = new FilmAA(
+    convertToTexture(vec4(shaded.clamp(0, 40), 1)),
+    depth,
+    motion,
+    camera,
+  )
   color.useSubpixelCorrection = false
   const seed = screenCoordinate.x.add(screenCoordinate.y.mul(16384))
   const noise = (k) => hash(seed.add(k * 7919)).sub(0.5)
@@ -433,9 +449,11 @@ export async function createView(canvas, states) {
     camera,
     update,
     draw(dt) {
-      cut.value =
-        lastPosition.distanceTo(camera.position) > 1 ||
-        lastRotation.angleTo(camera.quaternion) > 0.4
+      const travel = lastPosition.distanceTo(camera.position)
+      const turn = lastRotation.angleTo(camera.quaternion)
+      cut.value = travel > 1 || turn > 0.4
+      const moving = travel > 0.0001 || turn > 0.0001
+      color.jitter = moving ? 1 : Math.max(0.12, color.jitter * 0.7)
       lastPosition.copy(camera.position)
       lastRotation.copy(camera.quaternion)
       const pace = dt && !cut.value ? 1 - Math.exp(-dt * 2.2) : 1
