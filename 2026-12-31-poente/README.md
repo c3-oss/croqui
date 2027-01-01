@@ -32,8 +32,9 @@ and drawing the first frames can take longer than the download, especially on
 software renderers. **Tentar novamente** reloads the page if this fails.
 
 Choose **Entrar na sala** or **Começar na rua**. Three.js uses WebGPU on HTTPS
-or localhost when available and falls back to WebGL 2. The resolution drops in
-steps when the picture stays below 40 frames a second.
+or localhost when available and falls back to WebGL 2. The renderer lowers
+resolution in steps when the average frame takes more than 36 ms. It keeps a
+steady 30 fps image sharp and restores detail after four fast groups of 32 frames.
 
 | Action | Desktop | Touch |
 | --- | --- | --- |

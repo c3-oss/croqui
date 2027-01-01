@@ -10,6 +10,7 @@ import {
   animateDoors,
 } from './block.js'
 import { start, walk, clamp } from './walk.js'
+import { resolution } from './resolution.js'
 
 const $ = (selector) => document.querySelector(selector)
 const canvas = $('canvas'),
@@ -114,6 +115,7 @@ function pause() {
 function enterRoom(touch) {
   if (!view || enter.disabled) return
   playing = true
+  drawn = performance.now()
   document.body.dataset.started = true
   dirty = true
   document.body.classList.add('playing')
@@ -258,19 +260,12 @@ function draw(dt = 0) {
 let time = 0,
   pending = false,
   still = 0,
-  drawn = 0,
-  detail = 1,
-  slow = 0
-// Lower the resolution in steps while the picture stays below 40 frames a second.
+  drawn = 0
+const adjust = resolution()
 function pace(now) {
-  const gap = now - drawn
+  const scale = adjust(now - drawn)
   drawn = now
-  if (gap > 400 || detail <= 0.5) return
-  slow = slow * 0.96 + (gap > 25 ? 0.04 : 0)
-  if (slow < 0.72) return
-  detail = Math.max(0.5, detail - 0.15)
-  slow = 0
-  view.setDetail(detail)
+  if (scale) view.setDetail(scale)
 }
 function tick(now) {
   const dt = Math.min((now - time) / 1000, 0.06)

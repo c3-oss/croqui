@@ -8,6 +8,7 @@ import {
   Vector3,
 } from 'three/webgpu'
 import { roomVisibility } from './src/windows.js'
+import { resolution } from './src/resolution.js'
 import { meadow } from './src/plants.js'
 import { SunShadow } from './src/sun.js'
 import { exposureMeter, grid } from './src/ambient.js'
@@ -138,4 +139,15 @@ test('a swinging door updates the nearest shadow until it comes to rest', () => 
   assert.deepEqual(redraw(false, true), [true, false, false])
   assert.deepEqual(redraw(true, true), [true, true, false])
   assert.deepEqual(redraw(false, false), [false, false, false])
+})
+
+test('steady 30 fps keeps its resolution and short stalls do not lower it', () => {
+  const adjust = resolution()
+  for (let i = 0; i < 128; i++)
+    assert.equal(adjust(i === 8 ? 260 : 1000 / 30), undefined)
+  for (let i = 0; i < 31; i++) assert.equal(adjust(50), undefined)
+  assert.equal(adjust(50), 0.85)
+  for (let i = 0; i < 128; i++) assert.equal(adjust(1000 / 30), undefined)
+  for (let i = 0; i < 127; i++) assert.equal(adjust(1000 / 60), undefined)
+  assert.equal(adjust(1000 / 60), 1)
 })
