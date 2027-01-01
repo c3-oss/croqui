@@ -7,6 +7,7 @@ on:
       - 2026-12-23-garoa/**
       - 2026-12-23-grosse-maschinen/**
       - 2026-12-24-ermo/**
+      - 2026-12-31-poente/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -29,6 +30,14 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
+      - name: Build Poente
+        working-directory: 2026-12-31-poente
+        run: |
+          npm ci
+          npm test
+          npm run build
+          mkdir -p ../site
+          mv dist ../site/2026-12-31-poente
       - name: Install FFmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
       - name: Synthesize the music and build the players
