@@ -323,7 +323,10 @@ async function init() {
   enter.disabled = outside.disabled = bulb.disabled = torch.disabled = false
   updateHUD()
   enter.firstElementChild.textContent = 'Entrar na sala'
-  if (import.meta.env.DEV) window.poente = { player, states, view, draw }
+  if (import.meta.env.DEV) {
+    const tools = await import('./capture.js')
+    window.poente = { player, states, view, draw, ...tools }
+  }
   requestAnimationFrame(tick)
 }
 init().catch((error) => {

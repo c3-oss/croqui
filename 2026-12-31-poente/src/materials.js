@@ -4,6 +4,7 @@ import {
   cameraPosition,
   equirectUV,
   float,
+  frontFacing,
   materialColor,
   materialRoughness,
   mix,
@@ -17,7 +18,7 @@ import {
   vec3,
 } from 'three/tsl'
 import { paint } from './batch.js'
-import { openness } from './openness.js'
+import { lit } from './ambient.js'
 
 // The materials outdoors. Each one repeats a scan, and a second, much larger
 // sample of the same image hides the repetition.
@@ -40,7 +41,6 @@ export function createMaterials(load) {
       ...options,
     })
     m.userData.span = span
-    m.aoNode = openness()
     return m
   }
   // Uneven tone over a few metres, read from the plaster scan.
@@ -66,6 +66,7 @@ export function createMaterials(load) {
   function wall(color, { height = 3.2 } = {}) {
     const m = pbr('wall', 2.7, color)
     m.normalScale.set(0.55, 0.55)
+    m.userData.coat = 0.42
     const p = positionWorld
     const along = p.x.add(p.z)
     const cloud = broad(vec2(along, p.y), 0.11)
@@ -97,9 +98,7 @@ export function createMaterials(load) {
     return pbr('wood', 1.15, color, options)
   }
   function plain(color, options) {
-    const m = paint(color, { vertexColors: true, ...options })
-    m.aoNode = openness()
-    return m
+    return paint(color, { vertexColors: true, ...options })
   }
   // Old window glass reflects the sky and bends the reflection a little.
   function glass(sky) {
@@ -123,8 +122,14 @@ export function createMaterials(load) {
       .pow(5)
       .mul(0.92)
       .add(0.08)
-    m.colorNode = texture(sky, equirectUV(ray)).level(1.5).rgb.min(9)
-    m.opacityNode = fresnel.add(0.05).min(1)
+    // From inside, the glass reflects a dim room.
+    const outside = frontFacing.select(1, 0)
+    m.colorNode = mix(
+      vec3(0.07, 0.05, 0.035),
+      texture(sky, equirectUV(ray)).level(1.5).rgb.min(9),
+      outside,
+    )
+    m.opacityNode = fresnel.add(outside.mul(0.05)).min(1)
     return m
   }
   return {
@@ -153,7 +158,9 @@ export function createMaterials(load) {
 // A pleated curtain behind the glass of houses that stay closed. Some rooms
 // behind them already have the light on.
 export function curtain(warm) {
-  const m = new T.MeshStandardNodeMaterial({ roughness: 1, side: T.DoubleSide })
+  const m = lit(
+    new T.MeshStandardNodeMaterial({ roughness: 1, side: T.DoubleSide }),
+  )
   const fold = uv().x.mul(61).add(uv().y.mul(2).sin()).sin().mul(0.2).add(0.8)
   m.colorNode = vec3(0.55, 0.5, 0.42).mul(fold)
   m.emissiveNode = Fn(() => {

@@ -76,17 +76,18 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
   dark.color.set(0x996952)
   const plaster = surface('wall', 0xfff6ec, 1, 0.3)
   plaster.name = 'plaster'
-  const ceiling = material(0xefe8dc, { roughness: 0.95 })
+  const ceiling = plaster.clone()
+  ceiling.color.set(0xded3c0)
   const green = plaster.clone()
   green.color.set(home.wall)
   // The kitchen and the shop have cement tiles. The other rooms have parquet.
   const tiled = index === 5 || index === 7
   const floor = tiled
-    ? surface('ladrilho', 0xffffff, 1, 0.7)
+    ? surface('ladrilho', 0xffffff, 0.52, 0.7)
     : surface(
         'floor',
         [0xeecaa2, 0xd6ae88, 0xe0d0c1, 0xc59e74, 0xe2c09a, 0, 0xcfa27c][index],
-        0.67,
+        0.5,
         1.1,
       )
   floor.name = 'floor'

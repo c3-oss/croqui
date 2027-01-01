@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
+import { grid } from './src/ambient.js'
 import { models } from './src/room.js'
 import { walk, start } from './src/walk.js'
 
@@ -48,6 +49,28 @@ test('all models and lighting data are local', () => {
     ...homes.map((h, i) => 'light' + (i || '') + '.bin'),
   ]) {
     assert.ok(statSync('./public/' + name).size > 1024)
+  }
+})
+
+test('the light grid covers every place outdoors that a visitor can reach', () => {
+  const light = readFileSync('public/ambient.bin')
+  const [nx, nz, ny] = grid.size
+  assert.equal(light.length, nx * nz * ny * 16)
+  for (const [x0, z0, x1, z1] of areas) {
+    assert.ok(x0 > grid.x && x1 < grid.x + nx * grid.step)
+    assert.ok(z0 > grid.z && z1 < grid.z + nz * grid.step)
+  }
+  // At eye height, the sky reaches the street, the lookout and the square.
+  for (const [x, z] of [
+    [0, 10.5],
+    [-28, 10.5],
+    [44, 10.5],
+    [35.5, 30],
+  ]) {
+    const column = Math.round((x - grid.x) / grid.step),
+      row = Math.round((z - grid.z) / grid.step)
+    const at = ((2 * nz + row) * nx + column) * 4
+    assert.ok(light[at + 1] > 40 && light[at + 3] > 20, `${x}, ${z}`)
   }
 })
 

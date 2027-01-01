@@ -1,9 +1,13 @@
 import * as T from 'three/webgpu'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
 import { ao } from 'three/addons/tsl/display/GTAONode.js'
+import { ssr } from 'three/addons/tsl/display/SSRNode.js'
 import { traa } from 'three/addons/tsl/display/TRAANode.js'
 import {
+  Fn,
+  screenSize,
   uv,
+  vec2,
   positionWorld,
   attribute,
   diffuseColor,
@@ -15,6 +19,13 @@ import {
   mix,
   output,
   velocity,
+  sample,
+  normalView,
+  roughness,
+  packNormalToRGB,
+  unpackRGBToNormal,
+  getViewPosition,
+  cameraProjectionMatrixInverse,
   materialColor,
   screenUV,
   hash,
@@ -22,12 +33,14 @@ import {
   time,
 } from 'three/tsl'
 import { buildRoom, loadModels } from './room.js'
+import { createAmbient, setAmbient } from './ambient.js'
 import { homes, houseAt } from './block.js'
+import openSky from './open.json'
 import { clock, clockBefore } from './plants.js'
 import { createSky, sunDirection } from './sky.js'
 import { street } from './street.js'
 import { SunShadow } from './sun.js'
-import { shafts, roomReflection, television } from './effects.js'
+import { dust, shafts, roomReflection, television } from './effects.js'
 
 export async function createView(canvas, states) {
   const renderer = new T.WebGPURenderer({
@@ -64,12 +77,18 @@ export async function createView(canvas, states) {
     return res.arrayBuffer()
   }
   const { environment, panorama } = createSky(renderer, scene)
-  scene.environmentIntensity = 1.3
-  const [pieces, block, lighting] = await Promise.all([
+  const [pieces, block, lighting, ambient] = await Promise.all([
     loadModels(read),
-    street(read, texture, panorama),
+    street(read, texture, panorama.texture),
     Promise.all(homes.map((h, i) => read('light' + (i || '') + '.bin'))),
+    read('ambient.bin'),
   ])
+  const { light: townLight, meter } = createAmbient(
+    ambient,
+    environment,
+    openSky,
+  )
+  setAmbient(townLight)
   scene.add(block.group)
   const rooms = [],
     lamps = [],
@@ -191,6 +210,8 @@ export async function createView(canvas, states) {
   scene.add(camera)
   const shaftOrigin = uniform(new T.Vector3())
   const inRoom = uniform(0)
+  const motes = dust(shaftOrigin)
+  scene.add(motes)
   const gaze = new T.Vector3()
   let zone = -2
   function update(player, torchOn) {
@@ -202,6 +223,7 @@ export async function createView(canvas, states) {
       redraw = true
       shaftOrigin.value.set(home?.x ?? 100, 0, home?.side === 1 ? home.z : 100)
       inRoom.value = home ? 1 : 0
+      motes.visible = home?.side === 1
     }
     if (block.follow(player.x, player.z)) redraw = true
     torch.intensity = torchOn ? 12 : 0
@@ -233,13 +255,39 @@ export async function createView(canvas, states) {
       ),
     )
     const t = T.MathUtils.smoothstep(distance, -0.35, 1.55)
-    // Like an eye, close down a little when the sun is in the picture.
-    const glare = Math.max(0, camera.getWorldDirection(gaze).dot(sunDirection))
-    renderer.toneMappingExposure = (1.5 - t * 0.6) * (1 - 0.44 * t * glare ** 3)
+    // Meter the light ahead. The camera opens in the shade and closes down when
+    // the sun is in the picture.
+    const ahead = camera.getWorldDirection(gaze)
+    const around = [0, 3, 6].reduce(
+      (sum, d) =>
+        sum +
+        meter(
+          player.x + ahead.x * d,
+          camera.position.y,
+          player.z + ahead.z * d,
+        ) /
+          3,
+      0,
+    )
+    const glare = Math.max(0, ahead.dot(sunDirection))
+    const street =
+      0.82 * Math.max(0.28, around) ** -0.8 * (1 - 0.45 * glare ** 3)
+    exposureGoal = T.MathUtils.lerp(1.5, street, t)
   }
+  const exposure = uniform(1)
+  let exposureGoal = 1
   const pipeline = new T.RenderPipeline(renderer)
   const beauty = pass(scene, camera, { samples: 0 })
-  beauty.setMRT(mrt({ output, velocity }))
+  beauty.setMRT(
+    mrt({
+      output,
+      velocity,
+      surface: vec4(packNormalToRGB(normalView), roughness),
+    }),
+  )
+  const surface = beauty.getTextureNode('surface')
+  const motion = beauty.getTextureNode('velocity')
+  beauty.getTexture('surface').type = T.UnsignedByteType
   const depth = beauty.getTextureNode('depth')
   // Contact shadows, strongest where little direct light arrives.
   const occlusion = ao(depth, null, camera)
@@ -255,22 +303,107 @@ export async function createView(canvas, states) {
     1,
     bright.mul(0.75),
   )
-  const shaded = vec4(lit.rgb.mul(contact).min(40), 1)
-  const color = traa(shaded, depth, beauty.getTextureNode('velocity'), camera)
-  const vignette = screenUV.sub(0.5).length().pow(2).mul(-0.62).add(1.04)
+  // Reflections of what the picture already shows, on varnish, tiles and stone.
+  // Phones do without them.
+  function reflections() {
+    const normal = sample((at) => unpackRGBToNormal(surface.sample(at).rgb))
+    const gloss = surface.a
+    const mirror = ssr(lit, depth, normal, {
+      roughnessNode: gloss,
+      reflectNonMetals: true,
+      camera,
+    })
+    mirror.resolutionScale = 0.5
+    mirror.maxDistance.value = 2.6
+    mirror.thickness.value = 0.12
+    mirror.quality.value = 0.4
+    mirror.maxLuminance.value = 6
+    const eye = getViewPosition(
+      screenUV,
+      depth.r,
+      cameraProjectionMatrixInverse,
+    ).normalize()
+    const graze = eye.dot(normal).negate().clamp(0, 1).oneMinus().pow(5)
+    const fresnel = graze
+      .mul(gloss.oneMinus().max(0.04).sub(0.04).max(0))
+      .add(0.04)
+      .mul(gloss.smoothstep(0.42, 0.82).oneMinus())
+    return mirror.rgb.sub(vec3(0.15, 0.125, 0.1).mul(mirror.a)).mul(fresnel)
+  }
+  const touch = matchMedia('(pointer: coarse)').matches
+  const reflected = touch ? vec3(0) : reflections()
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const shutter = still ? 0 : 0.33
+  const shaded = vec4(lit.rgb.mul(contact).add(reflected).clamp(0, 40), 1)
+  const color = traa(shaded, depth, motion, camera)
   const seed = screenCoordinate.x.add(screenCoordinate.y.mul(16384))
-  const grain = hash(seed.add(time.mul(60).floor().mul(7919)))
-    .sub(0.5)
-    .mul(0.02)
+  const noise = (k) =>
+    hash(
+      seed.add(
+        time
+          .mul(24)
+          .floor()
+          .mul(7919 + k),
+      ),
+    ).sub(0.5)
   const sunlitAir = shafts(depth.r, shaftOrigin, hash(seed)).mul(inRoom)
-  const glow = bloom(color, 0.16, 0.6, 1.6)
-  // A little more contrast and warmth in the highlights, as on reversal film.
-  const exposed = color.rgb.add(sunlitAir).add(glow.rgb).mul(vignette)
-  const luma = exposed.dot(vec3(0.27, 0.67, 0.06))
-  const graded = mix(vec3(luma), exposed, 1.16)
-    .max(0)
-    .mul(vec3(1.07, 1, 0.89))
-  pipeline.outputNode = vec4(graded.mul(grain.add(1)).add(0.0012), 1)
+  const glow = bloom(color, 0.2, 0.55, 1.1)
+  // A soft threshold: a hard one draws a ring around the sun.
+  glow.smoothWidth.value = 2.4
+  const pipelineColor = Fn(() => {
+    // The lens: a little sharpness back after the antialiasing, and colours
+    // that part towards the corners.
+    const frame = color.getTextureNode()
+    const pixel = screenSize.reciprocal()
+    const away = screenUV.sub(0.5)
+    const split = away.mul(away.dot(away)).mul(0.0026)
+    const at = (x, y) =>
+      frame.sample(screenUV.add(pixel.mul(vec2(x, y)))).rgb.toVar()
+    const c = at(0, 0)
+    c.r.assign(frame.sample(screenUV.add(split)).r)
+    c.b.assign(frame.sample(screenUV.sub(split)).b)
+    const near = [at(-1, 0), at(1, 0), at(0, -1), at(0, 1)]
+    const mean = near[0].add(near[1]).add(near[2]).add(near[3]).mul(0.25)
+    const low = near.reduce((a, b) => a.min(b), c).mul(0.95)
+    const high = near.reduce((a, b) => a.max(b), c).mul(1.03)
+    const sharp = c.add(c.sub(mean).mul(0.5)).clamp(low, high).toVar()
+    // A shutter that stays open for a third of the frame.
+    const moved = motion
+      .sample(screenUV)
+      .xy.mul(vec2(0.5, -0.5))
+      .mul(shutter)
+      .toVar()
+    const trail = vec3(0).toVar()
+    for (let i = 0; i < 6; i++)
+      trail.addAssign(frame.sample(screenUV.add(moved.mul(i / 5 - 0.5))).rgb)
+    sharp.assign(
+      mix(sharp, trail.div(6), moved.mul(screenSize).length().smoothstep(1, 3)),
+    )
+    // The film: light spreads red around the highlights, shadows deepen and
+    // the grain shows most in the middle tones.
+    const vignette = away.dot(away).mul(-0.85).add(1.06)
+    const halation = glow.rgb.mul(vec3(1.45, 0.78, 0.46))
+    const light = sharp
+      .add(sunlitAir)
+      .add(halation)
+      .mul(vignette)
+      .mul(exposure)
+      .mul(vec3(1.05, 1, 0.92))
+      .max(0.00001)
+      .toVar()
+    // Bend the brightness alone, so that the shade keeps its colour.
+    const weights = vec3(0.27, 0.67, 0.06)
+    light.mulAssign(light.dot(weights).div(0.18).pow(0.2))
+    const luma = light.dot(weights)
+    // Film loses colour in the dark.
+    const rich = luma.smoothstep(0, 0.14).mul(0.34).add(0.72)
+    const grain = vec3(noise(0), noise(1), noise(2))
+      .mul(0.35)
+      .add(noise(3).mul(0.8))
+      .mul(luma.add(0.02).pow(-0.25).mul(0.05).min(0.11))
+    return vec4(mix(vec3(luma), light, rich).max(0).mul(grain.add(1)), 1)
+  })()
+  pipeline.outputNode = pipelineColor
   let detail = 1
   function resize() {
     const w = innerWidth,
@@ -287,11 +420,14 @@ export async function createView(canvas, states) {
   window.addEventListener('resize', resize)
   return {
     scene,
+    panorama,
     sun,
     renderer,
     camera,
     update,
     draw(dt) {
+      const pace = dt ? 1 - Math.exp(-dt * 2.2) : 1
+      exposure.value += (exposureGoal - exposure.value) * pace
       clockBefore.value = clock.value
       clock.value += dt
       pipeline.render()
@@ -302,25 +438,5 @@ export async function createView(canvas, states) {
       resize()
     },
     ready: () => renderer.backend.device?.queue.onSubmittedWorkDone(),
-    async capture(frames) {
-      const size = renderer.getDrawingBufferSize(new T.Vector2())
-      const target = new T.RenderTarget(size.x, size.y)
-      renderer.setRenderTarget(target)
-      for (let i = 0; i < frames; i++) {
-        await new Promise(requestAnimationFrame)
-        this.draw(0.004)
-        await this.ready()
-      }
-      renderer.setRenderTarget(null)
-      const data = await renderer.readRenderTargetPixelsAsync(
-        target,
-        0,
-        0,
-        size.x,
-        size.y,
-      )
-      target.dispose()
-      return { data, width: size.x, height: size.y }
-    },
   }
 }

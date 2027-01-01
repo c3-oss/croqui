@@ -10,6 +10,11 @@ import {
   normalLocal,
   positionGeometry,
   positionLocal,
+  positionView,
+  frameId,
+  interleavedGradientNoise,
+  screenCoordinate,
+  uint,
   positionPrevious,
   positionWorld,
   texture,
@@ -21,7 +26,7 @@ import {
   vec3,
 } from 'three/tsl'
 import { canvasMap } from './batch.js'
-import { openness } from './openness.js'
+import { lit } from './ambient.js'
 
 const pi = Math.PI
 const block = (x, z) => Math.floor(x / 24) + ' ' + (z > 10.5)
@@ -52,6 +57,37 @@ function sway(height, flutter) {
   })()
 }
 
+// Bend the normal of a card by the relief of its picture. The normals of a
+// crown follow its volume, so both sides of a card keep the same one.
+function relief(detail, normal) {
+  return Fn(() => {
+    const n = varying(normal).normalize().toVar()
+    const q0 = positionView.dFdx(),
+      q1 = positionView.dFdy(),
+      s0 = uv().dFdx(),
+      s1 = uv().dFdy()
+    const a = q1.cross(n),
+      b = n.cross(q0)
+    const t = a.mul(s0.x).add(b.mul(s1.x)).toVar(),
+      u = a.mul(s0.y).add(b.mul(s1.y)).toVar()
+    const size = t.dot(t).max(u.dot(u)).max(1e-12).inverseSqrt()
+    return n
+      .add(t.mul(size).mul(detail.x))
+      .add(u.mul(size).mul(detail.y))
+      .normalize()
+  })()
+}
+// The slope of a picture, taking bright parts as high.
+function slope(map, strength) {
+  const step = 1 / 160
+  const level = (x, y) =>
+    texture(map, uv().add(vec2(x, y))).rgb.dot(vec3(0.3, 0.5, 0.2))
+  return vec2(
+    level(-step, 0).sub(level(step, 0)),
+    level(0, -step).sub(level(0, step)),
+  ).mul(strength)
+}
+
 // Light passes through a leaf and takes its colour from it.
 export function foliage(map, options = {}) {
   const {
@@ -61,20 +97,38 @@ export function foliage(map, options = {}) {
     height = (p) => p.y.max(0).mul(0.009),
     flutter = 0.006,
     normal = transformNormalToView(normalLocal),
+    scan = null,
+    fine = false,
+    bump = null,
     roughness = 0.62,
   } = options
   const m = new T.MeshSSSNodeMaterial({ side: T.DoubleSide, roughness })
-  const leaf = texture(map, uv())
+  // Antialiasing over time keeps a sharper picture than one frame can show.
+  const leaf = texture(map, uv()).bias(-1)
   const color = leaf.rgb.mul(attribute('color', 'vec3')).mul(vec3(...tint))
   m.colorNode = color
   m.opacityNode = leaf.a
   m.alphaTest = cut
-  m.specularIntensity = 0.5
-  m.aoNode = openness()
-  m.normalNode = varying(normal).normalize()
+  // From afar the gaps between leaflets are smaller than a pixel. A threshold
+  // that changes with each frame leaves them half open.
+  if (fine) {
+    const shift = float(frameId.mod(uint(32))).mul(5.588238)
+    const grain = interleavedGradientNoise(screenCoordinate.xy.add(shift))
+    m.alphaTestNode = mix(0.2, 0.52, grain)
+  }
+  m.specularIntensity = 0.22
+  lit(m)
+  const detail = scan?.normalMap
+    ? texture(scan.normalMap, uv()).xy.mul(2).sub(1).mul(1.3)
+    : bump
+      ? slope(map, bump)
+      : vec2(0)
+  m.normalNode = relief(detail, normal)
+  if (scan?.roughnessMap)
+    m.roughnessNode = texture(scan.roughnessMap, uv()).g.mul(0.9)
   m.thicknessColorNode = color.mul(vec3(1.45, 1.5, 0.5)).mul(glow)
   m.thicknessDistortionNode = float(0.25)
-  m.thicknessAmbientNode = float(0.34)
+  m.thicknessAmbientNode = float(0.14)
   m.thicknessAttenuationNode = float(1)
   m.thicknessPowerNode = float(5)
   m.thicknessScaleNode = float(1.5)
@@ -104,7 +158,8 @@ const leaves = [
 // Rebuild the crown from the positions of the cards in the model. Each leaf
 // points outwards and droops. Its normal follows the volume of the crown, and
 // its colour darkens towards the trunk.
-function crown(mesh, { density, size, bare, flowers: clusters = 0 }, random) {
+function crown(mesh, options, random) {
+  const { density, size, bare, flowers: clusters = 0, bunch = 1 } = options
   mesh.geometry.computeBoundingBox()
   const source = mesh.geometry.attributes.position
   const centre = new T.Vector3(),
@@ -183,10 +238,10 @@ function crown(mesh, { density, size, bare, flowers: clusters = 0 }, random) {
       side.set(spread(1), spread(1), spread(1)).cross(axis).normalize()
       face.crossVectors(axis, side)
       if (face.dot(dome) < 0) face.negate()
-      face.multiplyScalar(0.6).addScaledVector(dome, 0.75)
-      face.y += 0.3
+      face.multiplyScalar(0.95).addScaledVector(dome, 0.55)
+      face.y += 0.12
       face.normalize()
-      const shade = 0.34 + 0.66 * depth ** 2.2
+      const shade = 0.7 + 0.3 * depth ** 2
       const warm = random()
       const tone = shade * (0.82 + random() * 0.42)
       const leaf = leaves[Math.floor(random() * 3)]
@@ -210,9 +265,11 @@ function crown(mesh, { density, size, bare, flowers: clusters = 0 }, random) {
         axis.z += spread(0.9)
         axis.normalize()
         for (let turn = 0; turn < 2; turn++) {
+          face.set(spread(1.3), spread(1.3), spread(1.3))
+          face.addScaledVector(dome, 0.6).normalize()
           side.set(spread(1), spread(1), spread(1)).cross(axis).normalize()
-          const length = 1.35 + random() * 0.8
-          const tone = (0.72 + random() * 0.4) * (0.6 + 0.4 * depth)
+          const length = (0.85 + random() * 0.6) * bunch
+          const tone = (0.72 + random() * 0.4) * (0.75 + 0.25 * depth)
           card(
             flowers,
             at,
@@ -220,7 +277,7 @@ function crown(mesh, { density, size, bare, flowers: clusters = 0 }, random) {
             side,
             length,
             length * 0.82,
-            dome,
+            face,
             [0, 0, 1, 1, false],
             [tone, tone, tone],
           )
@@ -236,9 +293,9 @@ function panicle() {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   return canvasMap(512, 512, (ctx) => {
     ctx.strokeStyle = '#5b5436'
-    ctx.lineWidth = 4
+    ctx.lineWidth = 3
     const bells = []
-    for (let i = 0; i < 74; i++) {
+    for (let i = 0; i < 150; i++) {
       const t = 0.1 + 0.86 * random()
       const open = Math.sin(Math.min(1, t * 1.25) * pi) * 0.4 + 0.06
       const y = 256 + (random() * 2 - 1) * open * 512
@@ -252,15 +309,15 @@ function panicle() {
     ctx.fillStyle = '#5b5436'
     ctx.fillRect(0, 252, 430, 7)
     for (const [x, y] of bells) {
-      const size = 19 + random() * 15
+      const size = 12 + random() * 12
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(random() * 2 * pi)
-      const hue = 259 + random() * 20,
-        light = 54 + random() * 24
+      const hue = 248 + random() * 20,
+        light = 44 + 30 * random() ** 1.3
       const g = ctx.createLinearGradient(-size, 0, size, 0)
-      g.addColorStop(0, `hsl(${hue - 8} 34% ${light - 20}%)`)
-      g.addColorStop(1, `hsl(${hue + 6} 46% ${light + 7}%)`)
+      g.addColorStop(0, `hsl(${hue - 8} 24% ${light - 20}%)`)
+      g.addColorStop(1, `hsl(${hue + 6} 33% ${light + 7}%)`)
       ctx.fillStyle = g
       ctx.beginPath()
       ctx.ellipse(-size * 0.3, 0, size, size * 0.36, 0, 0, 2 * pi)
@@ -308,26 +365,35 @@ export function forest(source, trees, backdrop, random) {
     leafMap.anisotropy = 4
     const look = (far) =>
       foliage(leafMap, {
-        tint: [1.14, 1.42, 0.86],
-        glow: 0.7,
+        tint: [0.52, 0.73, 0.46],
+        glow: 0.8,
         cut: far ? 0.4 : 0.32,
+        scan: mesh.material,
+        fine: true,
       })
     const cluster = panicle()
     const bloom = foliage(cluster, {
-      tint: [1.28, 1.14, 1.16],
-      glow: 0.5,
+      tint: [1, 0.95, 1.05],
       cut: 0.35,
+      bump: 1.6,
     })
-    bloom.thicknessColorNode = texture(cluster, uv())
-      .rgb.mul(vec3(1.25, 0.82, 1.15))
-      .mul(0.95)
+    bloom.userData.bloom = true
+    bloom.thicknessColorNode = texture(cluster, uv()).rgb.mul(
+      vec3(1.05, 0.75, 1.1),
+    )
     // A jacaranda in full bloom has few leaves.
     for (const far of [false, true])
-      for (const flowers of [0, far ? 2 : 3]) {
-        const density = (far ? 2 : 3.6) * (flowers ? 0.42 : 1)
+      for (const flowers of [0, far ? 4 : 6]) {
+        const density = (far ? 2.2 : 6.4) * (flowers ? 0.5 : 1)
         const g = crown(
           mesh,
-          { density, size: far ? 2.1 : 1.5, bare: 8.6, flowers },
+          {
+            density,
+            size: far ? 1.75 : 1.08,
+            bare: 8.6,
+            flowers,
+            bunch: far ? 1.2 : 1,
+          },
           random,
         )
         crowns.push({ ...g, look: look(far), bloom })
@@ -365,7 +431,7 @@ export function forest(source, trees, backdrop, random) {
     group.add(mesh)
   }
   for (const part of wood) {
-    const material = new T.MeshStandardNodeMaterial()
+    const material = lit(new T.MeshStandardNodeMaterial())
     material.copy(part.material)
     material.color.setScalar(1.35)
     material.positionNode = sway((p) => p.y.max(0).mul(0.009), 0)
@@ -487,6 +553,7 @@ export function undergrowth(species, placements) {
       )
       mesh.castShadow = mesh.receiveShadow = true
       mesh.computeBoundingSphere()
+      mesh.userData.skip = true
       group.add(mesh)
     })
   }
@@ -549,7 +616,7 @@ export function meadow(lawn, region, coarse) {
   }
   const m = new T.MeshSSSNodeMaterial({ side: T.DoubleSide, roughness: 0.55 })
   m.specularIntensity = 0.4
-  m.aoNode = openness()
+  lit(m)
   const mapped = (p) =>
     p.xz.sub(vec2(region.x, region.z)).div(vec2(region.w, region.d))
   const tuft = varying(vec3(), 'tuft')
@@ -608,6 +675,7 @@ export function meadow(lawn, region, coarse) {
   for (let i = 0; i < count; i++) mesh.setMatrixAt(i, same)
   mesh.frustumCulled = false
   mesh.receiveShadow = true
+  mesh.userData.skip = true
   return mesh
 }
 
@@ -616,10 +684,9 @@ export function litter(spots) {
   const petal = new T.CircleGeometry(1, 5).scale(0.55, 1, 1).rotateX(-pi / 2)
   petal.attributes.position.setY(0, 0.28)
   petal.computeVertexNormals()
-  const m = new T.MeshStandardNodeMaterial({
-    side: T.DoubleSide,
-    roughness: 0.75,
-  })
+  const m = lit(
+    new T.MeshStandardNodeMaterial({ side: T.DoubleSide, roughness: 0.75 }),
+  )
   const mesh = new T.InstancedMesh(petal, m, spots.length)
   const pose = new T.Object3D(),
     tone = new T.Color()
@@ -633,5 +700,6 @@ export function litter(spots) {
   })
   mesh.receiveShadow = true
   mesh.frustumCulled = false
+  mesh.userData.skip = true
   return mesh
 }

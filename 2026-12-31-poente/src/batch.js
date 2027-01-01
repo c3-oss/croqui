@@ -1,9 +1,10 @@
 import * as T from 'three/webgpu'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { lit } from './ambient.js'
 
 const pi = Math.PI
 export const paint = (color, options = {}) =>
-  new T.MeshStandardNodeMaterial({ color, roughness: 0.8, ...options })
+  lit(new T.MeshStandardNodeMaterial({ color, roughness: 0.8, ...options }))
 
 export function canvasMap(w, h, draw) {
   const canvas = document.createElement('canvas')

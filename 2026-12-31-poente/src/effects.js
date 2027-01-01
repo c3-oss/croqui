@@ -20,6 +20,10 @@ import {
   mix,
   normalWorld,
   pmremTexture,
+  hash,
+  instanceIndex,
+  time,
+  varying,
 } from 'three/tsl'
 import { lampPosition } from './block.js'
 
@@ -71,6 +75,21 @@ export function roomReflection(local, side, environment, lamp) {
   })()
 }
 
+// How much of the sun that enters by the garden window reaches a point.
+function beam(p) {
+  const hit = p.add(vec3(-1, 0.318, 0.715).mul(p.x.add(3.3)))
+  const edge = hit.z
+    .add(0.79)
+    .abs()
+    .sub(1.13)
+    .max(hit.y.sub(1.41).abs().sub(0.89))
+  return edge
+    .smoothstep(-0.17, 0.13)
+    .oneMinus()
+    .mul(p.x.smoothstep(-3.3, -3.06))
+    .mul(p.x.smoothstep(1.9, 3.3).oneMinus())
+}
+
 // Integrate sunlit air from the eye to the visible surface, limiting the
 // volume to the garden window. Jitter hides the boundaries between samples.
 export function shafts(depth, origin, jitter) {
@@ -81,18 +100,7 @@ export function shafts(depth, origin, jitter) {
     const air = float(0).toVar()
     Loop(18, ({ i }) => {
       const p = cameraPosition.sub(origin).add(step.mul(float(i).add(jitter)))
-      const hit = p.add(vec3(-1, 0.318, 0.715).mul(p.x.add(3.3)))
-      const edge = hit.z
-        .add(0.79)
-        .abs()
-        .sub(1.13)
-        .max(hit.y.sub(1.41).abs().sub(0.89))
-      const weight = edge.smoothstep(-0.17, 0.13).oneMinus()
-      air.addAssign(
-        weight
-          .mul(p.x.smoothstep(-3.3, -3.06))
-          .mul(p.x.smoothstep(1.9, 3.3).oneMinus()),
-      )
+      air.addAssign(beam(p))
     })
     const glare = dir
       .normalize()
@@ -104,6 +112,48 @@ export function shafts(depth, origin, jitter) {
       .mul(step.length())
       .mul(glare.mul(0.083).add(0.021))
   })()
+}
+
+// Dust that drifts through the same light. It shows only inside the beam.
+export function dust(origin) {
+  const m = new T.SpriteNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    fog: false,
+  })
+  const id = float(instanceIndex)
+  const roll = (k) => hash(id.add(k))
+  const box = vec3(5.2, 2.7, 5.4)
+  const drift = vec3(
+    roll(11).sub(0.5).mul(0.03),
+    roll(23).mul(-0.012).sub(0.004),
+    roll(37).sub(0.5).mul(0.03),
+  ).mul(time)
+  const wander = vec3(
+    time.mul(0.31).add(roll(41).mul(6.3)).sin(),
+    time.mul(0.23).add(roll(43).mul(6.3)).sin(),
+    time.mul(0.27).add(roll(47).mul(6.3)).cos(),
+  ).mul(0.05)
+  const local = vec3(roll(1), roll(2), roll(3))
+    .mul(box)
+    .add(drift)
+    .mod(box)
+    .add(vec3(-3.25, 0.15, -2.9))
+    .add(wander)
+  m.positionNode = local.add(origin)
+  m.scaleNode = roll(5).pow(3).mul(0.0042).add(0.0016)
+  const light = varying(beam(local))
+  const twinkle = time.mul(roll(61).add(0.5)).add(roll(67).mul(6.3)).sin()
+  m.colorNode = vec3(1, 0.72, 0.4)
+    .mul(light)
+    .mul(twinkle.mul(0.4).add(0.6))
+    .mul(3.4)
+  m.opacityNode = uv().sub(0.5).length().smoothstep(0.2, 0.5).oneMinus()
+  const motes = new T.Sprite(m)
+  motes.count = 900
+  motes.frustumCulled = false
+  return motes
 }
 
 export function television(group) {

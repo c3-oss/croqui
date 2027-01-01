@@ -42,63 +42,20 @@ export function lawnMap() {
   return t
 }
 
-// How much of the sky each place on the ground sees, two texels per metre.
-// Crowns, walls and eaves close part of it. The ambient light reads this map.
-export function skyMap() {
-  const scale = 2,
-    w = region.w * scale,
-    h = region.d * scale
-  const open = new Float32Array(w * h).fill(1)
-  const shade = (x, z, reach, amount, shape = (t) => (1 - t * t) ** 2) => {
-    const r = reach * scale,
-      cx = (x - region.x) * scale,
-      cz = (z - region.z) * scale
-    for (let j = Math.max(0, Math.floor(cz - r)); j < Math.min(h, cz + r); j++)
-      for (
-        let i = Math.max(0, Math.floor(cx - r));
-        i < Math.min(w, cx + r);
-        i++
-      ) {
-        const t = Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / r
-        if (t < 1) open[j * w + i] *= 1 - amount * shape(t)
-      }
-  }
-  for (const [x, z, s] of trees) shade(x, z, 17 * s, 0.72)
-  const wall = (x0, z0, x1, z1, reach, amount) => {
-    for (let j = 0; j < h; j++)
-      for (let i = 0; i < w; i++) {
-        const x = region.x + (i + 0.5) / scale,
-          z = region.z + (j + 0.5) / scale
-        const d = Math.hypot(
-          Math.max(x0 - x, 0, x - x1),
-          Math.max(z0 - z, 0, z - z1),
-        )
-        if (d < reach) open[j * w + i] *= 1 - amount * (1 - d / reach) ** 1.6
-      }
-  }
-  for (const { x, z } of homes)
-    wall(x - 3.4, z - 3.3, x + 3.4, z + 3.3, 3.4, 0.5)
-  wall(41, -13, 72, -6.5, 5, 0.5)
-  wall(41, 27.5, 72, 34, 5, 0.5)
-  for (const [x0, x1] of [
-    [25, 31.7],
-    [39.3, 46],
-  ]) {
-    wall(x0, -17, x1, -6.4, 4.4, 0.5)
-    wall(x0, 27.4, x1, 38, 4.4, 0.5)
-  }
-  wall(73, 5, 80, 16, 4.5, 0.5)
-  wall(51.4, 7.4, 57.6, 13.6, 1.6, 0.35)
-  const t = new T.DataTexture(
-    Uint8Array.from(open, (v) => 255 * v),
-    w,
-    h,
-    T.RedFormat,
-  )
-  t.minFilter = t.magFilter = T.LinearFilter
-  t.needsUpdate = true
-  return t
-}
+// Closed buildings around the square and the lane: x, z, u, v and height.
+export const buildings = [
+  [41, -13.5, 71.4, -6.5, 4],
+  [41, 27.5, 71.4, 34.5, 4],
+  [24.8, -16.3, 31.75, -6.4, 4],
+  [24.8, 27.4, 31.75, 37.3, 4],
+  [39.3, -16.3, 46.3, -6.4, 4],
+  [39.3, 27.4, 46.3, 37.3, 4],
+  [72.2, -6.2, 79.2, 4.2, 4],
+  [72.2, 16.8, 79.2, 27.2, 4],
+  [31.4, -23.6, 39.6, -16.6, 7],
+  [31.4, 37.6, 39.6, 44.6, 7],
+  [72.4, 5.4, 80, 15.6, 7],
+]
 
 function terrain(material) {
   const axis = (from, to, step, a, b) => {
@@ -299,7 +256,7 @@ function surfaceAt(x, z) {
 
 function petals(random) {
   const spots = []
-  const violet = [0xa98fd0, 0x957abf, 0xbda6dc, 0x84699f, 0xc6b2de]
+  const violet = [0x9788b8, 0x8374a6, 0xa698c4, 0x6c5c80, 0xb1a6c8]
   const dry = [0xa8742c, 0x846323, 0x6e4626, 0xc99a48, 0x8d7a3a]
   const pick = (list) => list[Math.floor(random() * list.length)]
   const drop = (x, z, size, color) => {
@@ -308,13 +265,13 @@ function petals(random) {
   }
   for (const [x, z, s, bloom] of trees) {
     const reach = 13 * s
-    for (let i = 0; i < 2100 * bloom; i++) {
+    for (let i = 0; i < 3400 * bloom; i++) {
       const a = random() * 2 * pi,
         r = reach * random() ** 0.72 * (random() < 0.12 ? 1.6 : 1)
       drop(
         x + Math.cos(a) * r,
         z + Math.sin(a) * r,
-        0.017 + random() * 0.019,
+        0.011 + random() * 0.016,
         pick(violet),
       )
     }
@@ -324,19 +281,19 @@ function petals(random) {
       drop(
         x + Math.cos(a) * r,
         z + Math.sin(a) * r,
-        0.016 + random() * 0.03,
+        0.011 + random() * 0.021,
         pick(dry),
       )
     }
   }
   // The wind sweeps them against the kerbs.
-  for (let i = 0; i < 4200; i++) {
+  for (let i = 0; i < 6500; i++) {
     const side = random() < 0.5 ? -1 : 1
     const x = street.from + random() * 53
     const thick = Math.sin(x * 0.9) * Math.sin(x * 0.37 + side) + 0.5
     if (random() > thick) continue
     const z = 10.5 + side * (2.06 - random() ** 3 * 0.75)
-    drop(x, z, 0.016 + random() * 0.018, pick(random() < 0.72 ? violet : dry))
+    drop(x, z, 0.011 + random() * 0.016, pick(random() < 0.6 ? violet : dry))
   }
   return spots
 }

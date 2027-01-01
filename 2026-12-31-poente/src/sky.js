@@ -6,10 +6,12 @@ import {
   float,
   fog,
   mix,
+  mx_noise_float,
   normalWorldGeometry,
   positionWorld,
   cameraPosition,
   texture,
+  vec2,
   vec3,
   vec4,
 } from 'three/tsl'
@@ -60,23 +62,45 @@ export const haze = Fn(([direction]) => {
 // The mountains that close the view. Each ridge fades into the haze behind it.
 function mountains(direction, air) {
   const azimuth = direction.z.atan(direction.x)
+  // The noise does not close the circle. Its seam lies behind the chapel.
+  const turn = direction.z.atan(direction.x.negate())
   const facing = direction.xz.normalize().dot(towardSun).mul(-0.5).add(0.5)
   const light = mix(
     vec3(0.035, 0.047, 0.03),
     vec3(0.27, 0.21, 0.085),
     facing.pow(1.5),
   )
+  // Against the sun the slopes are plain silhouettes.
+  const relief = facing.mul(0.85).add(0.15)
   let color = air
   serra(azimuth).forEach((height, i) => {
-    const veil = [0.86, 0.7, 0.45][i]
-    const edge = direction.y.sub(height)
-    const wood = azimuth
-      .mul([160, 260, 420][i])
-      .sin()
-      .mul(azimuth.mul([71, 97, 131][i]).sin())
-      .mul(0.05)
-      .add(1)
-    const mist = edge.negate().div(0.05).clamp(0, 1).mul(0.16).add(veil)
+    const veil = [0.74, 0.46, 0.15][i]
+    // Spurs run down each slope, and trees roughen its outline.
+    const canopy = mx_noise_float(
+      vec2(turn.mul([210, 300, 420][i]), direction.y.mul([330, 520, 760][i])),
+    )
+    const edge = direction.y
+      .sub(height)
+      .sub(canopy.mul([0.0005, 0.0012, 0.0034][i]))
+    const spur = mx_noise_float(
+      vec2(
+        turn.mul([19, 24, 31][i]).add(edge.mul([46, 58, 70][i])),
+        edge.mul([30, 38, 44][i]),
+      ),
+    )
+    const wood = spur.mul(1.3).add(canopy.mul(0.8)).mul(relief).add(1).max(0.12)
+    const mist = edge
+      .negate()
+      .div(0.05)
+      .clamp(0, 1)
+      .mul(0.15)
+      .add(veil)
+      .add(
+        spur
+          .mul([0.04, 0.05, 0.05][i])
+          .add(canopy.mul([0.01, 0.02, 0.04][i]))
+          .mul(relief),
+      )
     color = mix(
       mix(light.mul(wood), haze(direction), mist.min(1)),
       color,
@@ -172,8 +196,8 @@ export function createSky(renderer, scene) {
   const ray = positionWorld.sub(cameraPosition)
   const distance = ray.length()
   // Haze gathers in the valley and thins out above the roofs.
-  const density = positionWorld.y.mul(-0.045).exp().clamp(0.35, 2.4).mul(0.0036)
+  const density = positionWorld.y.mul(-0.045).exp().clamp(0.35, 1.5).mul(0.0027)
   const veil = distance.sub(4).max(0).mul(density).negate().exp().oneMinus()
   scene.fogNode = fog(haze(ray.div(distance)), veil.mul(0.97))
-  return { environment, panorama: target.texture }
+  return { environment, panorama: target }
 }
