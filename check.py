@@ -11,7 +11,7 @@ from PIL import Image
 HERE = Path(__file__).parent
 
 
-def capture(folder, url, browser_path):
+def capture(folder, url, browser_path, lighting=False):
     from playwright.sync_api import sync_playwright
 
     folder.mkdir(parents=True, exist_ok=True)
@@ -58,6 +58,27 @@ def capture(folder, url, browser_path):
             t = min(1, max(0, (i - 8) / 40))
             yaw = -0.25 - 0.66 * (1 - math.cos(math.pi * t))
             frame("pan", i, [40, 10.5, yaw, 0.45], i == 0)
+        if lighting:
+            for i in range(32):
+                frame("still", i, [44, 8.64, 0, -0.7], True)
+            for shot, pose, count in [
+                ("porch", [1.15, 14.35, math.pi, 0.15], 8),
+                ("dining", [3, 19.2, math.pi, -0.12], 8),
+                ("bed", [-13, 1.44, 0, -0.12], 8),
+                ("lamp", [0.7, -0.78, -0.2, 0.06], 12),
+                ("off", [0.7, -0.78, -0.2, 0.06], 12),
+            ]:
+                if shot == "off":
+                    page.evaluate("poente.states[0].lamp = false")
+                for i in range(count):
+                    frame(shot, i, pose, i == 0 and shot != "off")
+            page.evaluate("poente.states[0].lamp = true")
+            for i in range(96):
+                a = (1 - math.cos(min(1, i / 53) * math.pi)) / 2
+                if i in (56, 76):
+                    page.evaluate("on => poente.states[0].lamp = on", i == 76)
+                frame("walk", i, [1.06 - 0.26*a, 2.28 - 3.18*a,
+                                  0.405 - 0.62*a, -0.066 + 0.115*a], i == 0)
         browser.close()
 
 
@@ -99,7 +120,8 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("--url")
     parser.add_argument("--browser")
+    parser.add_argument("--lighting", action="store_true")
     args = parser.parse_args()
     if args.url:
-        capture(args.folder, args.url, args.browser)
+        capture(args.folder, args.url, args.browser, args.lighting)
     report(args.folder)
