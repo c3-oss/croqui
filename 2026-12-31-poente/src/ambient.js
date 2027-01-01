@@ -83,7 +83,7 @@ export function createAmbient(data, environment, open) {
       // The eye gets used to the blue of the shade, and so does the film.
       const shade = mix(free.max(0), near, here).toVar()
       const level = shade.dot(vec3(0.3, 0.55, 0.15))
-      builder.context.irradiance.addAssign(mix(vec3(level), shade, 0.62))
+      builder.context.irradiance.addAssign(mix(vec3(level), shade, 0.83))
       const sky = mix(float(1), first.a, here)
       builder.context.radiance.addAssign(
         pmremTexture(environment, reflectVector, roughness).rgb.mul(

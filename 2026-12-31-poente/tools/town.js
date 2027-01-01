@@ -1,7 +1,14 @@
 // Write the town as plain triangles for tools/ambient.py.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import * as T from 'three/webgpu'
-import { homes, sunPosition } from '../src/block.js'
+import {
+  globeHeight,
+  homes,
+  lampposts,
+  porchLight,
+  sunPosition,
+  world,
+} from '../src/block.js'
 import { grid } from '../src/ambient.js'
 import { buildings } from '../src/ground.js'
 import { street } from '../src/street.js'
@@ -80,6 +87,13 @@ await writeFile(
   JSON.stringify({
     grid,
     sun: sunPosition,
+    lights: [
+      ...homes.map((h) => {
+        const { x, z } = world(porchLight[0], porchLight[2], h)
+        return [x, porchLight[1], z, 1.85]
+      }),
+      ...lampposts.map(([x, z]) => [x, globeHeight, z, 3.8]),
+    ],
     materials,
     solids: [
       ...homes.map(({ x, z }) => [x - 3.46, z - 3.36, x + 3.46, z + 3.36, 3.3]),

@@ -62,6 +62,29 @@ export function createMaterials(load) {
       .clamp(0.12, 1)
     return m
   }
+  function road() {
+    const m = ground('asphalt_02', 4.7, 0xd0bca1, { vary: 0.55, worn: 0.8 })
+    const p = positionWorld
+    const grit = broad(p.xz, 0.39).sub(0.95)
+    const edge = p.z.sub(10.5).abs().add(grit.mul(0.48))
+    const dust = edge.smoothstep(1.58, 2.22)
+    // Tyres polish the aggregate, with a slight drift along the street.
+    const drift = p.x.mul(0.29).sin().mul(0.11)
+    const track = edge
+      .sub(drift)
+      .sub(0.77)
+      .abs()
+      .smoothstep(0.1, 0.48)
+      .oneMinus()
+    m.colorNode = m.colorNode
+      .mul(track.mul(-0.19).add(1))
+      .add(vec3(0.074, 0.048, 0.027).mul(dust))
+    m.roughnessNode = m.roughnessNode
+      .mul(track.mul(-0.27).add(1))
+      .add(dust.mul(0.12))
+      .min(1)
+    return m
+  }
   // Painted plaster: splashes near the ground, streaks below sills and eaves.
   function wall(color, { height = 3.2 } = {}) {
     const m = pbr('wall', 2.7, color)
@@ -129,17 +152,35 @@ export function createMaterials(load) {
       texture(sky, equirectUV(ray)).level(1.5).rgb.min(9),
       outside,
     )
-    m.opacityNode = fresnel.add(outside.mul(0.05)).min(1)
+    const rim = uv().sub(0.5).abs()
+    const haze = rim.x
+      .max(rim.y)
+      .smoothstep(0.36, 0.5)
+      .mul(texture(grime, uv()).r)
+    m.opacityNode = fresnel.add(outside.mul(0.05)).add(haze.mul(0.13)).min(1)
     return m
   }
+  const picket = wood(0xede6d5)
+  const grain = texture(picket.map, uv().yx).rgb
+  const damp = positionWorld.y
+    .add(broad(positionWorld.xz, 0.54).mul(0.2))
+    .smoothstep(0.12, 0.49)
+  picket.colorNode = mix(
+    grain,
+    vec3(0.61, 0.57, 0.48),
+    damp.mul(0.52).add(0.24),
+  )
+  picket.normalScale.set(0.38, 0.38)
+  picket.userData.coat = 0.45
   return {
+    picket,
     pbr,
     wall,
     wood,
     plain,
     glass,
     lawn: ground('grass_ground', 3.3, 0xc3d68f, { vary: 0.6 }),
-    asphalt: ground('asphalt_02', 4.7, 0xd0bca1, { vary: 0.55, worn: 0.8 }),
+    asphalt: road(),
     pavement: ground('concrete_pavement_02', 2.1, 0xd9cfc4, { vary: 0.5 }),
     mosaic: ground('calcada', 3.1, 0xffffff, { vary: 0.35 }),
     setts: ground('paralelepipedo', 2.15, 0xffffff, { vary: 0.4, worn: 0.6 }),

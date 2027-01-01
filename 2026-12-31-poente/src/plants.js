@@ -101,6 +101,7 @@ export function foliage(map, options = {}) {
   const leaf = texture(map, uv())
   const color = leaf.rgb.mul(attribute('color', 'vec3')).mul(vec3(...tint))
   m.colorNode = color
+  m.emissiveNode = color.mul(0.024)
   m.opacityNode = leaf.a
   m.alphaTest = cut
   m.specularIntensity = 0.22
@@ -255,7 +256,7 @@ function crown(mesh, options, random) {
           face.set(spread(1.3), spread(1.3), spread(1.3))
           face.addScaledVector(dome, 0.6).normalize()
           side.set(spread(1), spread(1), spread(1)).cross(axis).normalize()
-          const length = (0.85 + random() * 0.6) * bunch
+          const length = (0.65 + random() * 0.52) * bunch
           const tone = (0.72 + random() * 0.4) * (0.75 + 0.25 * depth)
           card(
             flowers,
@@ -557,7 +558,7 @@ export function undergrowth(species, placements) {
 // Blades of grass fill a square that moves with the visitor. Each tuft keeps
 // its place in the world, and a map tells where the lawns are.
 export function meadow(lawn, region, coarse) {
-  const reach = 14,
+  const reach = 8.5,
     count = coarse ? 20000 : 42000,
     blades = 6
   const out = empty()
@@ -565,8 +566,8 @@ export function meadow(lawn, region, coarse) {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   for (let b = 0; b < blades; b++) {
     const a = (b / blades) * 2 * pi + random() * 1.4,
-      lean = 0.18 + random() * 0.62,
-      height = 0.55 + random() * 0.45,
+      lean = 0.11 + random() * 0.47,
+      height = 0.65 + random() * 0.35,
       x0 = (random() - 0.5) * 1.1,
       z0 = (random() - 0.5) * 1.1
     const base = out.position.length / 3
@@ -580,9 +581,9 @@ export function meadow(lawn, region, coarse) {
     ]) {
       const bend = lean * t * t
       out.position.push(
-        x0 + Math.cos(a) * bend - Math.sin(a) * w * 0.032,
+        x0 + Math.cos(a) * bend - Math.sin(a) * w * 0.037,
         height * t * (1 - lean * 0.25 * t),
-        z0 + Math.sin(a) * bend + Math.cos(a) * w * 0.032,
+        z0 + Math.sin(a) * bend + Math.cos(a) * w * 0.037,
       )
       out.normal.push(Math.cos(a) * 0.45, 0.85, Math.sin(a) * 0.45)
       out.uv.push(w, t)
@@ -601,11 +602,12 @@ export function meadow(lawn, region, coarse) {
     )
   }
   const m = new T.MeshSSSNodeMaterial({ side: T.DoubleSide, roughness: 0.55 })
-  m.specularIntensity = 0.4
+  m.specularIntensity = 0.25
   lit(m)
   const mapped = (p) =>
     p.xz.sub(vec2(region.x, region.z)).div(vec2(region.w, region.d))
   const tuft = varying(vec3(), 'tuft')
+  const bladeNormal = varying(vec3(), 'bladeNormal')
   m.positionNode = Fn(() => {
     const id = float(instanceIndex)
     const home = vec2(hash(id), hash(id.add(91357))).mul(reach * 2)
@@ -618,38 +620,50 @@ export function meadow(lawn, region, coarse) {
     const place = vec3(spot.x, 0, spot.y)
     const cover = texture(lawn, mapped(place)).level(0).r
     const d = spot.sub(cameraPosition.xz).length()
-    const fade = d.smoothstep(reach * 0.52, reach * 0.98).oneMinus()
-    const size = hash(id.add(3001)).mul(0.095).add(0.075)
+    const fade = d.smoothstep(reach * 0.65, reach * 0.98).oneMinus()
+    const size = hash(id.add(3001)).mul(0.18).add(0.135)
     const patch = spot.x
       .mul(0.9)
       .sin()
       .mul(spot.y.mul(0.7).cos())
-      .mul(0.22)
+      .mul(0.34)
       .add(1)
     const grow = size.mul(patch).mul(fade).mul(cover.smoothstep(0.35, 0.8))
+    // Blades in tall patches reach higher without spreading over the path.
+    const spread = grow.min(0.225).mul(0.78)
     const turn = hash(id.add(517)).mul(2 * pi)
     const c = turn.cos(),
       s = turn.sin(),
       g = positionGeometry
     const p = vec3(
-      spot.x.add(g.x.mul(c).sub(g.z.mul(s)).mul(grow.mul(1.15))),
+      spot.x.add(g.x.mul(c).sub(g.z.mul(s)).mul(spread)),
       g.y.mul(grow).add(spot.x.step(40.5).mix(-0.095, 0.008)),
-      spot.y.add(g.x.mul(s).add(g.z.mul(c)).mul(grow.mul(1.15))),
+      spot.y.add(g.x.mul(s).add(g.z.mul(c)).mul(spread)),
     ).toVar()
+    // The light follows the same rotation as the tuft.
+    const n = normalLocal
+    bladeNormal.assign(
+      transformNormalToView(
+        vec3(
+          n.x.mul(c).sub(n.z.mul(s)),
+          n.y.add(0.48),
+          n.x.mul(s).add(n.z.mul(c)),
+        ),
+      ),
+    )
     tuft.assign(vec3(hash(id.add(77)), g.y, patch))
-    const bend = g.y.mul(g.y).mul(grow).mul(0.16)
+    const bend = g.y.mul(g.y).mul(grow).mul(0.1)
     positionPrevious.assign(p.add(breeze(p, clockBefore, bend, 0)))
     return p.add(breeze(p, clock, bend, 0))
   })()
-  const dry = tuft.x.smoothstep(0.72, 1).mul(0.75)
-  const fresh = mix(vec3(0.15, 0.245, 0.045), vec3(0.27, 0.345, 0.085), tuft.x)
+  const dry = tuft.x.smoothstep(0.81, 1).mul(0.78)
+  const fresh = mix(vec3(0.105, 0.22, 0.046), vec3(0.31, 0.41, 0.105), tuft.x)
   const color = mix(fresh, vec3(0.47, 0.385, 0.17), dry)
-    .mul(tuft.y.mul(0.72).add(0.36))
+    .mul(tuft.y.mul(1.09).add(0.3))
     .mul(tuft.z)
+    .mul(attribute('color', 'vec3'))
   m.colorNode = color
-  m.normalNode = varying(
-    transformNormalToView(normalLocal.add(vec3(0, 0.7, 0)).normalize()),
-  ).normalize()
+  m.normalNode = bladeNormal.normalize()
   m.thicknessColorNode = color.mul(vec3(1.5, 1.45, 0.45)).mul(0.6)
   m.thicknessDistortionNode = float(0.2)
   m.thicknessAmbientNode = float(0.3)
