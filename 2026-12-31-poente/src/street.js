@@ -5,6 +5,7 @@ import { batch, canvasMap, paint, tileSlope } from './batch.js'
 import {
   homes,
   hinge,
+  porchLight,
   fenceSections,
   fenceAt,
   world,
@@ -83,7 +84,7 @@ export async function street(read, texture, sky) {
   ground(group, outdoors, mat, rand)
   const { white, brick, tile, oak, iron, brass: metal, dark, pavement } = mat
   const lantern = new T.MeshBasicMaterial({
-    color: new T.Color(4.6, 2.3, 0.9),
+    color: new T.Color(7.2, 3.35, 1.15),
   })
   // Brick walls between the gardens and the fields behind them.
   const garden = (x0, z0, x1, z1, height = 1.5) => {
@@ -165,9 +166,17 @@ export async function street(read, texture, sky) {
     const plaque = numberSign(home.number)
     box(trim, 1.97, 2.63, 4.38, 0.46, 0.288, 0.094)
     add(plaque, new T.PlaneGeometry(0.44, 0.268), 1.97, 2.63, 4.433)
-    box(dark, 1.97, 2.713, 3.405, 0.226, 0.323, 0.17)
-    box(lantern, 1.97, 2.71, 3.496, 0.163, 0.247, 0.05)
-    box(dark, 1.97, 2.89, 3.45, 0.31, 0.059, 0.32)
+    // Opal glass in a brass fitting, below the porch ceiling.
+    const [lx, ly, lz] = porchLight
+    cylinder(iron, lx, ly + 0.134, lz, 0.135, 0.078, 0.078, 20)
+    cylinder(metal, lx, ly + 0.087, lz, 0.09, 0.104, 0.027, 20)
+    add(
+      lantern,
+      new T.SphereGeometry(0.12, 24, 14).scale(1, 0.91, 1),
+      lx,
+      ly,
+      lz,
+    )
     for (const x of [1.06, 2.88]) {
       box(trim, x, 1.34, 3.85, 0.095, 2.68, 0.095)
       box(white, x, 0.133, 3.85, 0.164, 0.3, 0.164)
@@ -282,9 +291,9 @@ export async function street(read, texture, sky) {
         const lean = (rand() - 0.5) * 0.03,
           tone = 0.78 + rand() * 0.28,
           drop = rand() * 0.025
-        box(white, x, 0.38 - drop, gate, 0.108, 0.93, 0.03, 0, lean, tone)
+        box(mat.picket, x, 0.38 - drop, gate, 0.108, 0.93, 0.03, 0, lean, tone)
         box(
-          white,
+          mat.picket,
           x - lean * 0.46,
           0.845 - drop,
           gate,
@@ -314,7 +323,10 @@ export async function street(read, texture, sky) {
       gate - 3.36 + 0.26,
     )
     box(oak, 1.97, 0.002, 3.305, 1.18, 0.014, 0.34)
-    // A garden tap, and a meter box by the door.
+    // A brass bell push beside the jamb and a weather cap on the meter box.
+    box(metal, 1.195, 1.29, 3.37, 0.072, 0.136, 0.033)
+    add(iron, new T.SphereGeometry(0.018, 12, 8), 1.195, 1.29, 3.387)
+    box(iron, 2.96, 1.68, 3.43, 0.27, 0.021, 0.15)
     box(iron, 2.96, 1.5, 3.42, 0.24, 0.34, 0.11)
     finish()
     const door = new T.Group()

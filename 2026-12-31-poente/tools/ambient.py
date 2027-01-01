@@ -94,6 +94,27 @@ def begin():
     TriangleMesh(scene, triangles)
 
 
+def lamp_field():
+    """Project the warm lamps into the same four coefficients as daylight."""
+    scene = EmbreeScene()
+    TriangleMesh(scene, triangles)
+    field = np.zeros((len(points), 4, 3), 'f')
+    for x, y, z, power in town['lights']:
+        delta = np.array([x, y, z], 'f') - points
+        d2 = dot(delta, delta)
+        ids = np.flatnonzero((d2 < 36) & ~buried)
+        distance = np.sqrt(d2[ids])
+        direction = delta[ids] / np.maximum(distance[:, None], .001)
+        # Stop short of the glass and its fitting.
+        hit = scene.run(points[ids].copy(), direction.copy(), output=1)
+        visible = hit['tfar'] > distance - .22
+        strength = power * visible * (1 - d2[ids] / 36)**2 / (.36 + d2[ids])
+        warm = strength[:, None] * np.array([1, .47, .16], 'f')
+        field[ids, 0] += warm * .25
+        field[ids, 1:] += warm[:, None, :] * direction[:, :, None] * .5
+    return field
+
+
 def gather(job):
     ids, field, seed = job
     rng = np.random.default_rng(seed)
@@ -150,6 +171,7 @@ def spread(values, bad):
 
 
 if __name__ == '__main__':
+    lamps = lamp_field()
     field = None
     jobs = np.array_split(np.arange(len(points)), len(points) // 1500)
     print(len(points), 'points', len(triangles), 'triangles', flush=True)
@@ -157,6 +179,7 @@ if __name__ == '__main__':
         for bounce in range(BOUNCES):
             parts = pool.map(gather, [(j, field, n + 1000 * bounce) for n, j in enumerate(jobs)], 1)
             out, share, wrong = (np.concatenate(v) for v in zip(*parts))
+            out += lamps
             bad = buried | (wrong > .25)
             packed = spread(np.concatenate([out.reshape(-1, 12), share[:, None]], 1), bad)
             field = packed[:, :12].reshape(-1, 4, 3)

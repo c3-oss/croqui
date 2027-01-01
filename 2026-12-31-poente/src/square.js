@@ -1,6 +1,13 @@
 import * as T from 'three/webgpu'
 import { batch, tileSlope } from './batch.js'
-import { bandstand, benches, chapel, lampposts, lane } from './block.js'
+import {
+  bandstand,
+  benches,
+  chapel,
+  globeHeight,
+  lampposts,
+  lane,
+} from './block.js'
 import { sheet } from './ground.js'
 import { curtain } from './materials.js'
 
@@ -78,7 +85,7 @@ function lamppost(b, mat, x, z) {
     ],
     18,
   )
-  b.add(globe, new T.SphereGeometry(0.19, 24, 16), x, 3.31, z)
+  b.add(globe, new T.SphereGeometry(0.19, 24, 16), x, globeHeight, z)
   b.lathe(
     mat.iron,
     x,

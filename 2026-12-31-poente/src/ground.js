@@ -24,7 +24,8 @@ export function lawnMap() {
     for (let i = 0; i < w; i++) {
       const x = region.x + (i + 0.5) / scale,
         z = region.z + (j + 0.5) / scale
-      data[j * w + i] = 255 * lawnAt(x, z)
+      // Beyond the lookout the terrain falls away from the blade roots.
+      data[j * w + i] = x < -34.6 ? 0 : 255 * lawnAt(x, z)
     }
   for (const [x, z, s] of trees) {
     const r = 1.5 * s * scale

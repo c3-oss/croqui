@@ -82,6 +82,8 @@ export const homes = [
   },
 ]
 export const hinge = { x: 2.54, z: 3.22, width: 1.14 }
+export const porchLight = [1.97, 2.45, 3.84]
+export const globeHeight = 3.31
 export const lampPosition = [1.23, 1.58, -2.54]
 export const sunPosition = [-10, 3.18, 7.15]
 export const gardenWindow = [-3.3, 0.48, 2.78, -2.52, 0.94]

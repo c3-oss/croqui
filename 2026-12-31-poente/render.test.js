@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { exposureMeter, grid } from './src/ambient.js'
+import { homes, porchLight, world } from './src/block.js'
+import { lawnMap, region } from './src/ground.js'
 
 test('turning toward the jacarandas or the sun keeps the same exposure', () => {
   const meter = exposureMeter(readFileSync('public/ambient.bin').buffer)
@@ -33,4 +35,34 @@ test('walking across probe boundaries changes exposure continuously', () => {
     for (let i = 37; i <= 42; i += 0.5)
       assert.ok(Math.abs(at(i + 1e-5) - at(i - 1e-5)) < 1e-4)
   }
+})
+
+test('each porch casts warmer light by the door than on the garden path', () => {
+  const light = readFileSync('public/ambient.bin')
+  const [nx, nz] = grid.size
+  const layer = Math.round(
+    2 * Math.log2(1 + (porchLight[1] - grid.low) / grid.rise),
+  )
+  function warmth(x, z) {
+    const i = Math.round((x - grid.x) / grid.step)
+    const j = Math.round((z - grid.z) / grid.step)
+    const start = 4 * (i + nx * (j + nz * layer))
+    return light[start] - light[start + 2]
+  }
+  for (const home of homes) {
+    const { x, z } = world(porchLight[0], porchLight[2], home)
+    const atDoor = warmth(x, z)
+    assert.ok(atDoor > 0 && atDoor > warmth(x, z + home.side * 1.7), home.name)
+  }
+})
+
+test('grass roots stay on level ground at the lookout', () => {
+  const { data, width, height } = lawnMap().image
+  const cover = (x, z) =>
+    data[
+      Math.floor(((z - region.z) * height) / region.d) * width +
+        Math.floor(((x - region.x) * width) / region.w)
+    ]
+  assert.equal(cover(-37, 10.5), 0)
+  assert.equal(cover(44, 8.64), 255)
 })
