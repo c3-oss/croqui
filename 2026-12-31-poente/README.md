@@ -26,7 +26,7 @@ npm run dev
 
 Open the localhost URL in a recent browser with hardware acceleration.
 Choose **Entrar na sala** or **Começar na rua**. Three.js uses WebGPU on HTTPS
-or localhost when available and falls back to WebGL 2. The first visit loads about 36 MB,
+or localhost when available and falls back to WebGL 2. The first visit loads about 37 MB,
 including the furniture, light data, art and font, from the same server. The
 resolution drops in steps when the picture stays below 40 frames a second.
 
@@ -88,7 +88,7 @@ blocks its path. The visitor stays inside the overlapping rectangles in
 | `src/materials.js` | Weathered plaster, paving, wood and window glass |
 | `src/sun.js`, `src/effects.js` | Sun shadows, room reflections, shafts of light, dust and the TV |
 
-The 30 local models use Meshopt compression and WebP textures. The crowns of
+The 33 local models use Meshopt compression and WebP textures. The crowns of
 the jacarandas are rebuilt from the leaves of the scan, and their flowers are
 drawn in code. Light passes through the leaves. Grass grows in a square of 28 m
 that follows the visitor. The town leaves out distant shrubs and small objects
@@ -152,10 +152,12 @@ The following models and materials are [CC0](https://polyhaven.com/license).
 | [Boombox](https://polyhaven.com/a/boombox) | Thomas Paul Mouilleron |
 | [Brick Wall 005](https://polyhaven.com/a/brick_wall_005) | Dario Barresi, Dimitrios Savva |
 | [Camera 01](https://polyhaven.com/a/Camera_01) | Rajil Jose Macatangay |
+| [Ceiling Fan](https://polyhaven.com/a/ceiling_fan) | Ulan Cabanilla |
 | [Chess Set](https://polyhaven.com/a/chess_set) | Riley Queen |
 | [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar |
 | [Coffee Table Round 01](https://polyhaven.com/a/coffee_table_round_01) | Ulan Cabanilla |
 | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) | Charlotte Baglioni |
+| [Electric Stove](https://polyhaven.com/a/electric_stove) | Kuutti Siitonen |
 | [Fern 02](https://polyhaven.com/a/fern_02) | Rob Tuytel, Rico Cilliers |
 | [Flower Empodium](https://polyhaven.com/a/flower_empodium) | Jenelle van Heerden, Rico Cilliers |
 | [Grass Ground](https://polyhaven.com/a/grass_ground) | Charlotte Baglioni |
@@ -165,6 +167,7 @@ The following models and materials are [CC0](https://polyhaven.com/license).
 | [Painted Wooden Cabinet](https://polyhaven.com/a/painted_wooden_cabinet) | Kirill Sannikov |
 | [Painted Wooden Chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Kuutti Siitonen |
 | [Painted Wooden Table](https://polyhaven.com/a/painted_wooden_table) | Kirill Sannikov |
+| [Pot Enamel 01](https://polyhaven.com/a/pot_enamel_01) | Kuutti Siitonen |
 | [Potted Plant 01](https://polyhaven.com/a/potted_plant_01) | Rico Cilliers |
 | [Potted Plant 02](https://polyhaven.com/a/potted_plant_02) | Rico Cilliers |
 | [Potted Plant 04](https://polyhaven.com/a/potted_plant_04) | James Ray Cock |

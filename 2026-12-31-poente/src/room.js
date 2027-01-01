@@ -31,6 +31,9 @@ export const models = [
   'vintage_oil_lamp',
   'potted_plant_04',
   'wine_bottles_01',
+  'electric_stove',
+  'ceiling_fan',
+  'pot_enamel_01',
 ]
 const pi = Math.PI
 
@@ -360,6 +363,7 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
     place(23, 2.8, 1.53, -0.92, 0.4, 0.6)
     place(17, 2.6, 0, -2.78, 0, 0.98)
     place(21, 0.13, 0.014, -0.78, 0.38)
+    place(27, -0.3, 3.12, -0.6, 0.5)
     place(20, -1.75, -0.09, -0.68, 1.29, 1.08)
   } else if (index === 5) {
     place(13, -0.32, 0, -0.57, 0, 0.86)
@@ -367,11 +371,14 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
       for (const x of [-0.95, 0.3]) place(14, x, 0, z, z > 0 ? pi - 0.11 : 0.09)
     place(9, -0.66, 0.824, -0.6, 0.4, 0.66)
     place(23, 0.16, 0.824, -0.5, 0, 0.5)
-    for (const x of [-1.61, -0.1]) place(15, x, 0, -2.74, 0, 1.16)
-    place(25, -1.58, 1.37, -2.76, 0, 0.7)
+    for (const x of [-2, -0.05]) place(15, x, 0, -2.74, 0, 1.16)
+    place(25, -1.97, 1.37, -2.76, 0, 0.7)
     place(24, 0.08, 1.37, -2.74, 0, 1.2)
     place(18, 2.86, 0, 1.18, -pi / 2)
     for (const y of [0.54, 1.01, 1.5]) tins(2.86, y, 0.7, pi / 2)
+    place(26, -1.02, 0, -2.81)
+    place(28, -1.13, 0.858, -2.88, 0.7)
+    place(27, -0.32, 3.12, -0.57, 0.3)
   } else if (index === 6) {
     // Records on the shelves and two chairs in front of the boombox.
     place(18, -0.15, 0, -2.78)
@@ -400,6 +407,7 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
       place(18, 2.86, 0, z, -pi / 2)
       for (const y of [0.54, 1.01, 1.5]) tins(2.86, y, z - 0.48, pi / 2)
     }
+    place(27, -0.4, 3.12, 0.3, 0.1)
     place(19, -0.9, 0, -0.9, 0, 1.24)
     place(24, -1.66, 0.681, -0.92, 0.6, 1.2)
     place(9, -0.12, 0.681, -0.95, 0, 0.62)
