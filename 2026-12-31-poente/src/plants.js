@@ -11,10 +11,6 @@ import {
   positionGeometry,
   positionLocal,
   positionView,
-  frameId,
-  interleavedGradientNoise,
-  screenCoordinate,
-  uint,
   positionPrevious,
   positionWorld,
   texture,
@@ -98,24 +94,15 @@ export function foliage(map, options = {}) {
     flutter = 0.006,
     normal = transformNormalToView(normalLocal),
     scan = null,
-    fine = false,
     bump = null,
     roughness = 0.62,
   } = options
   const m = new T.MeshSSSNodeMaterial({ side: T.DoubleSide, roughness })
-  // Antialiasing over time keeps a sharper picture than one frame can show.
-  const leaf = texture(map, uv()).bias(-1)
+  const leaf = texture(map, uv())
   const color = leaf.rgb.mul(attribute('color', 'vec3')).mul(vec3(...tint))
   m.colorNode = color
   m.opacityNode = leaf.a
   m.alphaTest = cut
-  // From afar the gaps between leaflets are smaller than a pixel. A threshold
-  // that changes with each frame leaves them half open.
-  if (fine) {
-    const shift = float(frameId.mod(uint(32))).mul(5.588238)
-    const grain = interleavedGradientNoise(screenCoordinate.xy.add(shift))
-    m.alphaTestNode = mix(0.2, 0.52, grain)
-  }
   m.specularIntensity = 0.22
   lit(m)
   const detail = scan?.normalMap
@@ -369,7 +356,6 @@ export function forest(source, trees, backdrop, random) {
         glow: 0.8,
         cut: far ? 0.4 : 0.32,
         scan: mesh.material,
-        fine: true,
       })
     const cluster = panicle()
     const bloom = foliage(cluster, {
@@ -651,9 +637,9 @@ export function meadow(lawn, region, coarse) {
       spot.y.add(g.x.mul(s).add(g.z.mul(c)).mul(grow.mul(1.15))),
     ).toVar()
     tuft.assign(vec3(hash(id.add(77)), g.y, patch))
-    const bend = g.y.mul(grow).mul(0.5)
-    positionPrevious.assign(p.add(breeze(p, clockBefore, bend, 0).mul(0.7)))
-    return p.add(breeze(p, clock, bend, 0).mul(0.7))
+    const bend = g.y.mul(g.y).mul(grow).mul(0.16)
+    positionPrevious.assign(p.add(breeze(p, clockBefore, bend, 0)))
+    return p.add(breeze(p, clock, bend, 0))
   })()
   const dry = tuft.x.smoothstep(0.72, 1).mul(0.75)
   const fresh = mix(vec3(0.15, 0.245, 0.045), vec3(0.27, 0.345, 0.085), tuft.x)
