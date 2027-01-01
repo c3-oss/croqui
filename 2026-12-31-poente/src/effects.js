@@ -1,6 +1,7 @@
 import * as T from 'three/webgpu'
 import {
   Fn,
+  If,
   Loop,
   float,
   vec3,
@@ -30,9 +31,9 @@ import { lampPosition } from './block.js'
 // Follow the reflected ray to the walls of the room. It can find either window,
 // with the sky behind it, or the lamp. The normal and the roughness of the
 // material decide how sharp each of them looks on leather, varnish or brass.
-export function roomReflection(local, side, environment, lamp) {
+export function roomReflection(local, basis, environment, lamp) {
   return Fn(() => {
-    const ray = reflectVector.mul(vec3(side, 1, side)).toVar()
+    const ray = reflectVector.mul(basis).toVar()
     const soft = roughness.pow(2)
     const sky = pmremTexture(environment, reflectVector, roughness).rgb
     const pane = (t, across, up, halfWidth, halfHeight) => {
@@ -78,29 +79,45 @@ export function roomReflection(local, side, environment, lamp) {
 // How much of the sun that enters by the garden window reaches a point.
 function beam(p) {
   const hit = p.add(vec3(-1, 0.318, 0.715).mul(p.x.add(3.3)))
+  // The uprights and the slats break the sunbeam in the same places as
+  // the garden window. Soften the gaps farther from the glass.
+  const frame = hit.z.add(1.37).abs().min(hit.z.add(0.21).abs())
+  const penumbra = p.x.add(3.3).max(0).mul(0.013).add(0.018)
+  const clear = frame.smoothstep(0.014, penumbra.add(0.04))
+  const upper = hit.y.smoothstep(2.15, 2.23)
+  const slats = hit.y
+    .sub(2.735)
+    .mul((2 * Math.PI) / 0.059)
+    .cos()
+    .mul(-0.29)
+    .add(0.56)
   const edge = hit.z
     .add(0.79)
     .abs()
-    .sub(1.13)
-    .max(hit.y.sub(1.41).abs().sub(0.89))
+    .sub(1.22)
+    .max(hit.y.sub(1.63).abs().sub(1.12))
   return edge
     .smoothstep(-0.17, 0.13)
     .oneMinus()
+    .mul(clear)
+    .mul(mix(1, slats, upper))
     .mul(p.x.smoothstep(-3.3, -3.06))
     .mul(p.x.smoothstep(1.9, 3.3).oneMinus())
 }
 
 // Integrate sunlit air from the eye to the visible surface, limiting the
 // volume to the garden window. Jitter hides the boundaries between samples.
-export function shafts(depth, origin, jitter) {
+export function shafts(depth, origin, jitter, inside) {
   return Fn(() => {
     const view = getViewPosition(screenUV, depth, cameraProjectionMatrixInverse)
     const dir = cameraWorldMatrix.mul(vec4(view, 0)).xyz
     const step = dir.normalize().mul(dir.length().min(8).div(18))
     const air = float(0).toVar()
-    Loop(18, ({ i }) => {
-      const p = cameraPosition.sub(origin).add(step.mul(float(i).add(jitter)))
-      air.addAssign(beam(p))
+    If(inside.greaterThan(0), () => {
+      Loop(18, ({ i }) => {
+        const p = cameraPosition.sub(origin).add(step.mul(float(i).add(jitter)))
+        air.addAssign(beam(p))
+      })
     })
     const glare = dir
       .normalize()
@@ -110,7 +127,7 @@ export function shafts(depth, origin, jitter) {
     return vec3(1, 0.687, 0.337)
       .mul(air)
       .mul(step.length())
-      .mul(glare.mul(0.083).add(0.021))
+      .mul(glare.mul(0.108).add(0.03))
   })()
 }
 
@@ -156,7 +173,7 @@ export function dust(origin) {
   return motes
 }
 
-export function television(group) {
+export function television(group, scene) {
   const geometry = new T.PlaneGeometry(0.582, 0.441, 36, 28)
   const p = geometry.attributes.position
   for (let i = 0; i < p.count; i++) {
@@ -201,8 +218,12 @@ export function television(group) {
   crt.position.set(-0.8, 1.505, 2.438)
   crt.rotation.y = Math.PI + 0.05
   const spill = new T.PointLight(0xabdaff, 1.32, 2.85)
+  group.add(crt)
+  // Hiding the room must not change the scene's light list and recompile
+  // all outdoor shaders. The screen still controls the intensity.
   spill.position.set(-0.79, 1.53, 2.14)
-  group.add(crt, spill)
+  group.localToWorld(spill.position)
+  scene.add(spill)
   return (on) => {
     crt.visible = on
     spill.intensity = on ? 1.32 : 0

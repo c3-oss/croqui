@@ -9,6 +9,13 @@
     <meta name="theme-color" content="#231811" />
     <title>Poente · Croqui</title>
     <link rel="icon" href="./sun.svg" />
+    <link
+      rel="preload"
+      as="font"
+      href="./instrument.ttf"
+      type="font/ttf"
+      crossorigin
+    />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -55,18 +62,46 @@
       </button>
     </header>
     <main>
-      <div class="eyebrow">
-        <img width="34" src="./sun.svg" alt="" />17:42 <i></i> Verão de 1986
+      <div class="date">
+        <svg aria-hidden="true" viewBox="0 0 58 37">
+          <path
+            d="M2 26h54M8 30h42M16 34h26M29 2v6M8 21l-4-1M50 21l4-1M12 14l-4-3M46 14l4-3M20 10l-2-5M38 10l2-5"
+          />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M15 25a14 14 0 0 1 28 0Z"
+          />
+        </svg>
+        <time>17:42</time><i></i>Verão de 1986
       </div>
-      <h1>Poente</h1>
-      <div id="choices">
-        <button id="enter" disabled>
-          <span>Preparando a sala…</span
-          ><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
-        </button>
-        <button id="outside" disabled>Começar na rua</button>
+      <div class="intro">
+        <div class="address">Rua dos Jacarandás</div>
+        <h1>Poente</h1>
+        <div id="loading">
+          <div class="stage">
+            <span id="stage" role="status">Preparando a vila</span>
+            <span id="percent">0%</span>
+          </div>
+          <progress
+            id="progress"
+            aria-label="Carregamento"
+            max="100"
+            value="0"
+          ></progress>
+        </div>
+        <div id="choices" hidden>
+          <button id="enter" disabled>
+            <span>Entrar na sala</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 12h16m-7-7 7 7-7 7" />
+            </svg>
+          </button>
+          <button id="outside" disabled>Começar na rua</button>
+        </div>
+        <p id="error" role="alert" hidden></p>
+        <a hidden id="retry" href="">Tentar novamente</a>
       </div>
-      <p id="error" role="alert" hidden></p>
     </main>
     <div id="where"></div>
     <div id="aim"></div>

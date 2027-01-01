@@ -9,7 +9,6 @@ import {
   stand,
   animateDoors,
 } from './block.js'
-import { createView } from './render.js'
 import { start, walk, clamp } from './walk.js'
 
 const $ = (selector) => document.querySelector(selector)
@@ -115,6 +114,8 @@ function pause() {
 function enterRoom(touch) {
   if (!view || enter.disabled) return
   playing = true
+  document.body.dataset.started = true
+  dirty = true
   document.body.classList.add('playing')
   $('main').hidden = true
   $('#pause').hidden = false
@@ -299,7 +300,7 @@ function tick(now) {
   // The leaves keep moving during the walk. On the menu, a few more frames
   // settle the picture and then it rests.
   still = dirty || playing ? 0 : still + 1
-  if (still < 40 && !pending) {
+  if (document.body.dataset.started && still < 40 && !pending) {
     draw(dt)
     if (playing) pace(now)
     const completion = view.ready()
@@ -312,17 +313,43 @@ function tick(now) {
   }
   requestAnimationFrame(tick)
 }
+function progress(value, label) {
+  const percent = Math.floor(value)
+  const bar = $('#progress')
+  if (bar.value !== percent) {
+    bar.value = percent
+    $('#percent').textContent = percent + '%'
+  }
+  const stage = $('#stage')
+  if (stage.textContent !== label) stage.textContent = label
+}
+
 async function init() {
-  view = await createView(canvas, states)
+  const { createView } = await import('./render.js')
+  view = await createView(canvas, states, progress)
   window.addEventListener('resize', () => {
     dirty = true
   })
+  view.camera.position.set(player.x, eye, player.z)
+  view.camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ')
+  view.camera.updateMatrixWorld()
+  view.update(player, false)
+  await view.prepare()
+  progress(92, 'Acendendo a sala')
+  await new Promise(requestAnimationFrame)
   draw()
-  await view.ready()
+  await view.ready(true)
+  progress(97, 'Ajustando a câmera')
+  await new Promise(requestAnimationFrame)
+  draw()
+  await view.ready(true)
+  progress(100, 'Tudo pronto')
+  await new Promise(requestAnimationFrame)
+  $('#loading').hidden = true
+  $('#choices').hidden = false
   document.body.dataset.ready = true
   enter.disabled = outside.disabled = bulb.disabled = torch.disabled = false
   updateHUD()
-  enter.firstElementChild.textContent = 'Entrar na sala'
   if (import.meta.env.DEV) {
     const tools = await import('./capture.js')
     window.poente = { player, states, view, draw, ...tools }
@@ -331,7 +358,8 @@ async function init() {
 }
 init().catch((error) => {
   console.error(error)
-  enter.hidden = true
+  $('#loading').hidden = true
+  $('#retry').hidden = false
   $('#error').hidden = false
   $('#error').textContent =
     'Não foi possível carregar a sala. Confira a conexão e a aceleração gráfica do navegador.'
