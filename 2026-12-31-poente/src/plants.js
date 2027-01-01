@@ -1,0 +1,637 @@
+import * as T from 'three/webgpu'
+import {
+  Fn,
+  attribute,
+  cameraPosition,
+  float,
+  hash,
+  instanceIndex,
+  mix,
+  normalLocal,
+  positionGeometry,
+  positionLocal,
+  positionPrevious,
+  positionWorld,
+  texture,
+  transformNormalToView,
+  uniform,
+  uv,
+  varying,
+  vec2,
+  vec3,
+} from 'three/tsl'
+import { canvasMap } from './batch.js'
+import { openness } from './openness.js'
+
+const pi = Math.PI
+const block = (x, z) => Math.floor(x / 24) + ' ' + (z > 10.5)
+// The wind reads two clocks. The earlier one lets the temporal filter follow
+// a leaf from the previous frame.
+export const clock = uniform(0)
+export const clockBefore = uniform(0)
+
+const breeze = (p, t, height, flutter) => {
+  const gust = t.mul(0.63).add(p.x.mul(0.13)).add(p.z.mul(0.09)).sin()
+  const calm = gust.mul(0.5).add(0.62)
+  const roll = t.mul(1.27).add(p.x.mul(0.43)).add(p.y.mul(0.35)).sin()
+  const turn = t.mul(1.01).add(p.z.mul(0.51)).add(p.y.mul(0.27)).cos()
+  const tremble = t
+    .mul(5.3)
+    .add(p.dot(vec3(3.1, 4.7, 2.3)))
+    .sin()
+  return vec3(roll.mul(0.9).add(0.35), tremble.mul(0.16), turn.mul(0.6))
+    .mul(calm)
+    .mul(height)
+    .add(vec3(0.5, 0.7, 0.4).mul(tremble).mul(flutter).mul(calm))
+}
+function sway(height, flutter) {
+  return Fn(() => {
+    const p = positionLocal.toVar()
+    positionPrevious.assign(p.add(breeze(p, clockBefore, height(p), flutter)))
+    return p.add(breeze(p, clock, height(p), flutter))
+  })()
+}
+
+// Light passes through a leaf and takes its colour from it.
+export function foliage(map, options = {}) {
+  const {
+    tint = [1, 1, 1],
+    glow = 0.5,
+    cut = 0.3,
+    height = (p) => p.y.max(0).mul(0.009),
+    flutter = 0.006,
+    normal = transformNormalToView(normalLocal),
+    roughness = 0.62,
+  } = options
+  const m = new T.MeshSSSNodeMaterial({ side: T.DoubleSide, roughness })
+  const leaf = texture(map, uv())
+  const color = leaf.rgb.mul(attribute('color', 'vec3')).mul(vec3(...tint))
+  m.colorNode = color
+  m.opacityNode = leaf.a
+  m.alphaTest = cut
+  m.specularIntensity = 0.5
+  m.aoNode = openness()
+  m.normalNode = varying(normal).normalize()
+  m.thicknessColorNode = color.mul(vec3(1.45, 1.5, 0.5)).mul(glow)
+  m.thicknessDistortionNode = float(0.25)
+  m.thicknessAmbientNode = float(0.34)
+  m.thicknessAttenuationNode = float(1)
+  m.thicknessPowerNode = float(5)
+  m.thicknessScaleNode = float(1.5)
+  m.positionNode = sway(height, flutter)
+  return m
+}
+
+function geometry({ position, normal, uv, color, index }) {
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(position, 3))
+  g.setAttribute('normal', new T.Float32BufferAttribute(normal, 3))
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
+  g.setAttribute('color', new T.Float32BufferAttribute(color, 3))
+  g.setIndex(index)
+  return g
+}
+const empty = () => ({ position: [], normal: [], uv: [], color: [], index: [] })
+
+// The scan has three leaves on one card. Cut them apart: u, v, width, height,
+// and whether the stem is on the right.
+const leaves = [
+  [0.16, 0.0, 0.84, 0.47, false],
+  [0.0, 0.3, 0.42, 0.42, false],
+  [0.23, 0.56, 0.77, 0.44, true],
+]
+
+// Rebuild the crown from the positions of the cards in the model. Each leaf
+// points outwards and droops. Its normal follows the volume of the crown, and
+// its colour darkens towards the trunk.
+function crown(mesh, { density, size, bare, flowers: clusters = 0 }, random) {
+  mesh.geometry.computeBoundingBox()
+  const source = mesh.geometry.attributes.position
+  const centre = new T.Vector3(),
+    spots = []
+  const v = new T.Vector3()
+  for (let i = 0; i + 3 < source.count; i += 4) {
+    const spot = new T.Vector3()
+    for (let k = 0; k < 4; k++)
+      spot.add(
+        v.fromBufferAttribute(source, i + k).applyMatrix4(mesh.matrixWorld),
+      )
+    spot.multiplyScalar(0.25)
+    if (spot.y < bare) continue
+    spots.push(spot)
+    centre.add(spot)
+  }
+  centre.divideScalar(spots.length)
+  const box = new T.Box3().setFromPoints(spots)
+  const radius = box.getSize(new T.Vector3()).multiplyScalar(0.5)
+  const out = empty(),
+    flowers = empty()
+  const axis = new T.Vector3(),
+    side = new T.Vector3(),
+    face = new T.Vector3(),
+    dome = new T.Vector3(),
+    at = new T.Vector3()
+  const spread = (s) => (random() + random() + random() - 1.5) * s
+  function card(
+    target,
+    o,
+    along,
+    across,
+    length,
+    width,
+    n,
+    [u, v, w, h, flip],
+    c,
+  ) {
+    const base = target.position.length / 3
+    for (const [s, t] of [
+      [0, -0.5],
+      [0, 0.5],
+      [1, -0.5],
+      [1, 0.5],
+    ]) {
+      target.position.push(
+        o.x + along.x * s * length + across.x * t * width,
+        o.y + along.y * s * length + across.y * t * width - s * length * 0.1,
+        o.z + along.z * s * length + across.z * t * width,
+      )
+      target.normal.push(n.x, n.y, n.z)
+      target.uv.push(u + (flip ? 1 - s : s) * w, v + (t + 0.5) * h)
+      const k = 0.82 + s * 0.24
+      target.color.push(c[0] * k, c[1] * k, c[2] * k)
+    }
+    target.index.push(base, base + 1, base + 2, base + 2, base + 1, base + 3)
+  }
+  const depthOf = (spot) =>
+    Math.min(1, dome.copy(spot).sub(centre).divide(radius).length())
+  // Draw the outside first. It hides most of the cards behind it.
+  spots.sort((a, b) => depthOf(b) - depthOf(a))
+  for (const spot of spots) {
+    const depth = depthOf(spot)
+    dome.normalize()
+    const count = Math.floor(density) + (random() < density % 1 ? 1 : 0)
+    for (let k = 0; k < count; k++) {
+      at.copy(spot)
+      at.x += spread(1.9)
+      // Keep the lowest leaves above the ceilings that the crown reaches.
+      at.y = Math.max(at.y + spread(1.25), bare + 1)
+      at.z += spread(1.9)
+      axis
+        .set(spread(1.3), spread(0.7) - 0.14, spread(1.3))
+        .addScaledVector(dome, 0.75)
+        .normalize()
+      side.set(spread(1), spread(1), spread(1)).cross(axis).normalize()
+      face.crossVectors(axis, side)
+      if (face.dot(dome) < 0) face.negate()
+      face.multiplyScalar(0.6).addScaledVector(dome, 0.75)
+      face.y += 0.3
+      face.normalize()
+      const shade = 0.34 + 0.66 * depth ** 2.2
+      const warm = random()
+      const tone = shade * (0.82 + random() * 0.42)
+      const leaf = leaves[Math.floor(random() * 3)]
+      const length = size * (0.75 + random() * 0.5)
+      card(out, at, axis, side, length, length * 0.58, face, leaf, [
+        tone * (0.86 + warm * 0.34),
+        tone * (1 + warm * 0.08),
+        tone * (0.78 + warm * 0.1),
+      ])
+    }
+    // Panicles of flowers stand at the tips of the branches.
+    if (depth > 0.6 && dome.y > -0.75)
+      for (let k = 0; k < clusters; k++) {
+        at.copy(spot).addScaledVector(dome, 0.9)
+        at.x += spread(2.2)
+        at.y += spread(1.3)
+        at.z += spread(2.2)
+        axis.copy(dome).multiplyScalar(0.7)
+        axis.x += spread(0.9)
+        axis.y += 0.35 + spread(0.6)
+        axis.z += spread(0.9)
+        axis.normalize()
+        for (let turn = 0; turn < 2; turn++) {
+          side.set(spread(1), spread(1), spread(1)).cross(axis).normalize()
+          const length = 1.35 + random() * 0.8
+          const tone = (0.72 + random() * 0.4) * (0.6 + 0.4 * depth)
+          card(
+            flowers,
+            at,
+            axis,
+            side,
+            length,
+            length * 0.82,
+            dome,
+            [0, 0, 1, 1, false],
+            [tone, tone, tone],
+          )
+        }
+      }
+  }
+  return { leaves: geometry(out), flowers: geometry(flowers) }
+}
+
+// A loose panicle of trumpet-shaped jacaranda flowers, with its stem at the left.
+function panicle() {
+  let seed = 31
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  return canvasMap(512, 512, (ctx) => {
+    ctx.strokeStyle = '#5b5436'
+    ctx.lineWidth = 4
+    const bells = []
+    for (let i = 0; i < 74; i++) {
+      const t = 0.1 + 0.86 * random()
+      const open = Math.sin(Math.min(1, t * 1.25) * pi) * 0.4 + 0.06
+      const y = 256 + (random() * 2 - 1) * open * 512
+      const x = t * 490
+      ctx.beginPath()
+      ctx.moveTo(x - 60, 256)
+      ctx.lineTo(x, y)
+      ctx.stroke()
+      bells.push([x, y])
+    }
+    ctx.fillStyle = '#5b5436'
+    ctx.fillRect(0, 252, 430, 7)
+    for (const [x, y] of bells) {
+      const size = 19 + random() * 15
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(random() * 2 * pi)
+      const hue = 259 + random() * 20,
+        light = 54 + random() * 24
+      const g = ctx.createLinearGradient(-size, 0, size, 0)
+      g.addColorStop(0, `hsl(${hue - 8} 34% ${light - 20}%)`)
+      g.addColorStop(1, `hsl(${hue + 6} 46% ${light + 7}%)`)
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.ellipse(-size * 0.3, 0, size, size * 0.36, 0, 0, 2 * pi)
+      ctx.fill()
+      for (let k = 0; k < 5; k++) {
+        ctx.beginPath()
+        const a = (k / 5) * 2 * pi
+        ctx.ellipse(
+          size * 0.62 + Math.cos(a) * size * 0.25,
+          Math.sin(a) * size * 0.42,
+          size * 0.34,
+          size * 0.27,
+          a,
+          0,
+          2 * pi,
+        )
+        ctx.fill()
+      }
+      ctx.restore()
+    }
+  })
+}
+
+// Two levels of detail share one list of trees. The nearest trees use the
+// dense crown.
+export function forest(source, trees, backdrop, random) {
+  const group = new T.Group()
+  source.updateWorldMatrix(true, true)
+  const root = source.children[0]
+  const origin = new T.Matrix4().makeTranslation(
+    -root.position.x - 0.35,
+    0,
+    -root.position.z,
+  )
+  const wood = [],
+    crowns = []
+  let leafMap, sparse
+  root.traverse((mesh) => {
+    if (!mesh.isMesh) return
+    if (!mesh.material.name.includes('leaves')) {
+      wood.push(mesh)
+      return
+    }
+    leafMap = mesh.material.map
+    leafMap.anisotropy = 4
+    const look = (far) =>
+      foliage(leafMap, {
+        tint: [1.14, 1.42, 0.86],
+        glow: 0.7,
+        cut: far ? 0.4 : 0.32,
+      })
+    const cluster = panicle()
+    const bloom = foliage(cluster, {
+      tint: [1.28, 1.14, 1.16],
+      glow: 0.5,
+      cut: 0.35,
+    })
+    bloom.thicknessColorNode = texture(cluster, uv())
+      .rgb.mul(vec3(1.25, 0.82, 1.15))
+      .mul(0.95)
+    // A jacaranda in full bloom has few leaves.
+    for (const far of [false, true])
+      for (const flowers of [0, far ? 2 : 3]) {
+        const density = (far ? 2 : 3.6) * (flowers ? 0.42 : 1)
+        const g = crown(
+          mesh,
+          { density, size: far ? 2.1 : 1.5, bare: 8.6, flowers },
+          random,
+        )
+        crowns.push({ ...g, look: look(far), bloom })
+      }
+    sparse = crown(
+      mesh,
+      { density: 0.9, size: 3.1, bare: 4, flowers: 2 },
+      random,
+    )
+  })
+  const stand = ([x, z, s, bloom, y = -0.1]) => {
+    const pose = new T.Object3D()
+    pose.position.set(x, y, z)
+    pose.rotation.y = random() * 2 * pi
+    pose.scale.set(s, s * 1.3, s)
+    pose.updateMatrix()
+    return { matrix: pose.matrix.multiply(origin), x, z, bloom }
+  }
+  const poses = trees.map(stand)
+  const instanced = (geometry, material) => {
+    const mesh = new T.InstancedMesh(geometry, material, poses.length)
+    mesh.castShadow = mesh.receiveShadow = true
+    mesh.frustumCulled = false
+    group.add(mesh)
+    return mesh
+  }
+  // Instances that stay in place, so the camera can leave them out.
+  const place = (geometry, material, some, local) => {
+    if (!some.length) return
+    const mesh = new T.InstancedMesh(geometry, material, some.length)
+    some.forEach((p, i) =>
+      mesh.setMatrixAt(i, local ? p.matrix.clone().multiply(local) : p.matrix),
+    )
+    mesh.castShadow = mesh.receiveShadow = true
+    group.add(mesh)
+  }
+  for (const part of wood) {
+    const material = new T.MeshStandardNodeMaterial()
+    material.copy(part.material)
+    material.color.setScalar(1.35)
+    material.positionNode = sway((p) => p.y.max(0).mul(0.009), 0)
+    for (const name of new Set(poses.map((p) => block(p.x, p.z))))
+      place(
+        part.geometry,
+        material,
+        poses.filter((p) => block(p.x, p.z) === name),
+        part.matrixWorld,
+      )
+  }
+  // Trees in the distance have a trunk and a sparse crown. They stay in place,
+  // and each side of the town can leave the picture as a whole.
+  const trunk = wood.find((part) => part.material.name.includes('trunk'))
+  const sides = new Map()
+  for (const spot of backdrop) {
+    const [x, z] = spot
+    const side =
+      x < -34 ? 'w' + Math.floor(z / 60) : x > 84 ? 'e' : z < 0 ? 'n' : 's'
+    if (!sides.has(side)) sides.set(side, [])
+    sides.get(side).push(stand(spot))
+  }
+  for (const list of sides.values()) {
+    place(trunk.geometry, trunk.material, list, trunk.matrixWorld)
+    place(sparse.leaves, crowns[2].look, list)
+    place(
+      sparse.flowers,
+      crowns[2].bloom,
+      list.filter((p) => p.bloom > 0.5),
+    )
+  }
+  const sets = crowns.map((c) => ({
+    leaves: instanced(c.leaves, c.look),
+    flowers: c.flowers.index.count ? instanced(c.flowers, c.bloom) : null,
+  }))
+  let last = null
+  function update(x, z) {
+    if (last && Math.hypot(x - last[0], z - last[1]) < 4) return false
+    last = [x, z]
+    const counts = sets.map(() => 0)
+    for (const p of poses) {
+      const far = Math.hypot(p.x - x, p.z - z) >= 23
+      const level = far * 2 + (p.bloom > 0.5)
+      const n = counts[level]++
+      sets[level].leaves.setMatrixAt(n, p.matrix)
+      sets[level].flowers?.setMatrixAt(n, p.matrix)
+    }
+    sets.forEach((set, i) => {
+      for (const mesh of [set.leaves, set.flowers]) {
+        if (!mesh) continue
+        mesh.count = counts[i]
+        mesh.instanceMatrix.needsUpdate = true
+        mesh.visible = mesh.count > 0
+      }
+    })
+    return true
+  }
+  return { group, update }
+}
+
+// Scanned shrubs, ferns and flowers, instanced by mesh and by stretch of the
+// town, so that the camera and the distance can leave most of them out.
+export function undergrowth(species, placements) {
+  const group = new T.Group()
+  const instances = new Map()
+  for (const [kind, variant, x, y, z, turn, scale, stretch] of placements) {
+    const root = species[kind].children[variant % species[kind].children.length]
+    const key = root.uuid + block(x, z)
+    if (!instances.has(key)) instances.set(key, { root, poses: [] })
+    const pose = new T.Object3D()
+    pose.position.set(x, y, z)
+    pose.rotation.y = turn
+    pose.scale.set(scale, scale * stretch, scale)
+    pose.updateMatrix()
+    instances.get(key).poses.push(pose.matrix)
+  }
+  const looks = new Map()
+  for (const { root, poses } of instances.values()) {
+    root.updateWorldMatrix(true, true)
+    const offset = new T.Matrix4().makeTranslation(
+      -root.position.x,
+      0,
+      -root.position.z,
+    )
+    root.traverse((part) => {
+      if (!part.isMesh) return
+      const g = part.geometry
+      if (!g.attributes.color)
+        g.setAttribute(
+          'color',
+          new T.BufferAttribute(
+            new Float32Array(g.attributes.position.count * 3).fill(1),
+            3,
+          ),
+        )
+      if (!looks.has(part.material))
+        looks.set(
+          part.material,
+          foliage(part.material.map, {
+            tint: [1.6, 1.62, 1.3],
+            glow: 0.4,
+            height: (p) => p.y.max(0).mul(0.012),
+            flutter: 0.003,
+            normal: transformNormalToView(
+              normalLocal.add(vec3(0, 0.6, 0)).normalize(),
+            ),
+          }),
+        )
+      const mesh = new T.InstancedMesh(
+        g,
+        looks.get(part.material),
+        poses.length,
+      )
+      poses.forEach((m, i) =>
+        mesh.setMatrixAt(
+          i,
+          m.clone().multiply(offset).multiply(part.matrixWorld),
+        ),
+      )
+      mesh.castShadow = mesh.receiveShadow = true
+      mesh.computeBoundingSphere()
+      group.add(mesh)
+    })
+  }
+  return {
+    group,
+    update(x, z) {
+      for (const mesh of group.children) {
+        const { center, radius } = mesh.boundingSphere
+        mesh.visible = Math.hypot(center.x - x, center.z - z) < radius + 34
+      }
+    },
+  }
+}
+
+// Blades of grass fill a square that moves with the visitor. Each tuft keeps
+// its place in the world, and a map tells where the lawns are.
+export function meadow(lawn, region, coarse) {
+  const reach = 14,
+    count = coarse ? 20000 : 42000,
+    blades = 6
+  const out = empty()
+  let seed = 5
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let b = 0; b < blades; b++) {
+    const a = (b / blades) * 2 * pi + random() * 1.4,
+      lean = 0.18 + random() * 0.62,
+      height = 0.55 + random() * 0.45,
+      x0 = (random() - 0.5) * 1.1,
+      z0 = (random() - 0.5) * 1.1
+    const base = out.position.length / 3
+    const tone = 0.8 + random() * 0.4
+    for (const [t, w] of [
+      [0, 1],
+      [0, -1],
+      [0.5, 0.82],
+      [0.5, -0.82],
+      [1, 0],
+    ]) {
+      const bend = lean * t * t
+      out.position.push(
+        x0 + Math.cos(a) * bend - Math.sin(a) * w * 0.032,
+        height * t * (1 - lean * 0.25 * t),
+        z0 + Math.sin(a) * bend + Math.cos(a) * w * 0.032,
+      )
+      out.normal.push(Math.cos(a) * 0.45, 0.85, Math.sin(a) * 0.45)
+      out.uv.push(w, t)
+      out.color.push(tone, tone, tone)
+    }
+    out.index.push(
+      base,
+      base + 1,
+      base + 2,
+      base + 2,
+      base + 1,
+      base + 3,
+      base + 2,
+      base + 3,
+      base + 4,
+    )
+  }
+  const m = new T.MeshSSSNodeMaterial({ side: T.DoubleSide, roughness: 0.55 })
+  m.specularIntensity = 0.4
+  m.aoNode = openness()
+  const mapped = (p) =>
+    p.xz.sub(vec2(region.x, region.z)).div(vec2(region.w, region.d))
+  const tuft = varying(vec3(), 'tuft')
+  m.positionNode = Fn(() => {
+    const id = float(instanceIndex)
+    const home = vec2(hash(id), hash(id.add(91357))).mul(reach * 2)
+    const cell = cameraPosition.xz
+      .sub(home)
+      .div(reach * 2)
+      .add(0.5)
+      .floor()
+    const spot = home.add(cell.mul(reach * 2)).toVar()
+    const place = vec3(spot.x, 0, spot.y)
+    const cover = texture(lawn, mapped(place)).level(0).r
+    const d = spot.sub(cameraPosition.xz).length()
+    const fade = d.smoothstep(reach * 0.52, reach * 0.98).oneMinus()
+    const size = hash(id.add(3001)).mul(0.095).add(0.075)
+    const patch = spot.x
+      .mul(0.9)
+      .sin()
+      .mul(spot.y.mul(0.7).cos())
+      .mul(0.22)
+      .add(1)
+    const grow = size.mul(patch).mul(fade).mul(cover.smoothstep(0.35, 0.8))
+    const turn = hash(id.add(517)).mul(2 * pi)
+    const c = turn.cos(),
+      s = turn.sin(),
+      g = positionGeometry
+    const p = vec3(
+      spot.x.add(g.x.mul(c).sub(g.z.mul(s)).mul(grow.mul(1.15))),
+      g.y.mul(grow).add(spot.x.step(40.5).mix(-0.095, 0.008)),
+      spot.y.add(g.x.mul(s).add(g.z.mul(c)).mul(grow.mul(1.15))),
+    ).toVar()
+    tuft.assign(vec3(hash(id.add(77)), g.y, patch))
+    const bend = g.y.mul(grow).mul(0.5)
+    positionPrevious.assign(p.add(breeze(p, clockBefore, bend, 0).mul(0.7)))
+    return p.add(breeze(p, clock, bend, 0).mul(0.7))
+  })()
+  const dry = tuft.x.smoothstep(0.72, 1).mul(0.75)
+  const fresh = mix(vec3(0.15, 0.245, 0.045), vec3(0.27, 0.345, 0.085), tuft.x)
+  const color = mix(fresh, vec3(0.47, 0.385, 0.17), dry)
+    .mul(tuft.y.mul(0.72).add(0.36))
+    .mul(tuft.z)
+  m.colorNode = color
+  m.normalNode = varying(
+    transformNormalToView(normalLocal.add(vec3(0, 0.7, 0)).normalize()),
+  ).normalize()
+  m.thicknessColorNode = color.mul(vec3(1.5, 1.45, 0.45)).mul(0.6)
+  m.thicknessDistortionNode = float(0.2)
+  m.thicknessAmbientNode = float(0.3)
+  m.thicknessAttenuationNode = float(1)
+  m.thicknessPowerNode = float(4)
+  m.thicknessScaleNode = float(1.6)
+  const mesh = new T.InstancedMesh(geometry(out), m, count)
+  const same = new T.Matrix4()
+  for (let i = 0; i < count; i++) mesh.setMatrixAt(i, same)
+  mesh.frustumCulled = false
+  mesh.receiveShadow = true
+  return mesh
+}
+
+// Petals and dry leaves on the ground, thickest under each tree in bloom.
+export function litter(spots) {
+  const petal = new T.CircleGeometry(1, 5).scale(0.55, 1, 1).rotateX(-pi / 2)
+  petal.attributes.position.setY(0, 0.28)
+  petal.computeVertexNormals()
+  const m = new T.MeshStandardNodeMaterial({
+    side: T.DoubleSide,
+    roughness: 0.75,
+  })
+  const mesh = new T.InstancedMesh(petal, m, spots.length)
+  const pose = new T.Object3D(),
+    tone = new T.Color()
+  spots.forEach(([x, y, z, size, turn, color], i) => {
+    pose.position.set(x, y, z)
+    pose.rotation.set((turn % 0.5) - 0.25, turn, (turn % 0.37) - 0.18)
+    pose.scale.setScalar(size)
+    pose.updateMatrix()
+    mesh.setMatrixAt(i, pose.matrix)
+    mesh.setColorAt(i, tone.set(color))
+  })
+  mesh.receiveShadow = true
+  mesh.frustumCulled = false
+  return mesh
+}

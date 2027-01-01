@@ -5,6 +5,10 @@ import { models } from './src/room.js'
 import { walk, start } from './src/walk.js'
 
 import {
+  areas,
+  bandstand,
+  benches,
+  heightAt,
   homes,
   makeState,
   houseAt,
@@ -110,6 +114,69 @@ test('walk from each room to the street and back through its hinged door', () =>
     assert.equal(states[i].angle, -doorsOpen)
     go(57)
     assert.equal(houseAt(p), i)
+  }
+})
+
+test('the street joins the lookout, the square, the bandstand and the lane', () => {
+  const p = { x: 0, z: 10.5, yaw: -Math.PI / 2 }
+  const reach = (arrived) => {
+    for (let i = 0; i < 2400 && !arrived(); i++) walk(p, 0, 1, 1 / 60, [], true)
+    assert.ok(arrived(), JSON.stringify(p))
+  }
+  reach(() => p.x > 45)
+  reach(() => heightAt(p.x, p.z) === bandstand.floor)
+  for (let i = 0; i < 300; i++) walk(p, 0, 1, 1 / 60)
+  assert.equal(heightAt(p.x, p.z), bandstand.floor, 'the railing holds')
+  p.yaw = Math.PI / 2
+  reach(() => p.x < 35.5)
+  p.yaw = 0
+  reach(() => p.z < -14)
+  p.yaw = Math.PI
+  reach(() => p.z > 35)
+  p.yaw = 0
+  reach(() => p.z < 10.5)
+  p.yaw = Math.PI / 2
+  reach(() => p.x < -33)
+})
+
+test('no walk leaves the town', () => {
+  let seed = 86
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (const [x, z] of [
+    [0, 10.5],
+    [-30, 10.5],
+    [35.5, 30],
+    [45, 10.5],
+  ]) {
+    const p = { x, z, yaw: 0 }
+    for (let i = 0; i < 9000; i++) {
+      if (i % 40 === 0) p.yaw = random() * 2 * Math.PI
+      walk(p, 0, 1, 1 / 30, [], true)
+      assert.ok(
+        areas.some(([a, b, c, d]) => p.x > a && p.x < c && p.z > b && p.z < d),
+        JSON.stringify(p),
+      )
+      assert.equal(houseAt(p), -1, 'closed doors keep the visitor outside')
+    }
+  }
+})
+
+test('sit on each bench and stand up with room to walk', () => {
+  const states = makeState()
+  for (const [x, z, yaw] of benches) {
+    const p = { x: x - Math.sin(yaw) * 1.2, z: z - Math.cos(yaw) * 1.2 }
+    p.yaw = yaw + Math.PI
+    const sit = nearestAction(p, states)
+    assert.equal(sit?.kind, 'sit')
+    interact(p, states, sit)
+    assert.deepEqual([p.x, p.z, p.yaw], [x, z, yaw])
+    const up = nearestAction(p, states)
+    assert.equal(up.kind, 'stand')
+    interact(p, states, up)
+    assert.equal(p.seat, null)
+    const from = { ...p }
+    for (let i = 0; i < 30; i++) walk(p, 0, 1, 1 / 60)
+    assert.ok(Math.hypot(p.x - from.x, p.z - from.z) > 0.8, JSON.stringify(p))
   }
 })
 

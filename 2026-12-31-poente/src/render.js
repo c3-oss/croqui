@@ -1,5 +1,7 @@
 import * as T from 'three/webgpu'
 import { bloom } from 'three/addons/tsl/display/BloomNode.js'
+import { ao } from 'three/addons/tsl/display/GTAONode.js'
+import { traa } from 'three/addons/tsl/display/TRAANode.js'
 import {
   uv,
   positionWorld,
@@ -9,31 +11,39 @@ import {
   vec3,
   vec4,
   pass,
+  mrt,
+  mix,
+  output,
+  velocity,
+  materialColor,
   screenUV,
   hash,
   screenCoordinate,
+  time,
 } from 'three/tsl'
 import { buildRoom, loadModels } from './room.js'
-import { homes, sunPosition, houseAt } from './block.js'
+import { homes, houseAt } from './block.js'
+import { clock, clockBefore } from './plants.js'
+import { createSky, sunDirection } from './sky.js'
 import { street } from './street.js'
-import { shafts, windowReflection, television } from './effects.js'
+import { SunShadow } from './sun.js'
+import { shafts, roomReflection, television } from './effects.js'
 
 export async function createView(canvas, states) {
   const renderer = new T.WebGPURenderer({
     canvas,
-    antialias: true,
+    antialias: false,
     powerPreference: 'high-performance',
   })
   await renderer.init()
   canvas.dataset.backend = renderer.backend.isWebGPUBackend
     ? 'WebGPU'
     : 'WebGL 2'
-  renderer.toneMapping = T.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.18
+  renderer.toneMapping = T.AgXToneMapping
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene()
-  const camera = new T.PerspectiveCamera(62, 1, 0.028, 65)
+  const camera = new T.PerspectiveCamera(62, 1, 0.04, 620)
   const tl = new T.TextureLoader(),
     images = []
   const cache = new Map()
@@ -53,16 +63,11 @@ export async function createView(canvas, states) {
     if (!res.ok) throw Error(file)
     return res.arrayBuffer()
   }
-  const park = texture('surfaces/park.jpg')
-  park.mapping = T.EquirectangularReflectionMapping
-  park.colorSpace = T.SRGBColorSpace
-  scene.background = park
-  scene.backgroundIntensity = 1.72
-  scene.backgroundRotation.y = 1.4
-  scene.fog = new T.FogExp2(0xe6c395, 0.011)
+  const { environment, panorama } = createSky(renderer, scene)
+  scene.environmentIntensity = 1.3
   const [pieces, block, lighting] = await Promise.all([
     loadModels(read),
-    street(read, texture),
+    street(read, texture, panorama),
     Promise.all(homes.map((h, i) => read('light' + (i || '') + '.bin'))),
   ])
   scene.add(block.group)
@@ -93,11 +98,21 @@ export async function createView(canvas, states) {
         new T.BufferAttribute(new Uint8Array(data, offset, size), 4, true),
       )
       offset += size
+      mesh.userData.fine =
+        size > 4 * 7000 && !['', 'plaster', 'linen'].includes(material.name)
       const node = new T.MeshStandardNodeMaterial()
       node.copy(material)
+      // The bake holds the ambient light of the rooms. The sky lights the rest.
+      node.envNode = vec3(0)
+      if (material.name === 'plaster')
+        // Limewash keeps the colour of the paint and a little of the stains.
+        node.colorNode = mix(
+          vec3(0.34, 0.32, 0.285),
+          materialColor.div(material.color).mul(1.25),
+          0.55,
+        ).mul(material.color)
       const light = attribute('baked', 'vec4').pow(2).mul(4)
       const lit = light.rgb.add(vec3(1, 0.492, 0.155).mul(light.a).mul(lamp))
-      node.aoNode = light.g.mul(0.22).add(0.055).min(0.37)
       const lightFromDoor = local
         .sub(vec3(1.97, 1.2, 3.26))
         .length()
@@ -105,12 +120,13 @@ export async function createView(canvas, states) {
         .exp()
         .mul(opening)
       node.emissiveNode = diffuseColor.rgb.mul(
-        lit.mul(1.11).add(vec3(1.05, 1.23, 1.42).mul(lightFromDoor)),
+        lit.mul(1.28).add(vec3(1.05, 1.23, 1.42).mul(lightFromDoor)),
       )
-      if (material.normalMap || material.metalness > 0.2)
-        node.emissiveNode = node.emissiveNode.add(
-          windowReflection(local, home.side).mul(light.g.mul(1.65).min(0.84)),
-        )
+      node.emissiveNode = node.emissiveNode.add(
+        roomReflection(local, home.side, environment, lamp).mul(
+          light.g.mul(2.2).add(light.a.mul(0.8)).min(1),
+        ),
+      )
       if (material.name === 'lamp') {
         const pleat = uv()
           .x.mul(72 * Math.PI * 2)
@@ -156,13 +172,13 @@ export async function createView(canvas, states) {
   }
   await Promise.all(images)
   const setTV = television(rooms[0])
-  const sun = new T.DirectionalLight(0xffd19a, 9.6)
+  const sun = new T.DirectionalLight(0xffbf80, 11.5)
+  sun.position.copy(sunDirection).multiplyScalar(100)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
-  sun.shadow.autoUpdate = false
-  sun.shadow.bias = -0.000055
+  sun.shadow.bias = -0.00006
   scene.add(sun, sun.target)
-  scene.add(new T.HemisphereLight(0xe4edff, 0xf5c798, 1.89))
+  const shadows = new SunShadow(sun, new T.Vector3(22, 0, 10.5))
+  sun.shadow.shadowNode = shadows
   const torch = new T.SpotLight(0xffedc6, 0, 13, 0.426, 0.6, 1.5)
   torch.castShadow = true
   torch.shadow.mapSize.set(1024, 1024)
@@ -174,32 +190,20 @@ export async function createView(canvas, states) {
   camera.add(torch, torch.target)
   scene.add(camera)
   const shaftOrigin = uniform(new T.Vector3())
+  const inRoom = uniform(0)
+  const gaze = new T.Vector3()
   let zone = -2
   function update(player, torchOn) {
     const inside = houseAt(player)
     const home = homes[inside]
+    let redraw = false
     if (zone !== inside) {
       zone = inside
-      const span = home ? 7.1 : 24
-      sun.target.position.set(home?.x ?? 7, 1.45, home?.z ?? 10.5)
-      sun.position
-        .fromArray(sunPosition)
-        .multiplyScalar(3.2)
-        .add(sun.target.position)
-      Object.assign(sun.shadow.camera, {
-        left: -span,
-        right: span,
-        top: span,
-        bottom: -span,
-        near: 1,
-        far: 82,
-      })
-      sun.shadow.camera.updateProjectionMatrix()
-      sun.shadow.normalBias = home ? 0.006 : 0.022
-      sun.shadow.radius = home ? 3.45 : 1.85
-      sun.shadow.needsUpdate = true
+      redraw = true
       shaftOrigin.value.set(home?.x ?? 100, 0, home?.side === 1 ? home.z : 100)
+      inRoom.value = home ? 1 : 0
     }
+    if (block.follow(player.x, player.z)) redraw = true
     torch.intensity = torchOn ? 12 : 0
     torch.shadow.autoUpdate = torchOn
     setTV(states[0].tv)
@@ -207,13 +211,19 @@ export async function createView(canvas, states) {
       const door = block.doors[i]
       if (door.rotation.y !== state.angle) {
         door.rotation.y = state.angle
-        sun.shadow.needsUpdate = true
+        redraw = true
       }
       lamps[i].value = +state.lamp
       openings[i].value = Math.abs(Math.sin(state.angle))
       rooms[i].visible =
         i === inside || inside === -1 || Math.abs(state.angle) > 0.01
+      // From afar, the window shows the walls, the curtains, the lamp and simpler
+      // furniture.
+      const near = Math.hypot(player.x - homes[i].x, player.z - homes[i].z) < 15
+      for (const mesh of rooms[i].children)
+        mesh.visible = near || !mesh.userData.fine
     }
+    shadows.follow(camera.position, redraw)
     const distance = Math.min(
       ...homes.map((h) =>
         Math.max(
@@ -223,30 +233,45 @@ export async function createView(canvas, states) {
       ),
     )
     const t = T.MathUtils.smoothstep(distance, -0.35, 1.55)
-    renderer.toneMappingExposure = 1.24 - t * 0.38
+    // Like an eye, close down a little when the sun is in the picture.
+    const glare = Math.max(0, camera.getWorldDirection(gaze).dot(sunDirection))
+    renderer.toneMappingExposure = (1.5 - t * 0.6) * (1 - 0.44 * t * glare ** 3)
   }
   const pipeline = new T.RenderPipeline(renderer)
-  const beauty = pass(scene, camera)
-  const color = beauty.getTextureNode()
-  const vignette = screenUV.sub(0.5).length().pow(2).mul(-0.72).add(1.04)
-  const grain = hash(screenCoordinate.x.add(screenCoordinate.y.mul(16384)))
-    .sub(0.5)
-    .mul(0.019)
-  const sunlitAir = shafts(
-    beauty.getTextureNode('depth').r,
-    shaftOrigin,
-    grain.div(0.019).add(0.5),
-  )
-  const glow = bloom(color, 0.19, 0.51, 1.08)
-  pipeline.outputNode = vec4(
-    color.rgb
-      .add(sunlitAir)
-      .add(glow.rgb)
-      .mul(vignette)
-      .mul(grain.add(1))
-      .add(0.002),
+  const beauty = pass(scene, camera, { samples: 0 })
+  beauty.setMRT(mrt({ output, velocity }))
+  const depth = beauty.getTextureNode('depth')
+  // Contact shadows, strongest where little direct light arrives.
+  const occlusion = ao(depth, null, camera)
+  occlusion.resolutionScale = 0.5
+  occlusion.radius.value = 0.55
+  occlusion.thickness.value = 0.7
+  occlusion.samples.value = 12
+  occlusion.useTemporalFiltering = true
+  const lit = beauty.getTextureNode('output')
+  const bright = lit.rgb.dot(vec3(0.3, 0.55, 0.15)).smoothstep(0.35, 2.2)
+  const contact = mix(
+    occlusion.getTextureNode().sample(screenUV).r.pow(1.25),
     1,
+    bright.mul(0.75),
   )
+  const shaded = vec4(lit.rgb.mul(contact).min(40), 1)
+  const color = traa(shaded, depth, beauty.getTextureNode('velocity'), camera)
+  const vignette = screenUV.sub(0.5).length().pow(2).mul(-0.62).add(1.04)
+  const seed = screenCoordinate.x.add(screenCoordinate.y.mul(16384))
+  const grain = hash(seed.add(time.mul(60).floor().mul(7919)))
+    .sub(0.5)
+    .mul(0.02)
+  const sunlitAir = shafts(depth.r, shaftOrigin, hash(seed)).mul(inRoom)
+  const glow = bloom(color, 0.16, 0.6, 1.6)
+  // A little more contrast and warmth in the highlights, as on reversal film.
+  const exposed = color.rgb.add(sunlitAir).add(glow.rgb).mul(vignette)
+  const luma = exposed.dot(vec3(0.27, 0.67, 0.06))
+  const graded = mix(vec3(luma), exposed, 1.16)
+    .max(0)
+    .mul(vec3(1.07, 1, 0.89))
+  pipeline.outputNode = vec4(graded.mul(grain.add(1)).add(0.0012), 1)
+  let detail = 1
   function resize() {
     const w = innerWidth,
       h = innerHeight
@@ -254,16 +279,48 @@ export async function createView(canvas, states) {
     camera.fov = w < h ? 78 : 61
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(
-      Math.min(devicePixelRatio, 1.55, Math.sqrt(1920000 / (w * h))),
+      Math.min(devicePixelRatio, 1.55, Math.sqrt(1920000 / (w * h))) * detail,
     )
     renderer.setSize(w, h, false)
   }
   resize()
   window.addEventListener('resize', resize)
   return {
+    scene,
+    sun,
+    renderer,
     camera,
     update,
-    draw: () => pipeline.render(),
+    draw(dt) {
+      clockBefore.value = clock.value
+      clock.value += dt
+      pipeline.render()
+    },
+    // Trade resolution for frame rate on slower hardware.
+    setDetail(value) {
+      detail = value
+      resize()
+    },
     ready: () => renderer.backend.device?.queue.onSubmittedWorkDone(),
+    async capture(frames) {
+      const size = renderer.getDrawingBufferSize(new T.Vector2())
+      const target = new T.RenderTarget(size.x, size.y)
+      renderer.setRenderTarget(target)
+      for (let i = 0; i < frames; i++) {
+        await new Promise(requestAnimationFrame)
+        this.draw(0.004)
+        await this.ready()
+      }
+      renderer.setRenderTarget(null)
+      const data = await renderer.readRenderTargetPixelsAsync(
+        target,
+        0,
+        0,
+        size.x,
+        size.y,
+      )
+      target.dispose()
+      return { data, width: size.x, height: size.y }
+    },
   }
 }

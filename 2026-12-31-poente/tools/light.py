@@ -45,8 +45,8 @@ def rays(start, direction):
 
 
 def blocks():
-    for i in range(0, len(p), 4096):
-        yield slice(i, i + 4096)
+    for i in range(0, len(p), 2048):
+        yield slice(i, i + 2048)
 
 
 sun = np.array(settings['sunPosition'], dtype='f')
@@ -61,8 +61,8 @@ direct = np.zeros_like(daylight)
 for b in blocks():
     start, normal = origin[b, None], n[b, None]
     # Stratified samples across the entire aperture.
-    uv = (np.indices((8, 8)).reshape(2, -1).T + rng.random((64, 2))) / 8
-    window = np.zeros((64, 3), 'f')
+    uv = (np.indices((12, 12)).reshape(2, -1).T + rng.random((144, 2))) / 12
+    window = np.zeros((144, 3), 'f')
     window[:] = [x - .3, bottom, left]
     window[:, 1:] += uv * [top - bottom, right - left]
     delta = window - start
@@ -79,10 +79,10 @@ for b in blocks():
     daylight[b] = np.clip(sky[:, None],0,1) * [2.2, 2.56, 3.3]
     lit = rays(start, np.broadcast_to(sun, start.shape)) < 0
     direct[b] = np.maximum(0, dot(normal, sun)) * lit * [3.65, 2.2, 1.24]
-    delta = lamp + rng.uniform(-.11, .11, (12, 3)) - start
+    delta = lamp + rng.uniform(-.11, .11, (24, 3)) - start
     hits = scene.run(np.broadcast_to(start, delta.shape).reshape(-1, 3).copy(),
                      delta.reshape(-1, 3).astype('f'), output=1)
-    visible = hits['tfar'].reshape(-1, 12) > .99
+    visible = hits['tfar'].reshape(-1, 24) > .99
     bulb[b] = (1.22 * np.maximum(0, dot(normal, delta)) * visible /
                (.24 + dot(delta, delta))**1.5).mean(axis=1)
 
@@ -91,17 +91,18 @@ print("Indirect light", flush=True)
 albedo = np.concatenate(colors)
 outgoing = np.c_[direct + daylight, bulb]
 reflectance = np.c_[albedo, albedo.mean(axis=1)]
-for bounce in range(2):
+RAYS = 192
+for bounce in range(4):
     incoming = (outgoing * reflectance)[faces].mean(axis=1)
     result = np.zeros_like(outgoing)
     for b in blocks():
         normal = n[b, None]
-        v = rng.normal(size=(len(normal), 72, 3)).astype('f')
+        v = rng.normal(size=(len(normal), RAYS, 3)).astype('f')
         v /= np.linalg.norm(v, axis=2, keepdims=True)
-        v += normal
+        v += normal * 1.0001
         hits = scene.run(np.broadcast_to(origin[b, None], v.shape).reshape(-1, 3).copy(),
                          v.reshape(-1, 3), output=1)
-        ids = hits['primID'].reshape(-1, 72)
+        ids = hits['primID'].reshape(-1, RAYS)
         dist = hits['tfar'].reshape(ids.shape) * np.linalg.norm(v, axis=2)
         ao = np.minimum(1, dist * 1.7).mean(axis=1)
         indirect = (incoming[ids] * (ids >= 0)[:, :, None]).mean(axis=1)
@@ -122,7 +123,7 @@ matrix = csr_matrix((weight, (i, j)), shape=(total, total))
 matrix = matrix + matrix.T
 matrix.setdiag(4)
 row_sum = np.asarray(matrix.sum(axis=1))
-for _ in range(5):
+for _ in range(3):
     light = (matrix @ light) / row_sum
 # Square-root encoding keeps precision in dim corners.
 np.rint(np.sqrt(np.clip(light / 4, 0, 1))*255).astype('u1').tofile('public/light' + (str(room) if room else '') + '.bin')

@@ -1,0 +1,179 @@
+import * as T from 'three/webgpu'
+import {
+  Fn,
+  equirectDirection,
+  equirectUV,
+  float,
+  fog,
+  mix,
+  normalWorldGeometry,
+  positionWorld,
+  cameraPosition,
+  texture,
+  vec3,
+  vec4,
+} from 'three/tsl'
+import { sky } from 'three/addons/objects/SkyMesh.js'
+import { sunPosition } from './block.js'
+
+export const sunDirection = new T.Vector3(...sunPosition).normalize()
+const sun = vec3(...sunDirection.toArray())
+const towardSun = sun.xz.normalize()
+
+// Ridges as a sum of waves around the horizon. Whole frequencies close the circle.
+function ridge(azimuth, base, waves) {
+  let h = float(base)
+  for (const [frequency, height, phase] of waves)
+    h = h.add(azimuth.mul(frequency).add(phase).sin().mul(height))
+  return h
+}
+const serra = (azimuth) => [
+  ridge(azimuth, 0.082, [
+    [3, 0.021, 0.4],
+    [7, 0.013, 2.1],
+    [13, 0.0065, 4.4],
+    [29, 0.0024, 1.1],
+    [67, 0.0009, 0.3],
+  ]),
+  ridge(azimuth, 0.05, [
+    [4, 0.014, 3.3],
+    [9, 0.0085, 0.2],
+    [19, 0.0042, 5.1],
+    [43, 0.0015, 2.2],
+    [101, 0.0006, 2.9],
+  ]),
+  ridge(azimuth, 0.022, [
+    [5, 0.0085, 1.2],
+    [14, 0.0045, 2.6],
+    [37, 0.0021, 0.7],
+    [89, 0.0009, 3.9],
+    [211, 0.0006, 1.7],
+  ]),
+]
+
+// The colour of the air between the eye and the horizon.
+export const haze = Fn(([direction]) => {
+  const facing = direction.xz.normalize().dot(towardSun).mul(0.5).add(0.5)
+  return mix(vec3(0.3, 0.33, 0.38), vec3(0.98, 0.57, 0.27), facing.pow(3))
+})
+
+// The mountains that close the view. Each ridge fades into the haze behind it.
+function mountains(direction, air) {
+  const azimuth = direction.z.atan(direction.x)
+  const facing = direction.xz.normalize().dot(towardSun).mul(-0.5).add(0.5)
+  const light = mix(
+    vec3(0.035, 0.047, 0.03),
+    vec3(0.27, 0.21, 0.085),
+    facing.pow(1.5),
+  )
+  let color = air
+  serra(azimuth).forEach((height, i) => {
+    const veil = [0.86, 0.7, 0.45][i]
+    const edge = direction.y.sub(height)
+    const wood = azimuth
+      .mul([160, 260, 420][i])
+      .sin()
+      .mul(azimuth.mul([71, 97, 131][i]).sin())
+      .mul(0.05)
+      .add(1)
+    const mist = edge.negate().div(0.05).clamp(0, 1).mul(0.16).add(veil)
+    color = mix(
+      mix(light.mul(wood), haze(direction), mist.min(1)),
+      color,
+      edge.smoothstep(-0.0007, 0.0007),
+    )
+  })
+  return color
+}
+
+function atmosphere(direction) {
+  const air = sky(direction)
+  air.sunPosition.value.copy(sunDirection)
+  air.rayleigh.value = 1.9
+  air.mieCoefficient.value = 0.0105
+  air.mieDirectionalG.value = 0.79
+  air.showSunDisc.value = 0
+  air.cloudCoverage.value = 0.43
+  air.cloudDensity.value = 0.42
+  air.cloudScale.value = 0.00031
+  air.cloudElevation.value = 0.45
+  air.cloudSpeed.value = 0
+  // Late light: gold around the sun, rose opposite it, and a deeper zenith.
+  const facing = direction.xz.normalize().dot(towardSun).mul(0.5).add(0.5)
+  const low = direction.y
+    .max(0)
+    .mul(mix(-4.6, -2.7, facing))
+    .exp()
+  const warm = mix(vec3(1.02, 0.84, 0.82), vec3(1.3, 0.72, 0.36), facing)
+  const color = air.rgb
+    .mul(1.5)
+    .mul(
+      mix(
+        vec3(0.86, 0.93, 1.02),
+        warm,
+        low.mul(0.85).add(facing.pow(8).mul(0.15)),
+      ),
+    )
+  return color.div(
+    color
+      .dot(vec3(0.3, 0.5, 0.2))
+      .div(1.7)
+      .add(1),
+  )
+}
+
+// Draw the sky once. The background, reflections, fog and ambient light read it.
+export function createSky(renderer, scene) {
+  const bake = (width, color) => {
+    const target = new T.RenderTarget(width, width / 2, {
+      type: T.HalfFloatType,
+      depthBuffer: false,
+      generateMipmaps: true,
+      minFilter: T.LinearMipmapLinearFilter,
+      wrapS: T.RepeatWrapping,
+    })
+    const quad = new T.QuadMesh(new T.NodeMaterial())
+    quad.material.fragmentNode = vec4(color.min(24), 1)
+    renderer.setRenderTarget(target)
+    quad.render(renderer)
+    quad.material.dispose()
+    return target
+  }
+  const { toneMapping } = renderer
+  renderer.toneMapping = T.NoToneMapping
+  const around = equirectDirection()
+  const air = bake(3072, atmosphere(around))
+  const target = bake(
+    1024,
+    mountains(
+      around,
+      texture(air.texture, equirectUV(around)).level(1).rgb,
+    ).mul(vec3(1.1, 1, 0.86)),
+  )
+  renderer.setRenderTarget(null)
+  renderer.toneMapping = toneMapping
+
+  target.texture.mapping = T.EquirectangularReflectionMapping
+  const pmrem = new T.PMREMGenerator(renderer)
+  const environment = pmrem.fromEquirectangular(target.texture).texture
+  scene.environment = environment
+
+  const direction = normalWorldGeometry.normalize()
+  const clouds = texture(air.texture, equirectUV(direction)).level(0).rgb
+  const disc = direction.dot(sun)
+  const glow = vec3(1, 0.62, 0.27).mul(
+    disc.max(0).pow(700).mul(3.4).add(disc.max(0).pow(38).mul(0.5)),
+  )
+  const sphere = disc.smoothstep(0.99992, 0.99995).mul(vec3(46, 27, 10))
+  scene.backgroundNode = vec4(
+    mountains(direction, clouds.add(glow).add(sphere)),
+    1,
+  )
+  const ray = positionWorld.sub(cameraPosition)
+  const distance = ray.length()
+  // Haze gathers in the valley and thins out above the roofs.
+  const density = positionWorld.y.mul(-0.045).exp().clamp(0.35, 2.4).mul(0.0036)
+  const veil = distance.sub(4).max(0).mul(density).negate().exp().oneMinus()
+  scene.fogNode = fog(haze(ray.div(distance)), veil.mul(0.97))
+  return { environment, panorama: target.texture }
+}

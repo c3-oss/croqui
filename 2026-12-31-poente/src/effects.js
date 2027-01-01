@@ -15,36 +15,60 @@ import {
   reflectVector,
   positionWorld,
   roughness,
+  metalness,
+  diffuseColor,
+  mix,
   normalWorld,
+  pmremTexture,
 } from 'three/tsl'
+import { lampPosition } from './block.js'
 
-// Soft-edged window in the reflection ray. Use the perturbed material normal
-// and roughness, so leather, varnish and brass have different highlights.
-export function windowReflection(local, side) {
-  const ray = reflectVector.mul(vec3(side, 1, side))
-  const t = local.x.add(3.3).div(ray.x.negate().max(0.01))
-  const hit = local.add(ray.mul(t))
-  const blur = roughness.pow(2).mul(t).mul(0.68).add(0.025)
-  const distance = hit.z
-    .add(0.79)
-    .abs()
-    .sub(1.64)
-    .max(hit.y.sub(1.61).abs().sub(1.09))
-  const panel = t
-    .smoothstep(0, 0.17)
-    .mul(distance.smoothstep(blur.negate(), blur).oneMinus())
-  const grazing = cameraPosition
-    .sub(positionWorld)
-    .normalize()
-    .dot(normalWorld)
-    .abs()
-    .oneMinus()
-    .pow(4)
-  return vec3(0.89, 0.93, 1)
-    .mul(panel)
-    .mul(ray.x.negate().smoothstep(0.02, 0.22))
-    .mul(roughness.mul(0.91).oneMinus().pow(2))
-    .mul(grazing.mul(0.35).add(0.076))
+// Follow the reflected ray to the walls of the room. It can find either window,
+// with the sky behind it, or the lamp. The normal and the roughness of the
+// material decide how sharp each of them looks on leather, varnish or brass.
+export function roomReflection(local, side, environment, lamp) {
+  return Fn(() => {
+    const ray = reflectVector.mul(vec3(side, 1, side)).toVar()
+    const soft = roughness.pow(2)
+    const sky = pmremTexture(environment, reflectVector, roughness).rgb
+    const pane = (t, across, up, halfWidth, halfHeight) => {
+      const blur = soft.mul(t).mul(0.7).add(0.02)
+      const edge = across.abs().sub(halfWidth).max(up.abs().sub(halfHeight))
+      return edge
+        .smoothstep(blur.negate(), blur)
+        .oneMinus()
+        .mul(t.smoothstep(0, 0.17))
+    }
+    const t = local.x.add(3.3).div(ray.x.negate().max(0.01))
+    const a = local.add(ray.mul(t))
+    const blinds = a.y.smoothstep(2.05, 2.3).mul(0.6).oneMinus()
+    const garden = pane(t, a.z.add(0.79), a.y.sub(1.63), 1.3, 1.1)
+      .mul(ray.x.negate().smoothstep(0.02, 0.2))
+      .mul(blinds)
+    const s = float(3.2).sub(local.z).div(ray.z.max(0.01))
+    const b = local.add(ray.mul(s))
+    const front = pane(s, b.x.add(1.19), b.y.sub(1.92), 1.33, 0.66).mul(
+      ray.z.smoothstep(0.02, 0.2),
+    )
+    const toLamp = vec3(...lampPosition).sub(local)
+    const along = toLamp.dot(ray).max(0)
+    const miss = toLamp.sub(ray.mul(along)).length()
+    const spread = soft.mul(along).mul(0.9).add(0.04)
+    const bulb = miss
+      .smoothstep(0.26, spread.mul(1.6).add(0.3))
+      .oneMinus()
+      .mul(float(0.3).div(spread.add(0.3)).pow(2))
+    const walls = vec3(0.15, 0.125, 0.1).mul(ray.y.mul(0.35).add(0.75))
+    const light = walls
+      .mul(garden.max(front).oneMinus())
+      .add(sky.mul(garden.max(front)))
+      .add(vec3(4.2, 2.1, 0.75).mul(bulb).mul(lamp))
+    const view = cameraPosition.sub(positionWorld).normalize()
+    const graze = view.dot(normalWorld).abs().oneMinus().pow(5)
+    const base = mix(vec3(0.04), diffuseColor.rgb, metalness)
+    const gloss = roughness.oneMinus().max(0.04)
+    return light.mul(base.add(gloss.sub(base).max(0).mul(graze)))
+  })()
 }
 
 // Integrate sunlit air from the eye to the visible surface, limiting the

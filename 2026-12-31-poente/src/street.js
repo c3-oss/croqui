@@ -1,7 +1,7 @@
 import * as T from 'three/webgpu'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { batch, canvasMap, paint, tileSlope } from './batch.js'
 import {
   homes,
   hinge,
@@ -9,9 +9,15 @@ import {
   fenceAt,
   world,
   trees,
+  distantTrees,
+  terrainAt,
   poles,
-  bounds,
+  square as plaza,
 } from './block.js'
+import { ground, lawnMap, region } from './ground.js'
+import { createMaterials } from './materials.js'
+import { forest, meadow, undergrowth } from './plants.js'
+import { square } from './square.js'
 
 export const plants = [
   'jacaranda_tree',
@@ -20,73 +26,12 @@ export const plants = [
   'flower_empodium',
 ]
 const pi = Math.PI
-const paint = (color, options = {}) =>
-  new T.MeshStandardMaterial({ color, roughness: 0.8, ...options })
-function batch(parent) {
-  const buckets = new Map()
-  function add(m, g, x, y, z, rot = 0) {
-    g.rotateY(rot).translate(x, y, z)
-    if (m.userData.patina) {
-      const position = g.attributes.position
-      const tone = []
-      for (let i = 0; i < position.count; i++) {
-        const height = position.getY(i),
-          x = position.getX(i),
-          z = position.getZ(i)
-        const fade = Math.min(1, Math.max(0.32, 0.32 + height * 1.45))
-        const eave = 1 - 0.42 * Math.max(0, 1 - Math.abs(3.2 - height) / 0.64)
-        const c = fade * eave * (0.94 + 0.055 * Math.sin(x * 13 + z * 4))
-        tone.push(c, c, c * 0.98)
-      }
-      g.setAttribute('color', new T.Float32BufferAttribute(tone, 3))
-      m.vertexColors = true
-    }
-    if (!g.index)
-      g.setIndex(
-        Array.from({ length: g.attributes.position.count }, (_, i) => i),
-      )
-    if (!buckets.has(m)) buckets.set(m, [])
-    buckets.get(m).push(g)
-  }
-  function box(m, x, y, z, w, h, d, angle = 0, tilt = 0) {
-    const g = new T.BoxGeometry(w, h, d, 1, h > 1 ? 8 : 1, 1)
-    const { uv, normal } = g.attributes
-    const size = m.userData.span || 1.6
-    for (let i = 0; i < uv.count; i++) {
-      const width = normal.getX(i) ? d : w,
-        height = normal.getY(i) ? d : h
-      uv.setXY(
-        i,
-        (x + z + uv.getX(i) * width) / size,
-        (y + uv.getY(i) * height) / size,
-      )
-    }
-    add(m, g.rotateZ(tilt), x, y, z, angle)
-  }
-  function finish() {
-    for (const [mat, geos] of buckets) {
-      const obj = new T.Mesh(mergeGeometries(geos), mat)
-      obj.castShadow = !mat.transparent && !mat.isMeshBasicMaterial
-      obj.receiveShadow = true
-      parent.add(obj)
-    }
-  }
-  return { box, add, finish }
-}
-function canvasMap(w, h, draw) {
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  draw(canvas.getContext('2d'))
-  const map = new T.CanvasTexture(canvas)
-  map.colorSpace = T.SRGBColorSpace
-  return map
-}
+
 function numberSign(number) {
   const map = canvasMap(256, 156, (ctx) => {
-    ctx.fillStyle = '#183c49'
+    ctx.fillStyle = '#16323d'
     ctx.fillRect(0, 0, 256, 156)
-    ctx.strokeStyle = '#f4e7c9'
+    ctx.strokeStyle = '#efe2c6'
     ctx.lineWidth = 5
     ctx.strokeRect(10, 10, 236, 136)
     ctx.fillStyle = ctx.strokeStyle
@@ -94,10 +39,32 @@ function numberSign(number) {
     ctx.textAlign = 'center'
     ctx.fillText(number, 128, 119)
   })
-  return paint(0xffffff, { map })
+  return paint(0xffffff, { map, roughness: 0.28 })
+}
+// Hand-painted letters on weathered boards above the corner shop.
+function shopSign(text) {
+  const map = canvasMap(1400, 240, (ctx, w, h) => {
+    ctx.fillStyle = '#e9dcb9'
+    ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = '#8a3324'
+    ctx.lineWidth = 12
+    ctx.strokeRect(22, 22, w - 44, h - 44)
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = 'bold 128px Georgia'
+    ctx.fillStyle = '#2c4a52'
+    ctx.fillText(text, w / 2 + 6, h / 2 + 12)
+    ctx.fillStyle = '#9c3a27'
+    ctx.fillText(text, w / 2, h / 2 + 6)
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = `rgba(90,70,45,${(i % 7) * 0.02})`
+      ctx.fillRect((i * 7919) % w, (i * 104729) % h, 2 + (i % 46), 1 + (i % 3))
+    }
+  })
+  return paint(0xffffff, { map, roughness: 0.7 })
 }
 
-export async function street(read, texture) {
+export async function street(read, texture, sky) {
   const group = new T.Group()
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const vegetation = await Promise.all(
@@ -107,174 +74,36 @@ export async function street(read, texture) {
     ),
   )
   const doors = []
-  const { box, add, finish } = batch(group)
+  const mat = createMaterials(texture)
+  const glass = mat.glass(sky)
+  const outdoors = batch(group)
+  const { box, add, cylinder } = outdoors
   let state = 98
   const rand = () => (state = (state * 16807) % 2147483647) / 2147483647
-  function pbr(file, span, color) {
-    function load(suffix) {
-      const t = texture('surfaces/' + file + '-' + suffix + '.webp')
-      if (suffix === 'Diffuse') t.colorSpace = T.SRGBColorSpace
-      t.wrapS = t.wrapT = T.RepeatWrapping
-      t.anisotropy = 4
-      return t
-    }
-    const m = paint(color, {
-      map: load('Diffuse'),
-      normalMap: load('nor_gl'),
-      roughnessMap: load('Rough'),
-      roughness: 1,
-    })
-    m.userData.span = span
-    return m
-  }
-  const lawn = pbr('grass_ground', 4.1, 0xb0d28e),
-    road = pbr('asphalt_02', 4.7, 0xa2a5aa)
-  const pavement = pbr('concrete_pavement_02', 2.1, 0xe5dacf),
-    tile = pbr('clay_roof_tiles_02', 3.4, 0xcfb9a8)
-  const brick = pbr('brick_wall_005', 2.5, 0xc6ada0),
-    stucco = pbr('wall', 2.7, 0xffffff)
-  const oak = pbr('wood', 1.15, 0xa07043),
-    white = stucco.clone(),
-    doorWood = oak.clone()
-  white.color.set(0xffedd4)
-  doorWood.color.set(0xc48d5b)
-  white.userData.patina = true
-  const dark = paint(0x282320, { metalness: 0.44 }),
-    metal = paint(0xe0ae5b, { roughness: 0.28, metalness: 0.62 })
+  ground(group, outdoors, mat, rand)
+  const { white, brick, tile, oak, iron, brass: metal, dark, pavement } = mat
   const lantern = new T.MeshBasicMaterial({
-    color: new T.Color(3.7, 1.62, 0.55),
+    color: new T.Color(4.6, 2.3, 0.9),
   })
-  const shade = new T.MeshBasicMaterial({
-    map: canvasMap(128, 128, (ctx) => {
-      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-      g.addColorStop(0, '#190e05dd')
-      g.addColorStop(0.5, '#190e056d')
-      g.addColorStop(1, '#190e0500')
-      ctx.fillStyle = g
-      ctx.fillRect(0, 0, 128, 128)
-    }),
-    transparent: true,
-    depthWrite: false,
-  })
-  function shadow(x, z, w, d, y = -0.073) {
-    add(shade, new T.PlaneGeometry(w, d).rotateX(-pi / 2), x, y, z)
+  // Brick walls between the gardens and the fields behind them.
+  const garden = (x0, z0, x1, z1, height = 1.5) => {
+    const w = Math.abs(x1 - x0) || 0.2,
+      d = Math.abs(z1 - z0) || 0.2
+    const x = (x0 + x1) / 2,
+      z = (z0 + z1) / 2
+    box(brick, x, height / 2 - 0.12, z, w, height, d)
+    box(white, x, height - 0.1, z, w + 0.08, 0.07, d + 0.08)
   }
-  box(lawn, 7, -0.24, 10, 90, 0.32, 85)
-  box(road, 7, -0.084, 10.5, 62, 0.058, 4.35)
-  for (const z of [7.65, 13.35]) {
-    box(pavement, 7, -0.068, z, 62, 0.101, 1.41)
-    const curb = z < 10 ? 8.35 : 12.65
-    for (let x = -17; x < 34; x++)
-      box(white, x, -0.05, curb, 0.985, 0.11, 0.135)
-  }
-  // Storm drains, kerb shadows and windblown leaves.
-  const iron = paint(0x473d32, { metalness: 0.34, roughness: 0.68 })
-  const litter = [0xab7323, 0x846323, 0x694023, 0xe2a844].map((c) =>
-    paint(c, { side: T.DoubleSide }),
-  )
-  let noise = 145
-  const next = () => (noise = (noise * 16807) % 2147483647) / 2147483647
-  for (const side of [-1, 1]) {
-    const edge = 10.5 + side * 2.055
-    for (const x of [-5, 4, 14, 20]) {
-      const z = edge - side * 0.127
-      box(dark, x, -0.053, z, 0.64, 0.011, 0.338)
-      for (let i = 0; i < 14; i++)
-        box(iron, x - 0.291 + i * 0.045, -0.044, z, 0.026, 0.016, 0.306)
-      for (const sign of [-1, 1])
-        box(iron, x, -0.041, z + sign * 0.144, 0.642, 0.016, 0.029)
-    }
-    for (let i = 0; i < 650; i++) {
-      const x = next() * 30 - 8,
-        z = edge - side * next() ** 3 * (0.4 + Math.sin(x * 2) ** 2)
-      const len = 0.018 + next() * 0.052
-      const leaf = new T.CircleGeometry(len, 6)
-        .scale(0.45, 1, 1)
-        .rotateX(-pi / 2)
-      leaf.attributes.position.setY(0, 0.009)
-      add(
-        litter[Math.floor(next() * 4)],
-        leaf,
-        x,
-        -0.052 + next() * 0.003,
-        z,
-        next() * pi,
-      )
-    }
-  }
-  // Grass at the path edges. Each blade bends along its own growth direction.
-  const blades = [],
-    tints = []
-  for (let i = 0; i < 41000; i++) {
-    const x = rand() * 34 - 10,
-      z = rand() * 35 - 7
-    if (z > 6.95 && z < 14.05) continue
-    if (
-      homes.some((h) => {
-        const dx = (x - h.x) * h.side,
-          dz = (z - h.z) * h.side
-        return (
-          (Math.abs(dx) < 3.48 && Math.abs(dz) < 3.4) ||
-          (Math.abs(dx - 1.97) < 0.75 && dz > 3.18)
-        )
-      })
-    )
-      continue
-    const k = rand() * 0.62 + 0.4
-    for (let j = 0; j < 3; j++) {
-      const a = rand() * pi * 2,
-        c = Math.cos(a),
-        s = Math.sin(a),
-        h = 0.038 + rand() * 0.103
-      blades.push(
-        x - 0.011 * c,
-        -0.085,
-        z - 0.011 * s,
-        x + 0.011 * c,
-        -0.085,
-        z + 0.011 * s,
-        x + 0.055 * s,
-        h - 0.08,
-        z + 0.055 * c,
-      )
-      tints.push(
-        0.06,
-        0.073,
-        0.016,
-        0.065,
-        0.078,
-        0.015,
-        k * 0.36,
-        k * 0.43,
-        k * 0.092,
-      )
-    }
-  }
-  const tuft = new T.BufferGeometry()
-  tuft.setAttribute('position', new T.Float32BufferAttribute(blades, 3))
-  tuft.setAttribute('color', new T.Float32BufferAttribute(tints, 3))
-  tuft.computeVertexNormals()
-  const grass = new T.Mesh(
-    tuft,
-    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
-  )
-  grass.receiveShadow = true
-  group.add(grass)
-  // A low perimeter wall marks the ends of the lane.
-  for (const x of [bounds[0], bounds[2]]) {
-    box(brick, x, 0.38, 10.5, 0.22, 0.93, 33.3)
-    box(white, x, 0.87, 10.5, 0.29, 0.073, 33.3)
-  }
-  for (const z of [bounds[1], bounds[3]]) {
-    box(brick, 7, 0.63, z, 30, 1.48, 0.18)
-    box(white, 7, 1.39, z, 30, 0.084, 0.24)
-  }
+  garden(-20, -6.1, 31.6, -6.1)
+  garden(-20, 27.1, 31.6, 27.1)
+  garden(-20, -6.1, -20, 6.72)
+  garden(-20, 14.28, -20, 27.1)
   for (const [x, z] of poles) {
-    add(oak, new T.CylinderGeometry(0.08, 0.126, 6.75, 16), x, 3.35, z)
-    box(oak, x, 6.12, z, 0.125, 0.135, 1.63)
+    cylinder(oak, x, 3.35, z, 0.08, 0.126, 6.75, 16, 0.62)
+    box(oak, x, 6.12, z, 0.125, 0.135, 1.63, 0, 0, 0.55)
     for (const d of [-0.64, 0, 0.64])
-      add(dark, new T.CylinderGeometry(0.05, 0.06, 0.15, 10), x, 6.25, z + d)
-    shadow(x, z, 1.55, 1, -0.015)
+      cylinder(dark, x, 6.25, z + d, 0.05, 0.06, 0.15, 10)
+    cylinder(mat.stone, x, 0.02, z, 0.17, 0.2, 0.12, 14, 0.8)
   }
   for (let j = 1; j < poles.length; j++)
     for (const dz of [-0.64, 0, 0.64]) {
@@ -282,22 +111,21 @@ export async function street(read, texture) {
         b = poles[j][0]
       const path = new T.CatmullRomCurve3([
         new T.Vector3(a, 6.33, z + dz),
-        new T.Vector3((a + b) * 0.5, 5.63, z + dz),
+        new T.Vector3(a * 0.75 + b * 0.25, 5.8 + dz * 0.05, z + dz),
+        new T.Vector3((a + b) * 0.5, 5.63 + dz * 0.06, z + dz),
+        new T.Vector3(a * 0.25 + b * 0.75, 5.8 + dz * 0.05, z + dz),
         new T.Vector3(b, 6.33, z + dz),
       ])
-      add(dark, new T.TubeGeometry(path, 24, 0.013, 5), 0, 0, 0)
+      add(dark, new T.TubeGeometry(path, 24, 0.011, 5))
     }
   for (const [id, home] of homes.entries()) {
     const house = new T.Group()
     house.position.set(home.x, 0, home.z)
     house.rotation.y = home.side === 1 ? 0 : pi
     group.add(house)
-    const wall = stucco.clone(),
-      trim = oak.clone()
-    wall.color.set(home.paint)
-    trim.color.set(home.trim)
-    wall.userData.patina = trim.userData.patina = true
-    const { box, add, finish } = batch(house)
+    const wall = mat.wall(home.paint),
+      trim = mat.wood(home.trim)
+    const { box, add, cylinder, finish } = batch(house)
     // Full-depth walls, with real cut-outs at both windows and the doorway.
     box(wall, 0, 1.59, -3.28, 6.9, 3.22, 0.15)
     box(wall, 3.38, 1.59, 0, 0.15, 3.22, 6.42)
@@ -318,6 +146,10 @@ export async function street(read, texture) {
     ])
       box(wall, (a + b) / 2, (low + high) / 2, 3.28, b - a, high - low, 0.15)
     box(brick, 0, -0.105, 0, 6.95, 0.19, 6.84)
+    const pane = (x, y, z, w, h, turn) =>
+      add(glass, new T.PlaneGeometry(w, h), x, y, z, turn)
+    pane(-1.19, 1.92, 3.27, 2.66, 1.32, 0)
+    pane(-3.365, 1.63, -0.79, 3.4, 2.25, -pi / 2)
     for (const x of [-3.33, 3.33]) box(white, x, 1.57, 3.37, 0.205, 3.14, 0.105)
     for (const x of [-2.55, 0.17]) box(white, x, 1.92, 3.37, 0.106, 1.48, 0.13)
     for (const y of [1.22, 2.61]) box(white, -1.19, y, 3.38, 2.93, 0.099, 0.19)
@@ -344,10 +176,11 @@ export async function street(read, texture) {
       box(white, x, 2.611, 3.85, 0.218, 0.094, 0.218)
     }
     box(white, 1.97, 2.686, 3.87, 2.1, 0.135, 1.11)
-    box(tile, 1.97, 2.817, 3.87, 1.19, 0.114, 2.21, pi / 2, 0.126)
-    // Gables, terracotta eaves, ridge cap, a vent and chimney.
-    const rise = [1.14, 1.47, 1.34, 1.07][id]
+    add(tile, tileSlope(1.2, 2.2, 0.2, rand), 1.97, 2.89, 3.34, -pi / 2)
+    // Gables, clay tiles laid one by one, a vent and a chimney.
+    const rise = [1.14, 1.47, 1.34, 1.07, 1.3, 1.2, 1.1, 1.42][id]
     const slope = Math.atan(rise / 3.46)
+    const run = 3.94 / Math.cos(slope)
     box(white, 0, 3.187, 0, 7.45, 0.122, 7.19)
     for (const sign of [-1, 1]) {
       const shape = new T.Shape()
@@ -355,63 +188,90 @@ export async function street(read, texture) {
       shape.lineTo(3.46, 0)
       shape.lineTo(0, rise)
       shape.closePath()
+      const gable = new T.ExtrudeGeometry(shape, {
+        depth: 0.093,
+        bevelEnabled: false,
+      })
+      gable.attributes.uv.array.forEach((v, i, all) => (all[i] = v / 2.7))
+      add(wall, gable, 0, 3.23, sign * 3.32)
+      const middle = [sign * 1.92, 3.25 + rise * 0.445]
+      box(dark, ...middle, 0, run, 0.06, 7.64, 0, -sign * slope)
       add(
-        wall,
-        new T.ExtrudeGeometry(shape, { depth: 0.093, bevelEnabled: false }),
-        0,
-        3.23,
-        sign * 3.32,
-      )
-      box(
         tile,
-        sign * 1.92,
-        3.25 + rise * 0.445,
+        tileSlope(run, 7.7, slope, rand),
+        sign * 0.02,
+        3.31 + rise,
         0,
-        3.95 / Math.cos(slope),
-        0.162,
-        7.69,
-        0,
-        -sign * slope,
+        sign > 0 ? 0 : pi,
       )
       box(
         white,
-        sign * 1.92,
-        3.21 + rise * 0.445,
-        3.87,
-        3.98 / Math.cos(slope),
-        0.18,
-        0.108,
+        middle[0],
+        middle[1] - 0.06,
+        3.86,
+        run,
+        0.17,
+        0.1,
         0,
         -sign * slope,
       )
       box(
         trim,
-        sign * 1.92,
-        3.31 + rise * 0.445,
-        3.89,
-        3.98 / Math.cos(slope),
-        0.06,
-        0.139,
+        middle[0],
+        middle[1] + 0.045,
+        3.88,
+        run,
+        0.05,
+        0.13,
         0,
         -sign * slope,
       )
+      // Rafters show under the eaves.
+      for (let i = 0; i < 11; i++)
+        box(
+          trim,
+          sign * 3.62,
+          3.245,
+          -3.4 + i * 0.68,
+          0.62,
+          0.085,
+          0.075,
+          0,
+          -sign * slope,
+          0.8,
+        )
     }
-    add(
-      tile,
-      new T.CylinderGeometry(0.133, 0.133, 7.92, 16).rotateX(pi / 2),
-      0,
-      3.29 + rise,
-      0,
-    )
+    for (let i = 0; i < 19; i++) {
+      const cap = new T.CylinderGeometry(0.125, 0.14, 0.46, 12, 1, true, 0, pi)
+      const shade = 0.72 + rand() * 0.42
+      add(
+        tile,
+        cap
+          .rotateZ(pi / 2)
+          .rotateY(pi / 2)
+          .rotateX(0.035),
+        (rand() - 0.5) * 0.02,
+        3.345 + rise,
+        -3.66 + i * 0.407,
+        0,
+        shade,
+      )
+    }
     box(brick, 2.11, 3.98, -1.79, 0.57, 1.54, 0.62)
     box(white, 2.11, 4.75, -1.79, 0.72, 0.134, 0.77)
+    box(dark, 2.11, 4.83, -1.79, 0.42, 0.05, 0.46)
     box(trim, 0, 3.62, 3.39, 0.68, 0.436, 0.088)
     for (let i = 0; i < 5; i++)
       box(white, 0, 3.47 + i * 0.074, 3.44, 0.57, 0.033, 0.04)
+    if (home.number === 26) {
+      const board = shopSign('ARMAZÉM  POENTE')
+      box(oak, -1.19, 2.98, 3.47, 3.34, 0.56, 0.06, 0, 0, 0.6)
+      add(board, new T.PlaneGeometry(3.24, 0.5), -1.19, 2.98, 3.505)
+    }
     const gate = fenceAt(home)
     for (const edge of [-1, 1]) {
       const x = edge * 3.436
-      box(white, x, 1.525, 2.94, 0.072, 3.08, 0.072)
+      cylinder(white, x, 1.525, 2.94, 0.038, 0.038, 3.08, 12)
       for (const y of [0.25, 1.85, 2.95])
         box(dark, x, y, 2.94, 0.089, 0.026, 0.086)
     }
@@ -419,8 +279,22 @@ export async function street(read, texture) {
       const count = Math.ceil((b - a) / 0.159)
       for (let i = 0; i <= count; i++) {
         const x = a + ((b - a) * i) / count
-        box(white, x, 0.38, gate, 0.112, 0.93, 0.046)
-        box(white, x, 0.845, gate, 0.079, 0.079, 0.046, 0, pi / 4)
+        const lean = (rand() - 0.5) * 0.03,
+          tone = 0.78 + rand() * 0.28,
+          drop = rand() * 0.025
+        box(white, x, 0.38 - drop, gate, 0.108, 0.93, 0.03, 0, lean, tone)
+        box(
+          white,
+          x - lean * 0.46,
+          0.845 - drop,
+          gate,
+          0.0764,
+          0.0764,
+          0.03,
+          0,
+          pi / 4,
+          tone,
+        )
       }
       for (const y of [0.205, 0.693])
         box(trim, (a + b) / 2, y, gate - 0.053, b - a, 0.071, 0.059)
@@ -440,6 +314,8 @@ export async function street(read, texture) {
       gate - 3.36 + 0.26,
     )
     box(oak, 1.97, 0.002, 3.305, 1.18, 0.014, 0.34)
+    // A garden tap, and a meter box by the door.
+    box(iron, 2.96, 1.5, 3.42, 0.24, 0.34, 0.11)
     finish()
     const door = new T.Group()
     door.position.set(hinge.x, 0, hinge.z)
@@ -448,7 +324,7 @@ export async function street(read, texture) {
     for (const side of [-1, 1]) {
       for (const y of [0.59, 1.66])
         for (const x of [-0.82, -0.32]) {
-          leaf.box(doorWood, x, y, side * 0.043, 0.416, 0.912, 0.03)
+          leaf.box(oak, x, y, side * 0.043, 0.416, 0.912, 0.03, 0, 0, 1.25)
           leaf.box(oak, x, y, side * 0.06, 0.357, 0.85, 0.016)
         }
       leaf.box(metal, -1, 1.04, side * 0.055, 0.086, 0.25, 0.042)
@@ -464,74 +340,105 @@ export async function street(read, texture) {
     house.add(door)
     doors.push(door)
   }
-  finish()
-  // Keep the transforms of each compressed mesh, but strip nursery spacing.
-  const instances = new Map()
-  function plant(species, variant, x, y, z, scale) {
-    const root = vegetation[species].children[variant]
-    if (!instances.has(root)) instances.set(root, [])
-    const pose = new T.Object3D()
-    pose.position.set(x, y, z)
-    pose.rotation.y = rand() * 2 * pi
-    pose.scale.set(
+  square(group, outdoors, mat, glass, rand)
+  outdoors.finish()
+  // Shrubs, ferns and flowers around the houses and in the beds of the square.
+  const placements = []
+  const plant = (kind, variant, x, y, z, scale) =>
+    placements.push([
+      kind,
+      variant,
+      x,
+      y,
+      z,
+      rand() * 2 * pi,
       scale,
-      scale * (species === 0 ? 1.32 : 0.92 + 0.2 * rand()),
-      scale,
-    )
-    pose.updateMatrix()
-    instances.get(root).push(pose.matrix)
-  }
-  for (const [x, z, s] of trees) {
-    plant(0, 0, x, -0.111, z, s)
-    shadow(x, z, 4.7, 4.7)
-  }
+      0.9 + 0.25 * rand(),
+    ])
   for (const h of homes) {
     for (let i = 0; i < 8; i++) {
       const { x, z } = world(-2.53 + i * 0.38, 3.614, h)
-      plant(2, i % 4, x, 0.594, z, 0.73)
-      plant(3, i % 5, x, 0.602, z + 0.115 * h.side, 1.51)
+      plant(2, i, x, 0.594, z, 0.73)
+      plant(3, i, x, 0.602, z + 0.115 * h.side, 1.51)
     }
-    for (let i = 0; i < 6; i++) {
-      const { x, z } = world(i < 3 ? -3.99 : 3.96, -2.54 + 2.25 * (i % 3), h)
-      plant(1, i % 4, x, -0.1, z, 0.75 + rand() * 0.47)
-      shadow(x, z, 2.6, 2.6)
-    }
-    for (let i = 0; i < 12; i++) {
-      const { x, z } = world(-4.28 + i * 0.419, fenceAt(h) - 0.51, h)
-      plant(3, i % 5, x, -0.091, z, 1.54)
-      if (i % 3 === 0) plant(2, i % 4, x, -0.091, z, 0.82)
-    }
-  }
-  for (const [root, poses] of instances) {
-    root.updateWorldMatrix(true, true)
-    const offset = new T.Matrix4().makeTranslation(
-      -root.position.x,
-      0,
-      -root.position.z,
-    )
-    root.traverse((obj) => {
-      if (!obj.isMesh) return
-      const material = obj.material.alphaTest
-        ? new T.MeshLambertMaterial({
-            map: obj.material.map,
-            alphaTest: 0.29,
-            side: T.DoubleSide,
-          })
-        : obj.material
-      const mesh = new T.InstancedMesh(obj.geometry, material, poses.length)
-      poses.forEach((m, i) =>
-        mesh.setMatrixAt(
-          i,
-          m.clone().multiply(offset).multiply(obj.matrixWorld),
-        ),
+    for (let i = 0; i < 10; i++) {
+      const { x, z } = world(
+        (i < 5 ? -3.99 : 3.96) + (rand() - 0.5) * 0.3,
+        -2.9 + 1.25 * (i % 5),
+        h,
       )
-      mesh.castShadow = mesh.receiveShadow = true
-      if (mesh.material.alphaTest) {
-        mesh.material.alphaTest = 0.29
-        mesh.material.color.multiplyScalar(1.26)
-      }
-      group.add(mesh)
-    })
+      plant(1, i, x, -0.1, z, 0.65 + rand() * 0.55)
+      if (i % 2) plant(2, i, x + 0.3, -0.09, z + 0.4, 0.75)
+    }
+    for (let i = 0; i < 24; i++) {
+      const at = -4.5 + i * 0.235 + (rand() - 0.5) * 0.1
+      const { x, z } = world(at, fenceAt(h) - 0.38 - rand() * 0.3, h)
+      plant(3, i, x, -0.091, z, 1.3 + rand() * 0.6)
+      if (i % 4 === 0) plant(2, i, x, -0.091, z, 0.82)
+    }
   }
-  return { group, doors }
+  for (let i = 0; i < 150; i++) {
+    const a = (i / 150) * 2 * pi
+    const cos = Math.cos(a) * 7.15,
+      sin = Math.sin(a) * 7.15
+    if (Math.abs(cos) < 2.15 || Math.abs(sin) < 2.15) continue
+    const x = plaza.x + cos,
+      z = plaza.z + sin
+    plant(3, i, x, 0, z, 1.35 + rand() * 0.5)
+    if (i % 5 === 0)
+      plant(1, i, x + cos * 0.11, 0, z + sin * 0.11, 0.6 + rand() * 0.3)
+    if (i % 3 === 0) plant(2, i, x + cos * 0.06, 0, z + sin * 0.06, 0.8)
+  }
+  for (const z of [-3.6, 24.6])
+    for (let x = 41.6; x < 67.6; x += 0.85)
+      if (Math.abs(x - plaza.x) > 2.1)
+        plant(
+          1,
+          Math.round(x * 3),
+          x,
+          0,
+          z + (rand() - 0.5) * 0.3,
+          0.62 + rand() * 0.25,
+        )
+  // Scrub along the brow of the hill below the lookout.
+  for (let i = 0; i < 46; i++) {
+    const x = -35.4 - rand() * 9,
+      z = -6 + rand() * 33
+    plant(
+      rand() < 0.6 ? 1 : 2,
+      i,
+      x,
+      terrainAt(x, z) - 0.05,
+      z,
+      0.8 + rand() * 0.9,
+    )
+  }
+  const shrubs = undergrowth(vegetation, placements)
+  group.add(shrubs.group)
+  const touch = globalThis.matchMedia?.('(pointer: coarse)').matches
+  group.add(meadow(lawnMap(), region, touch))
+  const slopes = []
+  for (let i = 0; i < 62; i++) {
+    const x = -74 - rand() ** 1.3 * 170,
+      z = -120 + rand() * 260
+    slopes.push([x, z, 0.26 + rand() * 0.26, rand() < 0.16 ? 0.8 : 0])
+  }
+  const grove = forest(
+    vegetation[0],
+    trees.map(([x, z, s, bloom]) => [x, z, s, bloom, x > 40 ? 0 : -0.1]),
+    [...distantTrees, ...slopes].map(([x, z, s, bloom]) => [
+      x,
+      z,
+      s,
+      bloom,
+      terrainAt(x, z) - 0.1,
+    ]),
+    rand,
+  )
+  group.add(grove.group)
+  function follow(x, z) {
+    shrubs.update(x, z)
+    return grove.update(x, z)
+  }
+  return { group, doors, follow }
 }

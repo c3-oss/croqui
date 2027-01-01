@@ -74,15 +74,21 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
   const wood = surface('wood', 0xe8af7b, 0.78, 0.72)
   const dark = wood.clone()
   dark.color.set(0x996952)
-  const plaster = surface('wall', 0xfff6ec, 1, 0.45)
+  const plaster = surface('wall', 0xfff6ec, 1, 0.3)
+  plaster.name = 'plaster'
+  const ceiling = material(0xefe8dc, { roughness: 0.95 })
   const green = plaster.clone()
   green.color.set(home.wall)
-  const floor = surface(
-    'floor',
-    [0xeecaa2, 0xd6ae88, 0xe0d0c1, 0xc59e74][index],
-    0.67,
-    1.1,
-  )
+  // The kitchen and the shop have cement tiles. The other rooms have parquet.
+  const tiled = index === 5 || index === 7
+  const floor = tiled
+    ? surface('ladrilho', 0xffffff, 1, 0.7)
+    : surface(
+        'floor',
+        [0xeecaa2, 0xd6ae88, 0xe0d0c1, 0xc59e74, 0xe2c09a, 0, 0xcfa27c][index],
+        0.67,
+        1.1,
+      )
   floor.name = 'floor'
   const cream = material(0xefe0c4)
   const gold = material(0xd39b57, { metalness: 0.52, roughness: 0.36 })
@@ -170,8 +176,8 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
     })
   }
   // Oak parquet, lime plaster, picture rails and a recessed garden window.
-  plane(floor, 0, 0, 0, 6.6, 6.4, 0, -pi / 2, 2.45, 0.035)
-  plane(plaster, 0, 3.12, 0, 6.6, 6.4, 0, pi / 2, 2)
+  plane(floor, 0, 0, 0, 6.6, 6.4, 0, -pi / 2, tiled ? 8 : 2.45, 0.035)
+  plane(ceiling, 0, 3.12, 0, 6.6, 6.4, 0, pi / 2, 2)
   plane(green, 0, 1.56, -3.2, 6.6, 3.12, 0, 0, 1.65)
   const [left, right, bottom, top, front] = streetWindow
   function panel(a, b, c, d) {
@@ -298,22 +304,22 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
   let state = 19
   const random = () => (state = (state * 16807) % 2147483647) / 2147483647
   // The seating group.
-  plane(
-    material([0xb79786, 0x849987, 0xcbab81, 0x9497a4][index], {
-      map: tex('rug.webp'),
-      roughness: 1,
-      name: 'rug',
-    }),
-    -0.15,
-    0.012,
-    -0.65,
-    3.88,
-    2.39,
-    0,
-    -pi / 2,
-    1,
-    0.03,
-  )
+  if (!tiled)
+    plane(
+      material(
+        [0xb79786, 0x849987, 0xcbab81, 0x9497a4, 0xa98d93, 0, 0x8c9a91][index],
+        { map: tex('rug.webp'), roughness: 1, name: 'rug' },
+      ),
+      -0.15,
+      0.012,
+      -0.65,
+      3.88,
+      2.39,
+      0,
+      -pi / 2,
+      1,
+      0.03,
+    )
   if (index === 0) {
     place(0, -0.4, 0, -2.44, 0, 1.39)
     place(1, 2.04, 0.003, -0.57, -1.96, 0.95)
@@ -344,6 +350,61 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
     place(8, -0.21, 1.37, -2.74, 0, 0.88)
     place(17, 2.48, 0, -2.78)
     place(20, 2.49, -0.095, 0.23, -1.7)
+  } else if (index === 4) {
+    // Bedroom, with a suitcase that nobody has unpacked.
+    place(16, -0.32, 0, -2.56, 0, 1.1)
+    place(12, -0.95, 0.52, -2.62, 0.3, 0.86)
+    place(15, 2.78, 0, -1.29, -pi / 2, 1.3)
+    place(9, 2.83, 1.53, -1.6, 0, 0.9)
+    place(23, 2.8, 1.53, -0.92, 0.4, 0.6)
+    place(17, 2.6, 0, -2.78, 0, 0.98)
+    place(21, 0.13, 0.014, -0.78, 0.38)
+    place(20, -1.75, -0.09, -0.68, 1.29, 1.08)
+  } else if (index === 5) {
+    place(13, -0.32, 0, -0.57, 0, 0.86)
+    for (const z of [-1.49, 0.35])
+      for (const x of [-0.95, 0.3]) place(14, x, 0, z, z > 0 ? pi - 0.11 : 0.09)
+    place(9, -0.66, 0.824, -0.6, 0.4, 0.66)
+    place(23, 0.16, 0.824, -0.5, 0, 0.5)
+    for (const x of [-1.61, -0.1]) place(15, x, 0, -2.74, 0, 1.16)
+    place(25, -1.58, 1.37, -2.76, 0, 0.7)
+    place(24, 0.08, 1.37, -2.74, 0, 1.2)
+    place(18, 2.86, 0, 1.18, -pi / 2)
+    for (const y of [0.54, 1.01, 1.5]) tins(2.86, y, 0.7, pi / 2)
+  } else if (index === 6) {
+    // Records on the shelves and two chairs in front of the boombox.
+    place(18, -0.15, 0, -2.78)
+    place(18, -1.57, 0, -2.78)
+    for (const x of [-2.1, -0.65])
+      for (const y of [0.54, 1.01, 1.5]) records(x, y, -2.74)
+    place(1, 1.68, 0, -0.63, -1.38)
+    place(1, -1.72, 0, -0.6, 1.5)
+    place(2, -0.06, 0.012, -0.71, 0, 0.75)
+    place(5, 2.72, 0, 1.2, -pi / 2)
+    place(8, 2.74, 1.087, 1.2, -pi / 2, 1.1)
+    place(3, 2.5, 0, -2.5, 1.1, 1.05)
+  } else if (index === 7) {
+    // The corner shop: a counter in front of shelves of bottles and tins.
+    for (const x of [-0.15, -1.57]) place(18, x, 0, -2.78)
+    place(25, -1.6, 1.01, -2.76, 0, 0.85)
+    place(25, -0.1, 1.5, -2.76, pi, 0.85)
+    for (const [x, y] of [
+      [-2.06, 0.54],
+      [-0.66, 0.54],
+      [-0.66, 1.01],
+      [-2.06, 1.5],
+    ])
+      tins(x, y, -2.76)
+    for (const z of [-1.12, 0.33]) {
+      place(18, 2.86, 0, z, -pi / 2)
+      for (const y of [0.54, 1.01, 1.5]) tins(2.86, y, z - 0.48, pi / 2)
+    }
+    place(19, -0.9, 0, -0.9, 0, 1.24)
+    place(24, -1.66, 0.681, -0.92, 0.6, 1.2)
+    place(9, -0.12, 0.681, -0.95, 0, 0.62)
+    crate(-2.2, 0, 0.2, 0.1)
+    crate(-2.16, 0.33, 0.24, -0.12)
+    crate(-1.62, 0, 0.38, 0.7)
   } else {
     place(16, -0.32, 0, -2.56, 0, 1.1)
     place(19, -1.93, 0, -0.41, pi / 2, 1.24)
@@ -371,8 +432,69 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
       box(gold, x + k * 0.062, y + 0.058, z + 0.097, 0.059, 0.008, 0.003)
     }
   }
+  // Two rows of tins with paper labels, along X or along Z.
+  function tins(x, y, z, turn = 0) {
+    for (let k = 0; k < 11; k++)
+      for (const row of [-0.055, 0.055]) {
+        if (random() < 0.12) continue
+        const r = 0.034 + random() * 0.014,
+          h = 0.1 + random() * 0.1
+        const u = k * 0.098,
+          v = row + (random() - 0.5) * 0.02
+        const px = turn ? x + v : x + u,
+          pz = turn ? z + u : z + v
+        cylinder(gold, px, y + h / 2, pz, r, r, h)
+        cylinder(
+          inks[Math.floor(random() * inks.length)],
+          px,
+          y + h / 2,
+          pz,
+          r + 0.001,
+          r + 0.001,
+          h * 0.8,
+        )
+      }
+  }
+  function records(x, y, z) {
+    for (let k = 0; k < 74; k++)
+      box(
+        inks[Math.floor(random() * inks.length)],
+        x + k * 0.0134,
+        y + 0.157,
+        z + random() * 0.012,
+        0.0112,
+        0.314,
+        0.314,
+        0,
+        0.32,
+      )
+  }
+  function crate(x, y, z, turn) {
+    const cos = Math.cos(turn),
+      sin = Math.sin(turn)
+    const part = (u, h, v, w, t, d) =>
+      box(
+        wood,
+        x + cos * u + sin * v,
+        y + h,
+        z - sin * u + cos * v,
+        w,
+        t,
+        d,
+        turn,
+      )
+    for (const s of [-1, 1]) {
+      for (let k = 0; k < 3; k++) {
+        part(0, 0.06 + k * 0.1, s * 0.16, 0.5, 0.082, 0.014)
+        part(s * 0.25, 0.06 + k * 0.1, 0, 0.014, 0.082, 0.32)
+      }
+      for (const t of [-1, 1])
+        part(s * 0.23, 0.16, t * 0.145, 0.035, 0.31, 0.025)
+    }
+    for (let k = -2; k <= 2; k++) part(0, 0.014, k * 0.064, 0.5, 0.012, 0.056)
+  }
   if (index === 0) place(3, -2.37, 0.012, -2.16, 0.35, 1.3)
-  if (index !== 3) {
+  if (index !== 3 && index !== 7) {
     place(11, -2.46, 0, 0.58, 0.14, 1.14)
     if (index === 0) place(4, -2.47, 0.625, 0.58, 1.2, 0.81)
     else place(24, -2.44, 0.625, 0.58, 0, 1.65)
@@ -480,16 +602,17 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
       }
     }
   }
-  if (index !== 1)
+  if (![1, 6, 7].includes(index))
     picture(
-      [11396, 0, 10796, 10496][index],
+      [11396, 0, 10796, 10496, 11396, 10796][index],
       -0.39,
       index === 0 ? 1.919 : 2.22,
       -3.2,
       index === 0 ? 1.8 : 1.36,
       index === 0 ? 1.075 : 0.94,
     )
-  if (index !== 3) picture(10496, 3.3, 1.8, -0.5, 1.24, 0.87, -pi / 2)
+  if (![3, 4, 7].includes(index))
+    picture(10496, 3.3, 1.8, -0.5, 1.24, 0.87, -pi / 2)
   picture(10796, -3.3, 1.77, 2.11, 0.96, 0.68, pi / 2)
   if (index === 0) {
     place(5, -0.62, 0, 2.59, pi, 1)

@@ -4,6 +4,9 @@ import {
   homes,
   nearestAction,
   interact,
+  heightAt,
+  places,
+  stand,
   animateDoors,
 } from './block.js'
 import { createView } from './render.js'
@@ -21,15 +24,22 @@ const actionButton = $('#action'),
   outside = $('#outside')
 let torchOn = false,
   currentLocation = -2,
+  currentPlace = '',
   activeLabel = ''
 function updateHUD() {
   const location = houseAt(player)
-  if (currentLocation !== location) {
+  const place =
+    places.find(
+      ([, x, z, u, v]) =>
+        player.x > x && player.x < u && player.z > z && player.z < v,
+    )?.[0] ?? 'Rua dos Jacarandás'
+  if (currentLocation !== location || currentPlace !== place) {
     currentLocation = location
+    currentPlace = place
     const house = homes[location]
     $('#where').textContent = house
       ? 'Nº ' + house.number + '  ·  ' + house.name
-      : 'Rua dos Jacarandás'
+      : place
     bulb.hidden = !house
   }
   if (location >= 0)
@@ -60,7 +70,7 @@ torch.onclick = () => {
   dirty = true
 }
 outside.onclick = (e) => {
-  Object.assign(player, { x: -3, z: 9.1, yaw: -2.32, pitch: 0 })
+  Object.assign(player, { x: -3, z: 9.1, yaw: -2.32, pitch: 0, seat: null })
   dirty = true
   enterRoom(e.pointerType === 'touch' || coarse.matches)
 }
@@ -170,7 +180,7 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyL') bulb.click()
     if (e.code === 'KeyF') full.click()
     if (e.code === 'KeyR') {
-      Object.assign(player, start)
+      Object.assign(player, start, { seat: null })
       dirty = true
     }
   }
@@ -233,15 +243,34 @@ stick.onlostpointercapture = () => {
   stickId = undefined
   stick.firstElementChild.style.transform = ''
 }
-function draw() {
-  view.camera.position.set(player.x, 1.48, player.z)
+let eye = 1.48
+function draw(dt = 0) {
+  const goal = player.seat ? 1.16 : 1.48 + heightAt(player.x, player.z)
+  eye += (goal - eye) * (dt ? 1 - Math.exp(-dt * 9) : 1)
+  view.camera.position.set(player.x, eye, player.z)
   view.camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ')
+  view.camera.updateMatrixWorld()
   view.update(player, torchOn)
-  view.draw()
+  view.draw(dt)
   dirty = false
 }
 let time = 0,
-  pending = false
+  pending = false,
+  still = 0,
+  drawn = 0,
+  detail = 1,
+  slow = 0
+// Lower the resolution in steps while the picture stays below 40 frames a second.
+function pace(now) {
+  const gap = now - drawn
+  drawn = now
+  if (gap > 400 || detail <= 0.5) return
+  slow = slow * 0.96 + (gap > 25 ? 0.04 : 0)
+  if (slow < 0.72) return
+  detail = Math.max(0.5, detail - 0.15)
+  slow = 0
+  view.setDetail(detail)
+}
 function tick(now) {
   const dt = Math.min((now - time) / 1000, 0.06)
   time = now
@@ -252,6 +281,7 @@ function tick(now) {
     const h = axis('ArrowRight', 'ArrowLeft'),
       v = axis('ArrowDown', 'ArrowUp')
     if (h || v) look(h * 1.7 * dt, v * 1.35 * dt)
+    if ((x || z) && player.seat) stand(player)
     if (x || z) {
       walk(
         player,
@@ -266,8 +296,12 @@ function tick(now) {
   }
   if (playing && animateDoors(states, player, dt)) dirty = true
   if (dirty) updateHUD()
-  if (dirty && !pending) {
-    draw()
+  // The leaves keep moving during the walk. On the menu, a few more frames
+  // settle the picture and then it rests.
+  still = dirty || playing ? 0 : still + 1
+  if (still < 40 && !pending) {
+    draw(dt)
+    if (playing) pace(now)
     const completion = view.ready()
     if (completion) {
       pending = true
@@ -289,6 +323,7 @@ async function init() {
   enter.disabled = outside.disabled = bulb.disabled = torch.disabled = false
   updateHUD()
   enter.firstElementChild.textContent = 'Entrar na sala'
+  if (import.meta.env.DEV) window.poente = { player, states, view, draw }
   requestAnimationFrame(tick)
 }
 init().catch((error) => {
