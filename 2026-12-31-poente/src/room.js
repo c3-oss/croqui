@@ -182,6 +182,22 @@ export async function buildRoom(read, loadTexture, index = 0, pieces = null) {
   // Oak parquet, lime plaster, picture rails and a recessed garden window.
   plane(floor, 0, 0, 0, 6.6, 6.4, 0, -pi / 2, tiled ? 8 : 2.45, 0.035)
   plane(ceiling, 0, 3.12, 0, 6.6, 6.4, 0, pi / 2, 2)
+  // A half-height walnut lining under the paper. The bookcase covers the
+  // right hand side of the living room wall.
+  if ([0, 2, 4].includes(index)) {
+    green.name = 'wallpaper'
+    const right = index === 0 ? 1.86 : 3.3
+    const w = right + 3.3
+    const middle = right - w / 2
+    box(dark, middle, 0.56, -3.19, w, 0.8, 0.02)
+    const boards = Math.round(w / 0.16)
+    for (let i = 0; i < boards; i++) {
+      const x = -3.3 + ((i + 0.5) * w) / boards
+      box(wood, x, 0.55, -3.174, w / boards - 0.005, 0.77, 0.018)
+    }
+    box(dark, middle, 0.945, -3.17, w, 0.069, 0.06)
+    box(wood, middle, 0.987, -3.16, w, 0.023, 0.08)
+  }
   plane(green, 0, 1.56, -3.2, 6.6, 3.12, 0, 0, 1.65)
   const [left, right, bottom, top, front] = streetWindow
   function panel(a, b, c, d) {

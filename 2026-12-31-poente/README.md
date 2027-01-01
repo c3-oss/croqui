@@ -83,7 +83,7 @@ blocks its path. The visitor stays inside the overlapping rectangles in
 
 | File | What it builds |
 | --- | --- |
-| `src/room.js` | The eight interiors, grouped by material |
+| `src/room.js`, `src/wallpaper.js` | The eight interiors, walnut panelling and a repeating floral print |
 | `src/street.js` | Facades, tiled roofs, gardens, fences and wires |
 | `src/square.js` | Benches, lampposts, bandstand, lookout, chapel and townhouses |
 | `src/ground.js` | Terrain, asphalt, setts, mosaic paving, kerbs, beds and petals |
@@ -95,20 +95,25 @@ blocks its path. The visitor stays inside the overlapping rectangles in
 
 The 33 local models use Meshopt compression and WebP textures. The crowns of
 the jacarandas are rebuilt from the leaves of the scan, and their flowers are
-drawn in code. Light passes through the leaves. Grass grows in a square of 28 m
-that follows the visitor. The town leaves out distant shrubs and small objects
+drawn in code. Light passes through the leaves. Grass grows in a 17 m square
+that follows the visitor. The blades taper off towards the edge and stay
+rooted in the world. The town leaves out distant shrubs and small objects
 behind distant windows.
 
 Each `public/light*.bin` stores indirect light in RGB and a lamp contribution
 in the fourth channel, in mesh and vertex order. The ray pass samples both
 windows and four diffuse bounces with surface colour and local occlusion.
+Near a reading lamp the shader brightens the light through the two rims of
+the shade and softens the light through the fabric.
 
 Outdoors, `public/ambient.bin` holds a grid of 97,280 light probes over the
 town, 75 cm apart and closer together near the ground. Each one stores the
 light that arrives from the sky and from sunlit walls, paving and trees after
 three bounces, how that light leans, and the open share of the sky.
-`src/ambient.js` reads the grid for every surface, so porches, hedges and the
-inside of a crown go dark and a wall takes the colour of what stands before it.
+The bake also traces visibility to porch lights and street lamps. Their
+warm light reaches nearby surfaces and bounces with the daylight.
+`src/ambient.js` reads the grid for every surface, so a wall takes the
+colour of what stands before it and the inside of a crown falls into shade.
 
 `src/render.js` then treats the frame as a photograph.
 

@@ -6,6 +6,7 @@ import { traa } from 'three/addons/tsl/display/TRAANode.js'
 import {
   Fn,
   screenSize,
+  texture as sampleMap,
   uv,
   vec2,
   positionWorld,
@@ -33,7 +34,8 @@ import {
 } from 'three/tsl'
 import { buildRoom, loadModels } from './room.js'
 import { createAmbient, setAmbient } from './ambient.js'
-import { homes, houseAt } from './block.js'
+import { wallpaper } from './wallpaper.js'
+import { homes, houseAt, lampPosition } from './block.js'
 import openSky from './open.json'
 import { clock, clockBefore } from './plants.js'
 import { createSky, sunDirection } from './sky.js'
@@ -89,6 +91,7 @@ export async function createView(canvas, states) {
   )
   setAmbient(townLight)
   scene.add(block.group)
+  const paper = wallpaper()
   const rooms = [],
     lamps = [],
     openings = []
@@ -117,7 +120,8 @@ export async function createView(canvas, states) {
       )
       offset += size
       mesh.userData.fine =
-        size > 4 * 7000 && !['', 'plaster', 'linen'].includes(material.name)
+        size > 4 * 7000 &&
+        !['', 'plaster', 'wallpaper', 'linen'].includes(material.name)
       const node = new T.MeshStandardNodeMaterial()
       node.copy(material)
       // The bake holds the ambient light of the rooms. The sky lights the rest.
@@ -129,8 +133,28 @@ export async function createView(canvas, states) {
           materialColor.div(material.color).mul(1.25),
           0.55,
         ).mul(material.color)
+      if (material.name === 'wallpaper') {
+        const print = sampleMap(paper, local.xy.mul(1.42)).rgb
+        const wear = materialColor.div(material.color).mul(0.75).add(0.77)
+        node.colorNode = print.mul(material.color).mul(wear)
+        node.normalScale.multiplyScalar(0.4)
+      }
       const light = attribute('baked', 'vec4').pow(2).mul(4)
-      const lit = light.rgb.add(vec3(1, 0.492, 0.155).mul(light.a).mul(lamp))
+      // Light escapes through the two rims. At a distance most of the
+      // lamp contribution is indirect and loses the shape of the shade.
+      const delta = local.sub(vec3(...lampPosition))
+      const distance = delta.length()
+      const slope = delta.y.abs().div(distance.max(0.001))
+      const rim = delta.y.greaterThan(0).select(0.65, 0.5)
+      const cone = slope.sub(rim).smoothstep(-0.11, 0.11)
+      const spread = mix(
+        mix(0.36, 2.48, cone),
+        1,
+        distance.smoothstep(1.1, 2.7),
+      )
+      const lit = light.rgb
+        .mul(vec3(0.42, 0.49, 0.62))
+        .add(vec3(1, 0.454, 0.138).mul(light.a).mul(lamp).mul(spread))
       const lightFromDoor = local
         .sub(vec3(1.97, 1.2, 3.26))
         .length()
@@ -138,7 +162,7 @@ export async function createView(canvas, states) {
         .exp()
         .mul(opening)
       node.emissiveNode = diffuseColor.rgb.mul(
-        lit.mul(1.28).add(vec3(1.05, 1.23, 1.42).mul(lightFromDoor)),
+        lit.mul(1.08).add(vec3(1.05, 1.23, 1.42).mul(lightFromDoor)),
       )
       node.emissiveNode = node.emissiveNode.add(
         roomReflection(local, home.side, environment, lamp).mul(
@@ -151,33 +175,31 @@ export async function createView(canvas, states) {
           .cos()
           .mul(0.19)
           .add(0.81)
-        const glow = uv().y.sub(0.48).mul(2).pow(2).mul(-0.48).add(1)
+        const glow = uv().y.sub(0.48).mul(2).pow2().mul(-0.66).add(1)
         node.emissiveNode = node.emissiveNode
           .mul(0.5)
-          .add(vec3(2.7, 1.15, 0.32).mul(lamp).mul(glow).mul(pleat))
+          .add(vec3(3.65, 1.68, 0.51).mul(lamp).mul(glow).mul(pleat))
       }
       if (material.name === 'linen') {
         const folds = uv()
           .x.mul(42)
           .add(uv().x.mul(8).add(uv().y.mul(4)).sin().mul(0.3))
-        node.emissiveNode = vec3(1, 0.78, 0.53).mul(
+        node.emissiveNode = vec3(0.65, 0.53, 0.42).mul(
           folds.cos().mul(0.36).add(0.616),
         )
         node.colorNode = vec3(0.08, 0.057, 0.035)
       }
       if (material.name === 'rug') {
-        const warp = uv()
-          .x.mul(3300)
-          .sin()
-          .mul(uv().y.mul(2000).cos())
-          .mul(0.079)
-          .add(1)
-        node.emissiveNode = node.emissiveNode.mul(warp)
+        const threads = uv().mul(vec2(3300, 2000))
+        const footprint = threads.fwidth()
+        const detail = footprint.x.max(footprint.y).smoothstep(1, 3).oneMinus()
+        const weave = threads.x.sin().mul(threads.y.cos()).mul(0.079)
+        node.emissiveNode = node.emissiveNode.mul(weave.mul(detail).add(1))
         if (id < 2) {
           const underTable = local.x
             .add(id ? 0.06 : 0.37)
-            .pow(2)
-            .add(local.z.add(0.72).pow(2))
+            .pow2()
+            .add(local.z.add(0.72).pow2())
             .smoothstep(0.05, id ? 0.44 : 0.66)
           node.emissiveNode = node.emissiveNode.mul(
             underTable.mul(0.47).add(0.53),
@@ -329,7 +351,7 @@ export async function createView(canvas, states) {
   const seed = screenCoordinate.x.add(screenCoordinate.y.mul(16384))
   const noise = (k) => hash(seed.add(k * 7919)).sub(0.5)
   const sunlitAir = shafts(depth.r, shaftOrigin, hash(seed)).mul(inRoom)
-  const glow = bloom(color, 0.2, 0.55, 1.1)
+  const glow = bloom(color, 0.25, 0.62, 1.05)
   // A soft threshold: a hard one draws a ring around the sun.
   glow.smoothWidth.value = 2.4
   const pipelineColor = Fn(() => {
@@ -376,7 +398,9 @@ export async function createView(canvas, states) {
       .toVar()
     // Bend the brightness alone, so that the shade keeps its colour.
     const weights = vec3(0.27, 0.67, 0.06)
-    light.mulAssign(light.dot(weights).div(0.18).pow(0.2))
+    light.mulAssign(light.dot(weights).div(0.18).pow(0.16))
+    // A cool toe keeps some colour in the shade beneath the trees.
+    light.addAssign(vec3(0.0022, 0.0033, 0.0048))
     const luma = light.dot(weights)
     // Film loses colour in the dark.
     const rich = luma.smoothstep(0, 0.14).mul(0.34).add(0.72)
